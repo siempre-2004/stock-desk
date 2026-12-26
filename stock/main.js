@@ -91,7 +91,7 @@
       '没触发提醒也可能继续下跌。先对照公司的经营情况，别把价格回落当成估值便宜。';
     if(loud)$('riskRead').textContent+=' 放量只说明成交活跃，买卖双方都参与了交易。';
     $('reviewSignal').hidden=basis==='online'||day===rows.at(-1)[0];
-    $('reviewSignal').href='../pulse/#test/day/'+code+'/'+day;
+    $('reviewSignal').href=basis==='archive'?'../lab/#case/'+code+'/day-'+day+'/practice':'../pulse/#test/day/'+code+'/'+day;
     $('prevSignal').hidden=!previous;
     if(previous){
       $('prevSignal').textContent='回看上次触发 · '+previous+' →';
@@ -104,7 +104,7 @@
     const newest=index===total-1,aggregate=period==='week'||period==='month';
     const label=aggregate?date(b.begin).slice(5)+'–'+date(b.date).slice(5):b.date;
     const title=aggregate?date(b.date).slice(0,4)+' · '+label:label;
-    $('asof').textContent=title+' '+(newest?'收盘':'回看')+(basis==='course'?' · 课程样本':basis==='online'?' · 腾讯':'');
+    $('asof').textContent=title+' '+(newest?'收盘':'回看')+(basis==='course'?' · 课程样本':basis==='online'?' · 腾讯':basis==='archive'?' · 历史存档':'');
     $('close').textContent=price(b.c);
     $('current').className=currency(b.c,b.prev);
     $('change').textContent=signed(b.prev==null?null:b.c-b.prev);
@@ -290,6 +290,27 @@
     chart.load(rows,items,basis!=='online');
   }
   const symbol=()=>market(code).toLowerCase()+code;
+  const historical=new Map();
+  async function fetchHistory(c){
+    if(!historical.has(c)||basis!=='empty')return;
+    const h=$('noChart').querySelector('h2');
+    h.textContent='正在载入历史日线…';
+    try{
+      const group=await window.readDeskArchive('../lab/data/bars'+historical.get(c)+'.bin',true);
+      if(c!==code||basis!=='empty'||$('remote').disabled)return;
+      const snapshot=group[c].slice(-120).map(r=>r.slice(0,6));
+      if(!valid(snapshot))throw Error('Incomplete archive');
+      useData(snapshot,'archive');
+    }catch{
+      if(c===code&&basis==='empty')h.textContent='暂时无法载入存档';
+    }
+  }
+  function archiveLink(){
+    const filed=historical.has(code);
+    $('sixYear').hidden=!filed;
+    $('sixYear').href='../lab/#case/'+code;
+    $('noChart').querySelector('h2').textContent=filed?'当前快照没有收录，六年日线可用':'暂无站内日线';
+  }
   function show(c){
     remoteRequest?.abort();
     if(document.body.classList.contains('zoomed'))fullscreen(false);
@@ -301,7 +322,7 @@
     const sample=cases.find(v=>v.symbol.slice(2)===c);
     $('learn').href=sample?'../learn/#history/'+c:'../learn/#history';
     $('allNews').href='../?q='+code+'#homePage';
-    filingLink();
+    archiveLink();filingLink();
     outlook();
     $('openQuote').href='https://quote.eastmoney.com/unify/r/'+(c.startsWith('6')?'1':'0')+'.'+c;
     $('sourceLink').href='https://finance.sina.com.cn/realstock/company/'+symbol()+'/nc.shtml';
@@ -313,7 +334,7 @@
     $('missing').textContent=supported?'可以临时获取近期未复权日线，或打开行情来源。':'该代码暂不支持站内读取，请核对市场和上市状态。';
     if(valid(available))useData(available,'snapshot');
     else if(sample&&valid(sample.rows))useData(sample.rows.slice(-120),'course');
-    else useData([],'empty');
+    else {useData([],'empty');fetchHistory(c);}
     window.scrollTo(0,0);updateFollow();
   }
   $('remote').onclick=async()=>{
@@ -340,7 +361,7 @@
     const names=Object.keys(companies);
     const results=query?names.filter(c=>c.includes(query)||companies[c].toLowerCase().includes(query)||(catalog[c]?.[1]||'').includes(query))
       .sort((a,b)=>Number(b.startsWith(query))-Number(a.startsWith(query))||Number(!!available[b])-Number(!!available[a])).slice(0,45):
-      [...new Set(['000665','601857','601111',...Object.keys(available),...cases.map(s=>s.symbol.slice(2))])];
+      [...new Set(['000665','601857','601111',...Object.keys(available),...cases.map(s=>s.symbol.slice(2)),...historical.keys()])];
     $('suggest').textContent=query?results.length?'匹配结果 · 最多显示 45 条':'暂未找到，试试六位代码':'站内日线';
     list.replaceChildren(...results.map(c=>{
       const a=el('a','stock-result');a.href='#'+c;
@@ -351,7 +372,7 @@
         const p=data.at(-1)[4],previous=data.at(-2)[4];
         const q=el('div','result-close '+currency(p,previous));
         q.append(el('b','',price(p/100)),el('small','',signed(100*(p/previous-1))+'%'));a.append(q);
-      }else a.append(el('small','',cases.some(v=>v.symbol.slice(2)===c)?'课程样本':'查资料'));
+      }else a.append(el('small','',cases.some(v=>v.symbol.slice(2)===c)?'课程样本':historical.has(c)?'六年日线':'查资料'));
       a.onclick=()=>{$('finder').close();if(c===code)window.scrollTo(0,0);};
       return a;
     }));
@@ -376,6 +397,11 @@
     try{return await get(path,{signal:ctrl.signal,cache:mode});}catch{return fallback;}finally{clearTimeout(timeout);}
   };
   (async()=>{
+    fetchLocal('../lab/universe.json',{}).then(d=>{
+      Object.values(d).forEach((codes,i)=>codes.forEach(c=>historical.set(c,i)));
+      if(code){archiveLink();fetchHistory(code);}
+      if($('finder').open)resultList();
+    });
     const issuers=fetchLocal('../kit/issuers.json',{}).then(d=>{catalog=d;if($('finder').open)resultList();});
     const [names,data,lessons]=await Promise.all([fetchLocal('../learn/names.json',{}),fetchLocal('../data/feed.json',{},'no-cache'),fetchLocal('../learn/history.json?v=5',[])]);
     Object.assign(companies,names);feed=data;cases=lessons;

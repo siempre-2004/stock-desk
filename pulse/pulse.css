@@ -19,7 +19,7 @@ nav.wrap a[aria-current]:after{width:24px;left:calc(50% - 12px);border-radius:2p
 #alerts{padding:16px 0 0;color:var(--warm);font-size:14px}
 #alerts button,.caseLink,.sources a,.by a,.exposure a,.pickline a,.outcomes a,.method a,footer a,.more{color:var(--cool)}
 #alerts button{margin-left:12px}
-#content{padding:27px 0;min-height:70vh}
+#content{padding:16px 0;min-height:70vh}
 .split{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:clamp(28px,5.25vw,74px);align-items:start}
 .maincol,.mapcol,.side,.case-menu{min-width:0;overflow-wrap:anywhere}
 .mapcol,.case-menu,.side{position:sticky;top:calc(var(--bar) + 24px)}
@@ -230,3 +230,7 @@ footer.wrap p,footer.wrap a{font-size:12px;color:var(--muted)}
  .topicline{margin-top:15px}
  .picks[hidden]+.topicline{margin-top:0}
 }
+
+#longTest{min-height:46px;border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+#longTest span{font-size:13px;color:var(--cool)}
+@media(max-width:360px){#longTest span{font-size:12px}}

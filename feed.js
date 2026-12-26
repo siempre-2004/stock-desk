@@ -491,7 +491,7 @@
     $('showStatus').disabled=$('filterNews').disabled=false;
     window.drawMarket(snapshot.indices,snapshot.updated);
     const world=snapshot.status.world;
-    $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条海外消息 · 事件回测';
+    $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条动态';
     window.updateHeat({items:snapshot.items,updated:snapshot.updated,
       onSector:(name,days,type)=>{
         setSearch(false);sector=name;kind=type;period=days;layout='date';onlyExcerpts=false;

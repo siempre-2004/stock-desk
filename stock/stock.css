@@ -322,3 +322,9 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 }
 
 #reviewSignal{display:flex;align-items:center;width:fit-content;min-height:40px;color:var(--accent);font-size:14px}
+
+#sixYear{display:flex;justify-content:space-between;align-items:center;min-height:43px;border-top:1px solid var(--stroke);font-size:14px;color:var(--accent)}
+#sixYear svg{width:15px;height:15px}
+
+@media(max-width:860px){#sixYear{margin-inline:var(--gutter)}}
+.zoomed #sixYear{display:none}

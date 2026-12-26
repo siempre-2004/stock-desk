@@ -374,3 +374,11 @@ header:before,.channel-head,#readerSheet{
 .pulse-jump{border-block:1px solid var(--rule);justify-content:space-between;margin:12px 0 18px}
 #openPulse:hover b{color:var(--brand)}
 @media(max-width:365px){#openPulse{gap:5px}#openPulse span{font-size:11px}#openPulse b{font-size:14px}}
+
+.research-links{display:flex;align-items:center;border-bottom:1px solid var(--rule);gap:12px}
+.research-links #openPulse{flex:1;min-width:0;border:0;gap:5px}
+.research-links #openPulse span{margin-left:3px;text-align:left}
+.research-links #openPulse svg:last-child{display:none}
+#openLab{display:flex;align-items:center;gap:4px;color:var(--brand);font-weight:580;font-size:14px;min-height:46px;white-space:nowrap}
+#openLab svg{height:14px;width:14px}
+@media(max-width:365px),(min-width:861px) and (max-width:1080px){.research-links{gap:5px}.research-links #openPulse span{font-size:11px}#openLab{font-size:13px}}

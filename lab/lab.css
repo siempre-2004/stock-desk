@@ -1,0 +1,139 @@
+#lab{min-height:64vh;margin:24px 0 42px;overflow-wrap:anywhere}
+.duo,.paper{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:8px clamp(38px,6vw,80px);align-items:start}
+.duo>*,.paper>*{min-width:0}
+.paper{grid-template-columns:minmax(0,39fr) minmax(0,61fr);grid-template-rows:auto 1fr}
+.chartSide{grid-area:1/2/3/3}
+.sub,.steps,.scope,.pair,.line,.sourceRow,.pickDate,.vote{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sub h3{margin:0;line-height:1.5}
+.sub small{flex:none}
+.sub.lead{min-height:44px}
+.sub.lead h2{font-size:23px}
+.steps{gap:18px;flex:none}
+.steps button{font-size:15px;white-space:nowrap;min-height:44px;color:var(--muted);position:relative}
+.steps button[aria-pressed=true]{color:var(--cool);font-weight:650}
+.steps button[aria-pressed=true]:after{position:absolute;content:"";bottom:1px;width:18px;left:calc(50% - 9px);height:2px;border-radius:2px;background:var(--cool)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:1px 26px;margin:10px 0 0}
+#lab select,.pickDate input{appearance:auto;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--hair);border-radius:0;min-width:0;height:45px;line-height:1.4;font-size:15px;text-overflow:ellipsis;padding:0;font-weight:520}
+#lab option{background:var(--paper);color:var(--ink)}
+.metric{position:relative;isolation:isolate;margin:18px 0 10px;padding:20px 23px 19px;border-radius:19px;overflow:hidden;background:radial-gradient(ellipse at 100% 10%,#1c5185,transparent 72%),linear-gradient(135deg,#081932,#12294a);color:#f8faff}
+.metric:before,.metric:after{content:"";position:absolute;z-index:-1;border-radius:50%;aspect-ratio:1;width:61%;right:-15%;top:6%;border:1px solid #93d4ff73;box-shadow:0 -4px 26px #8cd7ff30,inset 3px 5px 24px #8cd7ff29}
+.metric:after{width:52%;right:-14%;top:24%;border-color:#65baff96;box-shadow:0 0 16px #48aeff55,inset 0 0 36px #2785ff3b}
+.metric span{font-size:14px;color:#c4dbfa}
+.metric strong{display:block;font-size:clamp(42px,5vw,57px);font-weight:620;letter-spacing:-.04em;line-height:1.22;margin:2px 0 3px}
+.metric p{font-size:14px;color:#e1eeff}
+.scope{margin-bottom:6px}
+#lab .scope select,#lab .pair select{width:auto;max-width:49%;border:0;font-size:14px;color:var(--cool)}
+.scope small{font-size:13px}
+.rate{display:grid;grid-template-columns:97px 1fr 63px;align-items:center;min-height:54px;gap:10px;line-height:1.35}
+.rate+.rate{border-top:1px solid color-mix(in srgb,var(--hair) 70%,transparent)}
+.measure span{font-size:15px;font-weight:550;color:var(--reading)}
+.measure small{display:block;font-size:12px}
+.rate b{font-size:17px;font-weight:580;text-align:right;letter-spacing:-.02em}
+.rate.combo b,.rate.combo span{color:var(--cool)}
+.track{height:6px;border-radius:4px;background:var(--soft);position:relative}
+.track:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-right:1px solid var(--muted);opacity:.65}
+.track i{display:block;height:100%;border-radius:4px;background:color-mix(in srgb,var(--muted) 73%,var(--line))}
+.rate.combo i{background:var(--cool)}
+.rate.price i{background:var(--lilac)}
+.rate.news i{background:var(--sky)}
+.goLab,.switchCo,.download,.original,.annual button,.more{color:var(--cool);font-weight:540}
+.goLab,.switchCo{display:block;line-height:1.55;padding:12px 0}
+.goLab{border-bottom:1px solid var(--hair);font-size:15px}
+.warning{margin-top:8px;font-size:13px;color:var(--warm)}
+.why{border-bottom:1px solid var(--hair)}
+.why summary{padding:15px 24px 15px 0;cursor:pointer;font-size:15px;font-weight:530}
+.why summary:after{top:21px}
+.why p{margin-bottom:10px;font-size:14px}
+.why .note{font-size:13px}
+.why[open]{padding-bottom:6px}
+.annual{border-collapse:collapse;width:100%;font-size:15px;margin-top:11px}
+.annual td,.annual th{padding:0;text-align:right;border-bottom:1px solid var(--hair);height:41px}
+.annual .here{background:var(--tint)}
+.annual th{font-weight:500;color:var(--muted);font-size:13px;height:35px}
+.annual tr>:first-child{text-align:left}
+.annual td:nth-child(2){font-weight:620}
+.annual button{min-height:42px;padding-right:9px}
+.moreInfo>.sub:not(:first-child){margin-top:26px;margin-bottom:9px}
+.moreInfo>.sub:first-child{min-height:44px}
+.rolling{border-top:1px solid var(--hair);margin-top:18px}
+.rolling .sub{margin:0 0 8px}
+.rolling small{font-size:20px;font-weight:570;color:var(--ink)}
+.aside{position:sticky;top:calc(var(--bar) + 24px)}
+#lab .search{width:100%;height:45px;min-width:0;font-size:16px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;margin-top:15px}
+.aside .pair{border-bottom:1px solid var(--hair)}
+.download{font-size:14px;min-height:42px}
+.event,.result-row,.relatedDay{display:block;border-bottom:1px solid var(--hair);padding:16px 0}
+.event:first-child,.result-row:first-child{padding-top:3px}
+.event b{display:block;font-size:17px;line-height:1.52;margin:4px 0}
+.event span,.flag{font-size:13px;color:var(--cool)}
+.line b{font-weight:590;font-size:16px}
+.line .flag,.sourceRow a{margin-left:auto}
+.line{justify-content:flex-start;gap:0 10px}
+.line>:last-child:not(:first-child){margin-left:auto}
+.result-row p{margin:6px 0;font-size:14px}
+.result-row .line:last-child b{font-size:14px}
+.chartSide{background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 43%,transparent),transparent 35%);padding:20px 22px;border:1px solid var(--hair);border-radius:19px}
+#lab .pickers .sub select{border:0;width:auto;max-width:58%;font-size:18px;font-weight:650}
+.pickDate{gap:14px;margin:3px 0 13px}
+#lab .pickDate select{font-size:14px;color:var(--cool)}
+#lab .pickDate input{width:139px;flex:none;font-size:14px}
+.sourceRow{font-size:13px;color:var(--muted);flex-wrap:wrap}
+.sourceRow a{padding-block:5px}
+.eventHead{font-size:21px;font-weight:615;margin-top:4px}
+.pickers .question{margin:7px 0;font-size:14px}
+.neighbors{grid-column:1}
+.neighbors .pair{border-block:1px solid var(--hair)}
+.neighbors .sub,.reviewTokens .sub{margin:20px 0 6px}
+.reviewTokens .sub h3,.neighbors .sub h3{font-size:16px}
+.relatedDay{font-size:14px;color:var(--reading);padding:11px 0}
+.vote{font-size:14px;min-height:40px;border-bottom:1px solid var(--hair)}
+.vote small{font-size:13px;flex:1;text-align:right}
+.decision{margin:10px 0;font-size:14px}
+.truth .line{font-size:15px}
+.truth .line strong{font-size:21px;letter-spacing:-.02em}
+.await-result + .diagnosis .truth{display:none}
+@media(hover:hover){.event:hover b,.result-row:hover p,.relatedDay:hover{color:var(--cool)}}
+@media(min-width:841px) and (max-width:1010px){
+ .paper{grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:12px 30px}
+ .steps{gap:12px}
+ #lab .pickers .sub select{font-size:15px}
+}
+@media(max-width:840px){
+ #lab{margin:12px 0 25px}
+ .duo{display:block}
+ .aside{position:static;margin-bottom:18px}
+ .moreInfo{margin-top:19px}
+ .filters{gap:0 16px;margin-top:4px}
+ #lab .filters select{font-size:14px;height:41px}
+ .metric{padding:15px 20px;margin:15px 0 4px}
+ .metric strong{font-size:44px}
+ .metric span,.metric p{font-size:13px}
+ .rate{min-height:49px;grid-template-columns:89px 1fr 57px;gap:8px}
+ .measure span,.annual,.goLab,.why summary{font-size:14px}
+ .rate b{font-size:16px}
+ #lab .scope select,.scope small{font-size:12px}
+ .sub.lead h2{font-size:21px}
+ .steps{gap:16px}
+ .steps button{font-size:14px}
+ .paper{display:block}
+ .chartSide{border:0;border-radius:0;background:none;margin:13px 0 17px;padding:13px 0 0;border-top:1px solid var(--hair)}
+ .pickDate{margin-top:0;margin-bottom:7px;gap:10px}
+ .eventHead{font-size:17px;line-height:1.42}
+ .sourceRow{font-size:12px}
+ .pickers .switchCo{font-size:13px;padding:8px 0 0}
+ .pickers .question{font-size:13px}
+ #lab .pickers .sub select{font-size:16px}
+ .line small{font-size:12px}
+ .sub h3{font-size:17px}
+}
+@media(max-width:369px){
+ .steps{gap:12px}
+ .steps button{font-size:13px}
+ #lab .pickers .sub select{font-size:14px}
+ .scope small{font-size:11px}
+ .vote small{font-size:11px}
+ .sourceRow,.line{gap:5px}
+ .line b{font-size:14px}
+ .result-row .line:last-child b,.line small,.flag{font-size:11px}
+ .pickDate input[type=date]{width:121px}
+}
