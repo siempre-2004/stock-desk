@@ -5,6 +5,7 @@ from datetime import datetime, date, timedelta
 from html import unescape
 import json
 import logging
+from statistics import median
 import os
 from pathlib import Path
 import re
@@ -138,12 +139,51 @@ def collect(previous=()):
     return result
 
 
+def dump(value):
+    return json.dumps(value,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+
+
+def opening(data):
+    """Small, dated view of the same public snapshot, independent of user settings."""
+    market=data.get('market') or {}
+    values=[v[1] for v in market.get('quotes',{}).values() if v and v[0]>0 and isinstance(v[1],(float,int))]
+    rows=[]
+    view={'items':rows}
+    if values:
+        view.update(day=market['day'],n=len(values),up=sum(v>0 for v in values),
+                    down=sum(v<0 for v in values),median=median(values))
+    # Round-robin by channel. Prefer articles with an excerpt among ties.
+    groups=[]
+    for kind in LIMITS:
+        choices=[r for r in data['items'] if r['kind']==kind]
+        def order(r):
+            text=r.get('summary','')
+            useful=text.startswith('正文摘录') if r['kind']=='notice' else bool(text)
+            return r['date'],useful
+        groups.append(sorted(choices,key=order,reverse=True)[:6])
+    budget=27*1024
+    for i in range(6):
+        for articles in groups:
+            if i>=len(articles):
+                continue
+            row=articles[i]
+            length=len(dump(row).encode('utf-8'))+1
+            if length<=budget:
+                rows.append(row)
+                budget-=length
+    return view
+
+
 def write(data,output=FILE):
-    # One row per article keeps git changes reviewable.
-    def dump(x):
-        return json.dumps(x,ensure_ascii=False,separators=(',',':'),allow_nan=False)
-    meta={k:v for k,v in data.items() if k!='items'}
-    body=dump(meta)[:-1]+',"items":[\n'+',\n'.join(map(dump,data['items']))+'\n]}\n'
+    # One valid JSON document. Lite reads the first line via a 32 KiB range.
+    # The homepage can render the entire news list before the large tables.
+    prefix={k:data[k] for k in ('version','updated','days','indices','opening','status') if k in data}
+    if len(dump(prefix).encode('utf-8'))>=32768:
+        # A growing sources list must never prevent publication of the full feed.
+        prefix.pop('status',None)
+    meta={k:v for k,v in data.items() if k!='items' and k not in prefix}
+    body=(dump(prefix)[:-1]+',\n' if prefix else '{')+'"items":[\n'+',\n'.join(map(dump,data['items']))+'\n]'
+    body+=(',\n'+dump(meta)[1:] if meta else '}')+'\n'
     assert json.loads(body)==data
     output.parent.mkdir(exist_ok=True,parents=True)
     tmp=output.with_suffix('.tmp')
@@ -261,6 +301,7 @@ def main():
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as fp:
             fp.write(message+'\n')
+    data["opening"]=opening(data)
     write(data)
 
 
