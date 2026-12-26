@@ -181,9 +181,25 @@ def company_archive(old, collected, today):
     return rows
 
 
+def morning_edition(old, data, now):
+    """Freeze the first successful morning batch. Never backdate a late run."""
+    now = now.astimezone(CN)
+    day = now.date()
+    previous = old.get('morning')
+    if isinstance(previous, dict) and previous.get('asOf', '')[:10] == day.isoformat():
+        return previous
+    if not (6 <= now.hour < 10 and data['status']['world']['fetched']):
+        return None
+    since = (day - timedelta(days=1)).isoformat()
+    rows = [r for r in data['items'] if r['kind']=='world' and since <= r['date'] <= day.isoformat()]
+    if rows:
+        return {'asOf': now.isoformat(timespec='minutes'), 'items': rows[:50]}
+    return None
+
+
 def main():
     import indices
-    import equities, company_news
+    import equities, company_news, trials
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
     with ThreadPoolExecutor(max_workers=1) as pool:
         company_job=pool.submit(company_news.collect)
@@ -198,6 +214,9 @@ def main():
     now=datetime.now(CN)
     data=merge(old,result,now)
     data['companyItems']=company_archive(old,companies,now.date())
+    morning=morning_edition(old,data,now)
+    if morning:
+        data['morning']=morning
     try:
         data['equities']=equities.refresh(old.get('equities',{}),now,data['items'])
     except Exception:
@@ -207,6 +226,11 @@ def main():
     closes=indices.refresh(old.get('indices'),now)
     if closes:
         data['indices']=closes
+    try:
+        data['trials']=trials.refresh(old.get('trials',[]),data['equities'],datetime.now(CN))
+    except Exception:
+        logging.exception('Forward checks unavailable, keeping previous records')
+        data['trials']=old.get('trials',[])
     lines=['### Stock Desk · '+data['updated'],'','| Channel | Fetched | Stored | Latest |', '|---|---:|---:|---|']
     for kind,s in data['status'].items():
         if not s['fetched']:

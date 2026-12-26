@@ -19,13 +19,13 @@ MARKET, FINANCE, TECH = "宏观市场", "金融地产", "科技电子"
 # Source, feed, default industry, inclusion filter, maximum results per feed.
 FEEDS = [
     ("香港电台", "https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml", MARKET,
-     r"美元|美股|納指|日股|日本|國際油價|原油|油組|金價|倫敦|歐元|歐洲|英法|歐股|聯儲|美債|韓股|美國|日圓|關稅", 7),
+     r"美元|美股|納指|日股|日本|國際油價|原油|油組|中東|航運|霍爾木茲|地緣|金價|倫敦|歐元|歐洲|英法|歐股|聯儲|美債|韓股|美國|日圓|關稅", 10),
     ("香港金管局", "https://api.hkma.gov.hk/public/press-releases?lang=sc", FINANCE,
      r"人民币|货币|利率|跨境|流动资|交易所|外汇储备|贸易融资|银行业|量子金融|信贷", 5),
     ("联合国新闻", "https://news.un.org/feed/subscribe/zh/news/topic/economic-development/feed/rss.xml", MARKET,
      r"货币|经济|利率|债务|人工智能|芯片|贸易|粮食|农业|石油|能源|价格|航运|通胀|金融|关税|旅游", 5),
     ("联合国新闻", "https://news.un.org/feed/subscribe/zh/news/all/rss.xml", MARKET,
-     r"商船|航运|港口|原油|能源|天然气|海事|粮价|运河|关税|贸易|供应链", 3),
+     r"商船|航运|港口|原油|能源|天然气|海事|粮价|运河|关税|贸易|供应链|停火|空域|封锁|红海|霍尔木兹|中东|制裁|冲突|粮食安全", 9),
     ("国际原子能机构", "https://www.iaea.org/zh/feeds/topnews", "能源电力",
      r"核电|反应堆|核能|铀矿|电力|发电|燃料", 3),
     ("英伟达中文博客", "https://blogs.nvidia.cn/feed/", TECH, "", 4),
