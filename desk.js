@@ -40,17 +40,23 @@
     globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z'
   };
   function route(prefill){
-    const inFolder = location.hash === '#myFolder';
+    const folder=location.hash==='#myFolder', directory=location.hash==='#directory';
+    const current=folder?'toFolder':directory?'toDesk':'toFeed';
     $('folder').querySelector('dialog[open]')?.close();
-    $('folder').hidden=!inFolder;
-    $('desk').hidden=inFolder;
-    $('toDesk').removeAttribute('aria-current');
-    $('toFolder').removeAttribute('aria-current');
-    $(inFolder?'toFolder':'toDesk').setAttribute('aria-current','page');
-    document.title = 'Stock Desk · '+(inFolder?'资料夹':'A 股信息台');
-    if(inFolder) window.openFolder(prefill);
+    $('statusBox').close();
+    $('folder').hidden=!folder;
+    $('desk').hidden=!directory;
+    $('briefing').hidden=directory||folder;
+    for(const id of ['toDesk','toFeed','toFolder']) $(id).removeAttribute('aria-current');
+    $(current).setAttribute('aria-current','page');
+    document.title = 'Stock Desk · '+(folder?'资料夹':directory?'信息导航':'A 股每日速览');
+    if(folder) window.openFolder(prefill);
     window.scrollTo(0,0);
   }
+  window.saveToFolder = record => {
+    history.pushState(null,'','#myFolder');
+    route(record);
+  };
   window.addEventListener('hashchange',()=>route());
   const date = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'});
   const renderDate=()=>{$('today').textContent=date.format(new Date()).replace('日','日  ')};

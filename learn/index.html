@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f6">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用虚构行情学习 K 线、均线和成交量，试算股价下跌时不同做法的回本价和风险。">
+  <title>新手学堂 · Stock Desk</title>
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="preload" as="image" href="../landscape.webp">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../feed.css">
+  <link rel="stylesheet" href="./learn.css">
+  <script defer src="./chart.js"></script>
+  <script defer src="./cost.js"></script>
+  <script defer src="./learn.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13 4h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></symbol>
+    <symbol id="folderIcon" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h5l2.5 2.7h7.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="press" viewBox="0 0 24 24"><path d="M5 20a2 2 0 0 1-2-2V8h4m-2 12h14a2 2 0 0 0 2-2V4H7v14a2 2 0 0 1-2 2ZM11 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="cycle" viewBox="0 0 24 24"><path d="M21 5v6h-6m-12 8v-6h6m11.5-2a8.6 8.6 0 0 0-15-4.5M3.5 13a8.6 8.6 0 0 0 15 4.5"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../#homePage"><img src="../icon.svg" width="35" height="35" alt="">Stock Desk</a>
+      <nav aria-label="页面导航">
+        <a href="../#homePage" id="toFeed"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
+        <a href="../#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
+        <a href="./" id="toLearn" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>新手学堂</a>
+        <a href="../#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
+      </nav>
+      <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero digest-hero">
+      <div>
+        <h1>新手学堂</h1>
+        <p class="digest-meta">用一段虚构行情，练习看图和算风险。</p>
+      </div>
+    </div>
+    <div class="lessons" aria-label="课程" role="navigation">
+      <a href="#chart">看懂 K 线</a><a href="#practice">量价练习</a><a href="#cost">被套与回本</a><a href="#books">阅读清单</a>
+    </div>
+    <noscript>启用 JavaScript 后就可以点选 K 线、答题和试算盈亏。</noscript>
+    <section class="lesson" id="chart" aria-label="看懂 K 线">
+      <div id="lessonChart"></div>
+      <aside class="guide">
+        <h2>一根日 K 线怎么看？</h2>
+        <div class="pairs">
+          <svg aria-hidden="true" viewBox="0 0 254 109">
+            <g stroke="#c54441"><path d="M58 10v89"/><rect x="45" y="30" width="26" height="46" fill="#c54441"/></g>
+            <g stroke="#118061"><path d="M196 10v89"/><rect x="183" y="30" width="26" height="46" fill="#118061"/></g>
+            <path stroke="#b3c2b9" d="M63 10h42m44 0h42M63 99h42m44 0h42M75 30h25m54 0h25M75 76h25m54 0h25" stroke-dasharray="2 3"/>
+            <g fill="#54645e" stroke="none" font-size="12" text-anchor="middle">
+              <text x="127" y="14">最高价</text><text x="127" y="103">最低价</text>
+              <text x="90" y="25">收盘</text><text x="90" y="71">开盘</text>
+              <text x="164" y="25">开盘</text><text x="164" y="71">收盘</text>
+              <text x="20" y="58" fill="#b63634">阳线</text><text x="234" y="58" fill="#117151">阴线</text>
+            </g>
+          </svg>
+        </div>
+        <h3>先看开盘和收盘</h3>
+        <p>粗的部分叫实体。本图里收盘高于开盘画红色，低于开盘画绿色。上下两根细线的端点是当天的最高价和最低价。</p>
+        <h3>再和昨天收盘比</h3>
+        <p>试着点第 42 天。股价从开盘的 14.28 元跌到 14.02 元，却仍比昨天收盘的 13.78 元高。所以收了阴线，当天还涨了 1.74%。</p>
+        <h3>最后看一段时间</h3>
+        <p>打开 MA5 和 MA10，比较最近 5 天和 10 天的平均收盘价。短均线反应更快，两条线都只能描述已经发生的变化。</p>
+        <a class="next" href="#practice">试试量价练习 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </aside>
+    </section>
+    <section class="lesson" id="practice" aria-label="量价练习">
+      <div class="sheet">
+        <h2>股价放量突破，明天就会涨吗？</h2>
+        <p>假设某只股票过去 5 天的最高价是 10.10 元。今天收在 10.20 元。先把前 5 天的成交量加起来除以 5，再和今天比较。</p>
+        <figure aria-label="虚构的六天成交量，单位为万股">
+          <figcaption>成交量 · 万股</figcaption>
+          <div class="volumes">
+            <div style="--v:50%"><b>80</b><i></i><small>第 1 天</small></div>
+            <div style="--v:62.5%"><b>100</b><i></i><small>第 2 天</small></div>
+            <div style="--v:75%"><b>120</b><i></i><small>第 3 天</small></div>
+            <div style="--v:56.25%"><b>90</b><i></i><small>第 4 天</small></div>
+            <div style="--v:68.75%"><b>110</b><i></i><small>第 5 天</small></div>
+            <div style="--v:100%"><b>160</b><i></i><small>今天</small></div>
+          </div>
+        </figure>
+        <div class="quiz">
+          <h3>根据这些数据，哪句话有依据？</h3>
+          <button data-answer="每笔成交都有买卖双方。成交量说明交易活跃，单凭总量无法判断是谁在买。">大资金正在买进这家公司</button>
+          <button data-right data-answer="前 5 天日均成交 100 万股，今天是它的 1.6 倍，即增加了 60%。收盘价也超过了前 5 天的最高价。">今天的成交量比前 5 天的平均值高了 60%</button>
+          <button data-answer="超过过去的高点，只能确认今天的收盘位置。看下面两种假设，起点完全相同，结果却不同。">股价明天一定继续上涨</button>
+          <p role="status" hidden></p>
+        </div>
+        <div class="routes" hidden>
+          <h3>从同一个收盘价往后看</h3>
+          <p>选一种假设，观察次日收盘价和原来高点的关系。</p>
+          <div><button data-close="10.65">次日收在 10.65 元</button><button data-close="9.80">次日收在 9.80 元</button></div>
+          <p id="outcome" role="status"></p>
+        </div>
+      </div>
+      <aside class="guide">
+        <h2>看完图，再查三件事</h2>
+        <h3>消息已经落地了吗？</h3>
+        <p>比如一家公司“签署合作框架协议”。去公告里找金额、履约条件和交付日期。金额还没定，就不能把它直接算进收入。</p>
+        <h3>同行也在涨吗？</h3>
+        <p>在<a href="../#homePage">每日速览</a>选同行业，再找政策和其他公司公告。把行业共同变化和公司的独有消息分开记录，时间相近也不代表有因果关系。</p>
+        <h3>判断错了怎么办？</h3>
+        <p>假设 10 元买了 400 股，按 9.50 元卖出会亏 200 元。若跳空低开，只能以 9.20 元卖出，就会亏 320 元。这里都没计税费。</p>
+        <p>普通 A 股当天新买入的股份，当天不能卖出。跌停时如果买单不足，卖单可能排队却无法成交。预设的退出价格并不保证成交。</p>
+        <a class="next" href="#cost">试算下跌后的损失 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </aside>
+    </section>
+    <section class="lesson" id="cost" aria-label="被套与回本">
+      <div class="sheet" id="costLab"></div>
+      <aside class="guide">
+        <h2>跌了 20%，要涨多少才能回本？</h2>
+        <p>从 12.50 元跌到 10 元，亏了 2.50 元。现在要从 10 元涨回去，分母变小了，得涨 2.50 ÷ 10 = <strong>25%</strong>。如果一度跌去一半，就得翻倍才能回到原价。</p>
+        <h3>把补仓前后放在一起看</h3>
+        <p>按默认例子，原有 1,000 股，浮亏 2,500 元。如果再花 10,000 元买入 1,000 股，均价降到 11.25 元，成交那一刻仍亏 2,500 元。股价再跌 1 元，损失就多 2,000 元。</p>
+        <h3>如果卖出一半呢？</h3>
+        <p>这时有 1,250 元亏损已经实现，剩余股份的浮亏也有 1,250 元。如果只靠剩下的 500 股挽回整笔损失，股价要到 15 元。</p>
+        <h3>把买入价暂时遮住</h3>
+        <p>用今天能查到的材料，重新写下买入理由、能推翻它的证据和自己能承受的损失。即使拿着好几家公司，若收入都依赖同一种产品，风险仍可能很集中。</p>
+        <a class="next" href="#books">查看教材与出处 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </aside>
+    </section>
+    <section class="lesson" id="books" aria-label="阅读清单">
+      <div class="sheet reading">
+        <h2>从几个具体问题读起</h2>
+        <p>下面按问题整理了阅读顺序。练习里的公司、价格和成交量都是虚构的，算式可以自己复核。</p>
+        <h3>01　怎么看 K 线和均线？</h3>
+        <p>先读深交所《股市入门 300 问》之十三的第 3 问。试着只用四个价格画一根 K 线。再读 Fidelity 的两个指标说明，回到图上手算一天的 MA5。</p>
+        <div><a href="https://investor.szse.cn/index/update/t20190613_567791.html" target="_blank" rel="noopener noreferrer">深交所 · 多与空的战争 ↗</a> <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/sma" target="_blank" rel="noopener noreferrer">简单移动平均线（英文） ↗</a> <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/average-volume" target="_blank" rel="noopener noreferrer">平均成交量（英文） ↗</a></div>
+        <h3>02　被套后，补仓改变了什么？</h3>
+        <p>施海燕《散户操盘制胜秘籍》（清华大学出版社，2011）第 12 章涉及解套和止损。这里只参考出版社公开的前言和目录选题，书中的交易方法没有经过本站验证。</p>
+        <p>再读 Schwab 关于亏损时加仓的讨论。试算时同时记下追加的现金和下一次下跌的损失，看看均价降低后，风险变大了还是变小了。</p>
+        <div><a href="https://www.tup.com.cn/booksCenter/book_04160801.html" target="_blank" rel="noopener noreferrer">出版社书页与前言 ↗</a> <a href="https://www.tup.com.cn/booksCenter/bookcatalog?id=04160801" target="_blank" rel="noopener noreferrer">章节目录 ↗</a> <a href="https://www.schwab.com/learn/story/pyramiding-how-to-scale-and-out-trade" target="_blank" rel="noopener noreferrer">加仓与减仓（英文） ↗</a></div>
+        <h3>03　价格便宜，公司也便宜吗？</h3>
+        <p>OpenStax 免费教材《Principles of Finance》第 11.1 节介绍股票估值。例如同样是 10 元的股价，每股收益分别为 1 元和 0.5 元，市盈率就分别是 10 倍和 20 倍。还要核对盈利是否来自一次性收益。</p>
+        <p>第 15.2 节讨论分散风险。把两家公司的原材料、客户和收入来源写在一张纸上，找出可能同时冲击它们的因素。</p>
+        <div><a href="https://openstax.org/books/principles-finance/pages/11-1-multiple-approaches-to-stock-valuation" target="_blank" rel="noopener noreferrer">11.1 股票估值（英文） ↗</a> <a href="https://openstax.org/books/principles-finance/pages/15-2-risk-and-return-to-multiple-assets" target="_blank" rel="noopener noreferrer">15.2 组合风险（英文） ↗</a></div>
+        <h3>04　为什么想卖也可能卖不掉？</h3>
+        <p>查阅深交所《交易规则》里第 3.1.4、3.1.5 条的回转交易规定，以及第 3.4.2 条的竞价成交原则。不同交易品种规则有别，实际交易前请核对交易所最新规定。</p>
+        <div><a href="https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf" target="_blank" rel="noopener noreferrer">深交所交易规则（2026 年修订，PDF） ↗</a> <a href="https://www.schwab.com/learn/story/how-traders-can-take-advantage-volatile-markets" target="_blank" rel="noopener noreferrer">波动和跳空风险（英文） ↗</a></div>
+      </div>
+      <aside class="guide">
+        <h2>给自己留一份复盘</h2>
+        <p>在每日速览选一条感兴趣的消息，点书签，在笔记中回答这四个问题。</p>
+        <ol><li>公司或监管部门到底确认了什么？</li><li>消息发布前后，股价、成交量和同行分别有什么变化？</li><li>哪些是原文事实，哪些是自己的猜测？</li><li>下次看哪一份公告，能验证这次判断？</li></ol>
+        <p>资料夹仅保存在当前浏览器。请勿写入账号和私密财务信息。</p>
+        <a class="next" href="../#homePage">选一条消息练习 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </aside>
+    </section>
+  </main>
+  <footer class="wrap"><span>Stock Desk</span><p>仅供学习，不提供个股买卖建议。试算数据不会上传。</p></footer>
+</body>
+</html>

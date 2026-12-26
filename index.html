@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f8f9f6">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="一个简洁的 A 股信息导航页。按股票代码查公告、资料和研报，浏览沪深京交易所、政策与财经信息源。">
+  <meta name="description" content="按行业阅读 A 股新闻、监管政策、公司公告和海外动态，并可收藏原文和笔记。">
   <title>Stock Desk · A 股信息台</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="preload" as="image" href="./landscape.webp">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./feed.css">
   <script defer src="./library.js"></script>
   <script defer src="./desk.js"></script>
+  <script defer src="./feed.js"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +22,8 @@
     <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13 4h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></symbol>
     <symbol id="folderIcon" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h5l2.5 2.7h7.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="press" viewBox="0 0 24 24"><path d="M5 20a2 2 0 0 1-2-2V8h4m-2 12h14a2 2 0 0 0 2-2V4H7v14a2 2 0 0 1-2 2ZM11 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="cycle" viewBox="0 0 24 24"><path d="M21 5v6h-6m-12 8v-6h6m11.5-2a8.6 8.6 0 0 0-15-4.5M3.5 13a8.6 8.6 0 0 0 15 4.5"/></symbol>
     <symbol id="home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
   </svg>
@@ -27,14 +31,64 @@
     <div class="wrap bar">
       <a class="brand" href="#homePage"><img src="icon.svg" width="35" height="35" alt="">Stock Desk</a>
       <nav aria-label="页面导航">
-        <a href="#homePage" id="toDesk" aria-current="page"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
+        <a href="#homePage" id="toFeed" aria-current="page"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
+        <a href="#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
+        <a href="./learn/" id="toLearn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>新手学堂</a>
         <a href="#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
       </nav>
       <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
     </div>
   </header>
   <main class="wrap">
-    <section id="desk" aria-label="A 股信息导航">
+    <section id="briefing" aria-label="A 股每日速览">
+      <div class="hero digest-hero">
+        <div>
+          <h1>A 股每日速览</h1>
+          <div class="digest-meta"><span id="asof">正在读取最新一期…</span>
+            <button id="showStatus" aria-haspopup="dialog" hidden>采集详情</button>
+          </div>
+        </div>
+      </div>
+      <p class="feed-warning" id="feedWarn" hidden role="status"></p>
+      <div id="digestBody" hidden>
+        <div class="feed-tools">
+          <div class="kinds" id="kinds" role="group" aria-label="筛选资讯类型"></div>
+          <div class="feed-filter"><label class="feed-search"><svg aria-hidden="true"><use href="#search"/></svg><input id="findNews" type="search" autocomplete="off" placeholder="搜公司、代码、关键词" aria-label="筛选资讯"></label>
+            <label class="body-filter"><input id="hasExcerpt" type="checkbox">只看有摘要</label>
+          </div>
+        </div>
+        <div class="digest-layout">
+          <aside class="topics"><h2>行业分类</h2><div id="sectors" role="group" aria-label="行业分类"></div></aside>
+          <div class="stories">
+            <div class="feed-controls">
+              <select id="mobileIndustry" aria-label="按行业筛选"></select>
+              <h2 id="scope" aria-live="polite"></h2>
+              <div class="choices">
+                <select id="period" aria-label="按发布时间筛选">
+                  <option value="14">近 14 天</option><option value="7">近 7 天</option><option value="3">近 3 天</option><option value="1">今天</option>
+                </select>
+                <select id="layout" aria-label="排列方式">
+                  <option value="brief">综合速览</option><option value="grouped">按行业</option><option value="date">按日期</option>
+                </select>
+              </div>
+            </div>
+            <div id="stories"></div>
+            <button id="more" class="more" hidden>查看更多</button>
+          </div>
+        </div>
+      </div>
+      <button id="retry" hidden>重新加载</button>
+      <dialog id="statusBox" aria-labelledby="boxTitle">
+        <div><h2 id="boxTitle">采集详情</h2><button id="dismiss" aria-label="关闭">×</button></div>
+        <p>计划于每天北京时间 08:17、12:17、16:17、22:17 更新，实际完成时间可能稍晚。</p>
+        <div id="sourceStatus"></div>
+        <p>这里展示近 14 天内收录的部分资料，新闻和政策按发布日期展示，公告按披露日期展示。抓取失败时会保留有效期内的旧条目。</p>
+        <p>公告优先参考公司所属行业，其他内容按主题归类。自动摘选可能遗漏上下文，英文资料有时仅提供中文主题和原题。请以原文为准。</p>
+        <a href="https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml" target="_blank" rel="noopener noreferrer">查看运行记录 ↗</a>
+      </dialog>
+      <noscript>请启用 JavaScript 读取每日速览。</noscript>
+    </section>
+    <section id="desk" aria-label="A 股信息导航" hidden>
       <div class="hero">
         <div class="search-panel">
           <h1>A 股信息台</h1>
@@ -60,6 +114,6 @@
     </section>
     <section id="folder" hidden aria-label="资料夹"></section>
   </main>
-  <footer class="wrap"><span>Stock Desk</span><p>查询将在新页面打开，信息以原始发布机构为准。</p></footer>
+  <footer class="wrap"><span>Stock Desk</span><p>资料自动归类和摘选，信息以原始发布机构为准。</p></footer>
 </body>
 </html>

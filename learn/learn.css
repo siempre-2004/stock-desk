@@ -1,0 +1,50 @@
+.lessons{display:flex;gap:6px;align-items:center;margin-bottom:16px}
+.lessons a{display:block;color:#54685e;padding:10px 20px;font-weight:560;border-radius:10px}
+.lessons a:hover{background:#edf1ed}
+.lessons a[aria-current]{background:var(--brand);color:white}
+.lesson{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(288px,1fr);gap:20px;align-items:start;scroll-margin-top:68px}
+.guide,.sheet{border-radius:16px;background:white;border:1px solid var(--line);padding:23px 26px;min-width:0}
+.guide h2,.sheet h2{font-size:21px;line-height:1.55;letter-spacing:0}
+.guide h3,.sheet h3{margin:19px 0 6px;font-size:16px;font-weight:630;line-height:1.6}
+.guide p,.sheet p,.guide li{color:#43584f;line-height:1.87;margin-top:8px;font-size:15px;overflow-wrap:anywhere}
+.guide ol{padding-left:22px}
+.guide li::marker{font-weight:600;color:var(--brand)}
+.pairs{padding:10px 0;background:#f8f9f6;border-radius:12px;margin:16px 0}
+.pairs svg{display:block;width:100%;height:auto;max-width:254px;margin-inline:auto}
+a.next,.reading a,.guide p a{font-weight:600;color:var(--brand);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b3cbc0}
+a.next{display:flex;align-items:center;gap:8px;margin-top:20px;text-decoration:none;padding-top:16px;border-top:1px solid var(--line)}
+.reading h3{border-top:1px solid var(--line);padding-top:18px}
+.reading div{display:flex;gap:9px 18px;flex-wrap:wrap;margin:13px 0 6px}
+.reading a:hover,.guide a:hover{text-decoration-color:var(--brand)}
+figure{background:var(--bg);border-radius:12px;margin:20px 0;padding:16px}
+figcaption{font-size:13px;color:var(--muted)}
+.volumes{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;height:176px;padding-top:26px}
+.volumes>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.volumes b{font-weight:600;font-size:13px}
+.volumes i{background:#a2b9ae;width:54%;max-width:42px;border-radius:4px 4px 0 0;height:var(--v);max-height:120px;margin:4px 0}
+.volumes>div{height:110px;margin-top:24px}
+.volumes i{flex-shrink:0}
+.volumes>div:last-child i{background:var(--brand)}
+.volumes small{font-size:12px;color:var(--muted)}
+.quiz button,.routes button{display:block;font-size:15px;border-radius:10px;text-align:left;border:1px solid var(--line);padding:12px 15px;line-height:1.55;margin-top:10px;width:100%}
+.quiz button:hover,.routes button:hover{border-color:var(--brand)}
+.quiz button[aria-pressed=true],.routes button[aria-pressed=true]{color:var(--brand);background:var(--tint);border-color:#468f78}
+.quiz button[aria-pressed=true]:not([data-right]){color:#864806;background:#fff5e3;border-color:#daa363}
+.quiz p,.routes #outcome:not(:empty){border-radius:10px;background:var(--bg);padding:12px 16px}
+.routes>div{display:flex;gap:12px}
+.routes button{text-align:center}
+@media(max-width:940px){
+  .lesson{grid-template-columns:minmax(0,1fr);gap:14px}
+  .guide,.sheet{padding:18px}
+}
+@media(max-width:555px){
+  .lessons{justify-content:space-between;margin-bottom:12px;gap:2px}
+  .lessons a{padding:9px 6px;white-space:nowrap;font-size:clamp(12px,3.55vw,14px)}
+  .sheet,.guide{padding:16px 13px}
+  .guide h2,.sheet h2{font-size:18px}.guide p,.sheet p,.guide li{font-size:14px}
+  .routes button{font-size:13px;padding:10px 6px}
+  .quiz button{font-size:14px;padding:11px}
+  .volumes small{font-size:11px}
+  .reading a{font-size:13px}
+  figure{padding:12px 6px}
+}
