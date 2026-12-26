@@ -152,9 +152,14 @@ def write(data,output=FILE):
 
 
 def main():
+    import indices
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
     result=collect(old.get('items',[]))
-    data=merge(old,result,datetime.now(CN))
+    now=datetime.now(CN)
+    data=merge(old,result,now)
+    closes=indices.refresh(old.get('indices'),now)
+    if closes:
+        data['indices']=closes
     lines=['### Stock Desk · '+data['updated'],'','| Channel | Fetched | Stored | Latest |', '|---|---:|---:|---|']
     for kind,s in data['status'].items():
         if not s['fetched']:
