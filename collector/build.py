@@ -28,14 +28,14 @@ def clean(text, maximum):
     return text
 
 
-def normalize(row, kind, today):
+def normalize(row, kind, today, days=DAYS):
     if not isinstance(row, dict) or kind not in LIMITS:
         return None
     try:
         day = date.fromisoformat(row['date'])
         link = row['url'].strip()
         url = urlsplit(link)
-        if not (0 <= (today-day).days < DAYS and url.scheme in ('http','https')
+        if not (0 <= (today-day).days < days and url.scheme in ('http','https')
                 and url.hostname and '.' in url.hostname and not url.username
                 and not url.password and len(link) < 1500 and not re.search(r'[\s<>\\]',link)):
             return None
@@ -151,12 +151,59 @@ def write(data,output=FILE):
     tmp.replace(output)
 
 
+def company_archive(old, collected, today):
+    """Keep disclosures past the shorter homepage window without skewing its counts."""
+    incoming = [dict(row, kind=k) for k in ('news', 'notice')
+                for row in collected.get(k, []) if isinstance(row, dict)]
+    stored = {}
+    for row in incoming + old.get('companyItems', []):
+        if not isinstance(row, dict) or row.get('kind') not in ('news','notice'):
+            continue
+        item = normalize(row, row['kind'], today, days=90)
+        if not item or not item.get('code'):
+            continue
+        uid = (item['kind'], item['code'], key(item['title']))
+        saved = stored.get(uid)
+        if (not saved or item['date'] > saved['date'] or
+                (saved['date'] == item['date'] and len(item['summary']) > len(saved['summary']))):
+            stored[uid] = item
+    counts = Counter()
+    seen = set()
+    rows = []
+    for r in sorted(stored.values(), key=lambda i:i['date'], reverse=True):
+        pair = (r['code'],r['kind'])
+        uid = (r['code'], r['url'])
+        if counts[pair] >= 8 or uid in seen:
+            continue
+        counts[pair] += 1
+        seen.add(uid)
+        rows.append(r)
+    return rows
+
+
 def main():
     import indices
+    import equities, company_news
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
-    result=collect(old.get('items',[]))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        company_job=pool.submit(company_news.collect)
+        result=collect(old.get('items',[]))
+        try:
+            companies=company_job.result()
+        except Exception:
+            logging.exception('Company sources unavailable')
+            companies={}
+    for k in ('news','notice'):
+        result[k]=result.get(k,[])+companies.get(k,[])
     now=datetime.now(CN)
     data=merge(old,result,now)
+    data['companyItems']=company_archive(old,companies,now.date())
+    try:
+        data['equities']=equities.refresh(old.get('equities',{}),now,data['items'])
+    except Exception:
+        logging.exception('Daily price update unavailable')
+        data['equities']=old.get('equities',{})
+    print('Company timeline items:',len(data['companyItems']),'Daily series:',len(data['equities']))
     closes=indices.refresh(old.get('indices'),now)
     if closes:
         data['indices']=closes
