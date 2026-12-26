@@ -63,3 +63,19 @@
 .rp-trend svg{display:block;width:100%;height:auto;fill:#53695f;stroke:none;stroke-width:1;font:11px Arial,sans-serif}
 .rp-trend svg text{stroke:none}
 @media(max-width:760px){.rp-trend{grid-template-columns:1fr;gap:6px}.rp-trend>div:first-child{max-width:375px;width:100%;margin:auto}}
+
+#hb-days{padding:14px 18px;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.hb-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.hb-head span,#hb-days p{color:#597065;font-size:13px}
+#hb-days summary{color:var(--brand);cursor:pointer;font-size:14px;font-weight:600}
+#hb-days p{margin:8px 0}
+.hb-featured,.hb-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+.hb-months{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+#realLab :is(.hb-featured,.hb-months) button{padding:8px 4px;font-weight:600;font-size:14px}
+.hb-months small{display:block;font-weight:400;color:#5d7065}
+@media(max-width:620px){
+  #hb-days{padding:12px}
+  .hb-featured{grid-template-columns:1fr 1fr}
+  .hb-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #realLab .hb-months button{font-size:13px}
+}

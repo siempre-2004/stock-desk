@@ -20,13 +20,13 @@
   const getNote=s=>caseNotes[s.symbol+'-'+s.anchor]||caseNotes[s.symbol];
   const group=i=>i<4?0:i<8?1:2;
   let category=0;
-  let replay;
+  let replay,markHubei;
   function showCards(){
     const query=$('#hs-find').value.trim().normalize('NFKC').toLowerCase();
     let matches=0;
     all('[data-case]').forEach((el,i)=>{
       const s=samples[i],g=getNote(s);
-      el.hidden=query?![s.name,s.symbol,g.sector,g.skill,s.anchor].join(' ').toLowerCase().includes(query):group(i)!==category;
+      el.hidden=query?![s.name,s.symbol,g.sector,g.skill,s.anchor,s.rows.length>300?'2025 2026 月度高点':''].join(' ').toLowerCase().includes(query):group(i)!==category;
       if(!el.hidden)matches++;
       el.setAttribute('aria-pressed',String(samples[i]===stock));
     });
@@ -43,7 +43,8 @@
       </div>
       <div id="hs-local" hidden></div>
       <p id="hs-none" hidden>案例库里暂时没有这只股票。<button data-clear>清除搜索</button></p>
-      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${getNote(s).skill} · ${s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
+      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${s.rows.length>300?'四段走势 · 2025 至 2026':getNote(s).skill+' · '+s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
+      <div id="hb-days" hidden></div>
       <div class="hs-bar" role="group" aria-label="看线步骤">${labels.map((s,i)=>`<button data-stage="${i}" title="${names[i]}"><b>${i+1}</b>${s}</button>`).join('')}</div>
       <div class="hs-grid">
         <div class="hs-board">
@@ -78,12 +79,22 @@
       </details>`;
     all('.hs-refs a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
     $('#hs-find').oninput=showCards;
+    markHubei=hubeiSessions($('#hb-days'),samples);
     replay=makeReplay($('#hs-replay'),$('#hs-docs'));
     oldStockLookup($('#hs-local'),$('#hs-recall'),samples);
     root.addEventListener('click',event=>{
       const b=event.target.closest('button');
       if(!b||b.disabled)return;
       const t=b.dataset;
+      if(t.day){
+        const target=samples.find(s=>s.symbol==='sz000665'&&s.rows.some(r=>r[0]===t.day));
+        if(!target)return;
+        if(stock!==target)choose(target);
+        setDay(stock.rows.findIndex(r=>r[0]===t.day),true);
+        $('#hb-days details').open=false;
+        $('#hb-days').scrollIntoView({block:'start'});
+        return;
+      }
       if(t.category!=null||t.clear!=null){
         $('#hs-find').value='';
         if(t.category!=null){
@@ -151,24 +162,27 @@
     $('#hs-find').value='';
     showCards();
     origin=stock.rows.findIndex(v=>v[0]===stock.anchor);
-    const sym=stock.symbol,sourceUrl='https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+sym+',day,'+stock.rows[0][0]+','+stock.rows.at(-1)[0]+',300,';
+    const sym=stock.symbol;
+    const spans=stock.rows.length>300?[['2024-08-20','2024-12-31'],['2025-01-02','2025-12-31'],['2026-01-05','2026-12-25']]:[[stock.rows[0][0],stock.rows.at(-1)[0]]];
+    const refs=spans.map(([first,last])=>`<a href="https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=${sym},day,${first},${last},300,">腾讯 · ${spans.length>1?first.slice(0,4):'日线数据'} ↗</a>`).join('');
 
     $('#hs-name').textContent=stock.name;
     $('#hs-code').textContent=sym.slice(2)+' · '+note.sector;
     $('#hs-days').replaceChildren(...stock.rows.slice(20).map(([day],i)=>new Option(day,i+20)));
     $('#hs-source').innerHTML=`<p>${stock.name} · ${stock.rows[0][0]} 至 ${stock.rows.at(-1)[0]}，共 ${stock.rows.length} 个交易日。以新浪财经日线的股数为准，按万股展示。腾讯逐日核对开、高、低、收和按单位换算后的成交量，按手记录时允许不足一手的取整差异。</p>
-      <div class="hs-refs"><a href="https://finance.sina.com.cn/realstock/company/${sym}/nc.shtml">新浪财经 · ${stock.name} ↗</a><a href="${sourceUrl}">腾讯 · 日线数据 ↗</a><a href="https://github.com/siempre-2004/stock-desk/blob/main/tools/verify_history.py">核对脚本 ↗</a><a href="./history.json">课程数据 ↗</a></div>`;
+      <div class="hs-refs"><a href="https://finance.sina.com.cn/realstock/company/${sym}/nc.shtml">新浪财经 · ${stock.name} ↗</a>${refs}<a href="https://github.com/siempre-2004/stock-desk/blob/main/tools/verify_history.py">核对脚本 ↗</a><a href="./history.json?v=5">课程数据 ↗</a></div>`;
     all('#hs-source a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
     setDay(origin,true,false);
   }
   function saveLocation(){
     if(!root.closest('.lesson').hidden){
-      const suffix=start===origin&&samples.find(s=>s.symbol===stock.symbol)===stock?'':'/'+stock.rows[start][0];
+      const suffix=stock.rows[start][0]===stock.anchor&&samples.find(s=>s.symbol===stock.symbol)===stock?'':'/'+stock.rows[start][0];
       history.replaceState(null,'','#history/'+stock.symbol.slice(2)+'/'+mode+suffix);
     }
   }
   function setDay(i,reset=false,remember=true){
     start=Math.max(20,Math.min(stock.rows.length-1,i));
+    if(caseNotes[stock.symbol+'-'+stock.rows[start][0]])origin=start;
     shown=start;answers.clear();forecast=undefined;
     if(reset){step=0;mode=modes[0];}
     if(remember)saveLocation();
@@ -207,11 +221,14 @@
     $('#hs-legend').innerHTML=legend;
     if(step!==4)$('#hs-caption').textContent='点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
     if(step!==4)$('#hs-caption').insertAdjacentHTML('afterbegin','<button class="hs-open-lesson">看讲解与练习 ↓</button>');
+    markHubei(stock,lessonDay().date);
     replay.update(stock,samples,start,shown,step);
     paint();lesson();
   }
   function lesson(){
-    const caseDay=start===origin;
+    const dayNote=caseNotes[stock.symbol+'-'+lessonDay().date];
+    const caseDay=start===origin||!!dayNote;
+    note=dayNote||getNote(stock);
     const guide=$('#hs-lesson');
     const page=`<div class="hs-progress">第 ${step+1} 步 / 5 <button class="hs-to-plot">回看图 ↑</button><span>${caseDay?'案例日':'自由练习'} · ${lessonDay().date}</span></div>`;
     if(step===4){guide.innerHTML=page+review(caseDay);return;}
@@ -281,7 +298,7 @@
   }
   async function load(){
     try{
-      const response=await fetch('./history.json?v=4');
+      const response=await fetch('./history.json?v=5');
       if(!response.ok)throw Error('Missing history');
       const data=await response.json();
       if(!Array.isArray(data)||!data.length||!data.every(s=>getNote(s)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&

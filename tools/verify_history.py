@@ -17,8 +17,8 @@ CASES=[
     ('比亚迪','sz002594','2024-08-01','2025-04-30','2024-09-10','2025-03-05','2025-02-06',113),
     ('宁德时代','sz300750','2024-09-10','2025-04-29','2025-01-24','2025-04-15','2025-03-17',51),
     ('中芯国际','sh688981','2024-07-01','2025-05-30','2024-11-25','2025-04-30','2025-04-07',105),
+    ('湖北广电', 'sz000665', '2024-08-20', '2026-12-25', '2024-08-20', '2026-12-25', '2025-03-13', 570),
     ('湖北广电', 'sz000665', '2021-09-23', '2022-07-25', '2021-09-23', '2022-07-25', '2022-01-21', 201),
-    ('湖北广电', 'sz000665', '2024-08-20', '2025-06-23', '2024-08-20', '2025-06-23', '2024-12-19', 201),
     ('中国石油', 'sh601857', '2025-01-02', '2025-08-29', '2025-02-05', '2025-06-24', '2025-05-06', 95),
     ('中国国航', 'sh601111', '2025-01-02', '2025-08-29', '2025-02-05', '2025-06-24', '2025-05-06', 95),
     ('冰轮环境', 'sz000811', '2024-09-01', '2025-05-30', '2024-09-02', '2024-12-24', '2024-11-12', 75),
@@ -51,13 +51,19 @@ def fen(value):
 
 def check(case):
     name,sym,begin,end,first,last,anchor,number=case
-    url=f'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param={sym},day,{begin},{end},300,'
+    # Split long histories at year boundaries to stay within the provider's limit.
+    spans=[(begin,end)] if number<=300 else [
+        ('2024-08-20','2024-12-31'),('2025-01-02','2025-12-31'),('2026-01-05','2026-12-25')
+    ]
     # Sina returns shares. Tencent returns lots on these main/ChiNext tickers,
     # and shares on the selected STAR ticker. Fail if that contract changes.
     span=min(1500,max(720,(date.today()-date.fromisoformat(first)).days+30))
     ref=f'https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData?symbol={sym}&scale=240&ma=no&datalen={span}'
     sina=[r for r in get(ref) if first<=r['day']<=last]
-    qq=[r for r in get(url)['data'][sym]['day'] if first<=r[0]<=last]
+    qq=[]
+    for left,right in spans:
+        url=f'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param={sym},day,{left},{right},300,'
+        qq.extend(r for r in get(url)['data'][sym]['day'] if first<=r[0]<=last)
     dates=[d['day'] for d in sina]
     require(dates==sorted(set(dates))==[r[0] for r in qq] and len(qq)==number and anchor in dates, sym+' dates')
     rows=[]

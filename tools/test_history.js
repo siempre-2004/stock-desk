@@ -43,7 +43,7 @@ const calculate=require('../learn/replay.js');
 const names=require('../learn/names.json');
 assert.equal(samples.length,15);
 assert.equal(new Set(samples.map(s=>s.symbol)).size,14);
-assert.equal(samples.reduce((n,s)=>n+s.rows.length,0),1552);
+assert.equal(samples.reduce((n,s)=>n+s.rows.length,0),1921);
 for(const s of samples)assert.equal(names[s.symbol.slice(2)],s.name);
 const hb=samples.find(s=>s.symbol==='sz000665'&&s.anchor==='2022-01-21');
 const i=hb.rows.findIndex(row=>row[0]===hb.anchor);
@@ -58,3 +58,14 @@ assert.equal(scenario.recover.toFixed(2),'79.31');
 assert.equal(calculate(hb.rows[i][4],last,100,30000).change,-39500);
 assert.equal(calculate(1000,1000,100,0).net,0);
 console.log('Verified names, historical closes, recovery and price differences');
+
+const extended=samples.find(s=>s.symbol==='sz000665'&&s.anchor==='2025-03-13');
+assert.equal(extended.rows.at(-1)[0],'2026-12-25');
+assert.equal(extended.rows.at(-1)[4],307);
+for(const [day,high,close5] of [
+  ['2025-03-13',772,592],['2025-11-17',721,597],['2026-01-14',630,559],['2026-11-16',504,363]
+]){
+  const pos=extended.rows.findIndex(row=>row[0]===day);
+  assert.equal(extended.rows[pos][2],high);
+  assert.equal(extended.rows[pos+5][4],close5);
+}
