@@ -170,7 +170,7 @@
         <p class="rk-caption">假设适用通常的 10% 涨跌幅限制，不考虑上市初期等例外，不使用杠杆，忽略税费和分红。示例数字仅供练习，不构成仓位或交易建议。</p>
         <div class="rk-links">
           ${link('https://www.sse.com.cn/lawandrules/sselawsrules2025/stocks/exchange/c/c_20260424_10816482.shtml','上交所交易规则')}
-          ${link('https://www.amac.org.cn/businessservices_2025/fundevaluationbusiness/jjpjjgxxpl/201805/P020191231577007860128.pdf#page=9','最大回撤定义（PDF）')}
+          ${link('https://www.investor.org.cn/xxzx/tzzkt/jj/jczs/202611/t20261123_944377.shtml','中国投资者网 · 最大回撤')}
         </div>
       </div>
     </div>`;
