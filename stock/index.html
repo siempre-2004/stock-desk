@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="在同一页看个股 K 线、新闻和公告。对照披露日期回看历史交易。">
+  <title>个股详情 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../saved.css">
+  <link rel="stylesheet" href="./stock.css">
+  <script defer src="../learn/indicators.js"></script>
+  <script defer src="../learn/sheets.js"></script>
+  <script defer src="../library.js?v=3"></script>
+  <script defer src="./chart.js"></script>
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true">
+    <symbol id="go" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.8 3 6 6.7 1-4.9 4.7 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.9-4.7L9 8.8Z"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="leave" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4z"/></symbol>
+    <symbol id="case" viewBox="0 0 24 24"><path d="M4 7h16a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1M8 7V4h8v3M3 12q9 3 18 0M12 12v3"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  </svg>
+  <header class="glass">
+    <div class="rail">
+      <a href="../" id="back" title="每日速览" aria-label="每日速览"><svg class="left"><use href="#go"/></svg><img src="../mark.svg" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1><button id="choose" aria-label="切换股票" aria-haspopup="dialog"><span><strong id="name">个股详情</strong><small id="code"></small></span><svg><use href="#go"/></svg></button></h1>
+      <div class="utilities">
+        <button id="search" aria-label="搜索股票" aria-haspopup="dialog"><svg><use href="#find"/></svg></button>
+        <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="waiting" role="status">正在读取日线和公司动态…</p>
+    <noscript>请打开 JavaScript，或者到 <a href="../kit/">工具区</a>查看行情来源。</noscript>
+    <div id="terminal" hidden>
+      <section id="leftColumn" aria-label="个股行情">
+        <div id="pricing" hidden>
+          <div class="stamp"><span id="asof"></span><button id="provenance" aria-haspopup="dialog">不复权 <svg><use href="#go"/></svg></button></div>
+          <div class="quote-line">
+            <div id="current"><strong id="close"></strong><div><span id="change"></span><span id="pct"></span></div></div>
+            <dl class="stats">
+              <div><dt>开盘</dt><dd id="open"></dd></div><div><dt>最高</dt><dd id="high"></dd></div>
+              <div><dt id="previous">昨收</dt><dd id="prev"></dd></div><div><dt>最低</dt><dd id="low"></dd></div>
+            </dl>
+          </div>
+          <div class="selector" id="periods" role="group" aria-label="切换行情图">
+            <button data-period="line">走势</button><button data-period="day">日 K</button><button data-period="week">周 K</button><button data-period="month">月 K</button>
+            <button id="expand" aria-label="放大图表" title="放大图表" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+          </div>
+          <div id="legend"></div>
+          <div id="plot" role="slider" aria-label="沿图拖动查价或用方向键逐根查看" tabindex="0" aria-valuemin="0"></div>
+          <div id="indicators" class="selector" role="group" aria-label="切换副图">
+            <button data-study="volume">成交量</button><button data-study="macd">MACD</button><button data-study="rsi">RSI</button>
+            <button id="zoomOut" aria-label="缩小，查看更多 K 线"><svg><use href="#minus"/></svg></button>
+            <button id="zoomIn" aria-label="放大，查看更少 K 线"><svg><use href="#plus"/></svg></button>
+          </div>
+          <div class="guide-line">
+            <span id="indicatorText"></span>
+            <div id="stepper"><button id="earlier" aria-label="前一根"><svg class="left"><use href="#go"/></svg></button><button id="reset">最新</button><button id="later" aria-label="后一根"><svg><use href="#go"/></svg></button></div>
+          </div>
+          <div class="guidance"><span id="help">沿图拖动查价</span><span class="dot">新闻</span><span class="dot filing">公告</span></div>
+          <button id="linkedTitle" hidden></button>
+        </div>
+        <div id="noChart" hidden>
+          <h2>暂无站内日线</h2><p id="missing"></p><button id="remote">从腾讯行情读取日线</button>
+          <p id="externalNote">仅在点击后向腾讯发送股票代码。单一来源，可能无法访问。</p>
+          <a id="openQuote" target="_blank" rel="noopener noreferrer">东方财富行情 ↗</a>
+        </div>
+        <div class="toolbar glass">
+          <button id="follow" aria-pressed="false"><svg><use href="#star"/></svg><span>加关注</span></button>
+          <a id="learn"><svg><use href="#book"/></svg>看线课</a>
+          <a id="tools"><svg><use href="#case"/></svg>工具区</a>
+          <a href="../#myFolder"><svg><use href="#save"/></svg>资料夹</a>
+        </div>
+      </section>
+      <section id="events" aria-label="公司动态">
+        <div id="eventKinds" class="selector" role="group" aria-label="动态类型">
+          <button data-kind="all">全部动态</button><button data-kind="news">新闻</button><button data-kind="notice">公告</button>
+          <a id="official" target="_blank" rel="noopener noreferrer">巨潮资讯 <svg><use href="#leave"/></svg></a>
+        </div>
+        <div id="linked" hidden></div>
+        <div id="timeline"></div>
+        <p id="coverage"></p>
+        <a id="allNews">在每日速览中搜索 <svg><use href="#go"/></svg></a>
+      </section>
+    </div>
+  </main>
+  <div id="folder-actions" hidden></div><div id="folder" hidden></div>
+  <p id="status" role="status" hidden></p>
+  <dialog id="finder">
+    <div class="sheet-head"><h2>选择股票</h2><button class="sheet-close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+    <div class="sheet-body">
+      <form><label><svg><use href="#find"/></svg><input id="query" type="search" placeholder="名称、代码或拼音首字母" autocomplete="off" maxlength="24" aria-label="搜索公司" autofocus></label></form>
+      <p id="suggest"></p>
+      <div id="results"></div>
+    </div>
+  </dialog>
+  <dialog id="source">
+    <div class="sheet-head"><h2>行情与披露日期</h2><button class="sheet-close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+    <div class="sheet-body">
+      <p id="range"></p>
+      <p>红绿涨跌幅用当根收盘和前一根收盘比较。K 线颜色用开盘和收盘比较。价格未复权，除权除息日的变化可能与行情软件不同。</p>
+      <p>周 K、月 K 只汇总已载入的交易日，首尾周期可能不完整。均线、MACD 和 RSI 从所示样本起算。</p>
+      <p>日 K 的圆点标出新闻发布日期和公告披露日。点文章旁的日期可回看当日行情。非交易日不挪到相邻交易日。当天资料可能在收盘后才公开。</p>
+      <a id="sourceLink" target="_blank" rel="noopener noreferrer">核对行情 ↗</a>
+    </div>
+  </dialog>
+</body>
+</html>

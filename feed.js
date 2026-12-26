@@ -21,6 +21,13 @@
   const status=sheet('statusBox','更新详情',$('showStatus'));
   const manage=sheet('followSheet','我的关注');
   const sectionName=row=>row.sector||'综合';
+  const visited=new Set();
+  const hasCode=row=>/^\d{6}$/.test(row.code);
+  const stockURL=code=>'./stock/#'+code;
+  const hot=el('button','','热榜');
+  hot.id='ranking';hot.setAttribute('aria-haspopup','dialog');hot.setAttribute('aria-label','行业热点排行');
+  hot.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V9h4v10zM10 19V4h4v15zM17 19v-7h4v7z"/></svg>');
+  hot.onclick=()=>window.openHeat();
   const renderDate=d=>d===day(Date.now())?'今天':d===day(Date.now()-86400000)?'昨天':d.slice(0,4)===day(Date.now()).slice(0,4)?d.slice(5).replace('-','/'):d;
   // The issuer list is optional. Do not delay the first paint or rewrite a source headline.
   let issuers={};
@@ -28,11 +35,10 @@
   const searchable=r=>clean([r.title,company(r),r.code,r.summary,r.source,r.sector,r.industry].filter(Boolean).join(' '));
   function showCompany(target,row){
     const name=company(row);
-    if(name&&!row.title.includes(name)&&!row.summary.includes(name)){
-      target.textContent=name;
-      target.title='代码索引中的简称 · '+row.code;
-      target.hidden=false;
-    }else target.hidden=true;
+    target.href=stockURL(row.code);
+    target.textContent=name&&!row.title.includes(name)&&!row.summary.includes(name)?name:'个股';
+    target.insertAdjacentHTML('afterbegin',icon('candle'));
+    target.setAttribute('aria-label','查看'+(name||row.code)+'的 K 线、新闻和公告');
   }
   function parse(row){
     const summary=typeof row.summary==='string'?row.summary:'';
@@ -87,6 +93,8 @@
   const linkRecord=row=>({title:row.title.slice(0,120),url:row.url,note:[row.date+' · '+row.source,row.summary].filter(Boolean).join('\n')});
   function story(row,index){
     const article=el('article','story');
+    article.dataset.i=index;
+    article.classList.toggle('seen',visited.has(row.url));
     const text=el('div','report'),headline=el('h3'),main=el('button','story-main',row.title);
     main.setAttribute('aria-haspopup','dialog');
     main.onclick=()=>openStory(index);
@@ -103,8 +111,8 @@
     const topic=el('button','topic',sectionName(row));
     topic.title='查看同行业资讯';topic.onclick=()=>chooseTopic(sectionName(row));
     by.append(source,date,topic);
-    if(row.kind==='news'&&row.code){
-      const ticker=el('span','ticker-name');
+    if(hasCode(row)){
+      const ticker=el('a','ticker-name');
       ticker.dataset.row=index;
       showCompany(ticker,row);
       by.append(ticker);
@@ -115,12 +123,49 @@
     return article;
   }
   const reader=detail.body;
+  const textSize=el('button','text-size','Aa'),progress=el('div','read-progress');
+  textSize.title='切换正文字号';
+  let font=0;
+  function setFont(n){
+    font=n;
+    detail.dialog.style.setProperty('--reading-size',[17,20,23][n]+'px');
+    textSize.setAttribute('aria-label','切换字号，当前'+['标准','大号','特大'][n]);
+    textSize.style.fontSize=[16,18,20][n]+'px';
+  }
+  textSize.onclick=()=>setFont((font+1)%3);setFont(0);
+  detail.label.after(textSize);
+  reader.before(progress);
+  function companyLine(r){
+    const a=el('a','issuer-row');
+    a.href=stockURL(r.code);
+    const name=el('span','issuer-name');
+    name.append(el('strong','',company(r)||r.code),el('small','',r.code+' · 个股详情'));
+    a.append(name);
+    const bars=snapshot.equities?.[r.code];
+    if(Array.isArray(bars)&&bars.length>1&&bars.every(b=>Array.isArray(b)&&Number.isFinite(b[4])&&b[4]>0&&/^\d{4}-\d\d-\d\d$/.test(b[0]))){
+      const points=bars.slice(-20).map(b=>b[4]),max=Math.max(...points),min=Math.min(...points);
+      const price=points.at(-1),delta=100*(price/points.at(-2)-1);
+      const tone=delta>0?'positive':delta<0?'negative':'';
+      const line=points.map((v,i)=>[i*76/(points.length-1),max===min?15:3+24*(max-v)/(max-min)].join(',')).join(' ');
+      const priceLine=el('span','issuer-price '+tone);
+      priceLine.append(el('strong','',(price/100).toFixed(2)),el('small','',(delta>0?'+':'')+delta.toFixed(Math.abs(delta)>0&&Math.abs(delta)<.005?3:2)+'%'));
+      name.lastChild.textContent=r.code+' · '+bars.at(-1)[0].slice(5).replace('-','/')+' 收盘';
+      a.insertAdjacentHTML('beforeend','<svg class="spark '+tone+'" viewBox="0 0 76 30" aria-label="近 20 日收盘走势"><polyline points="'+line+'"/></svg>');
+      a.append(priceLine);
+    }else a.append(el('span','issuer-price','新闻与公告'));
+    a.insertAdjacentHTML('beforeend',icon('next'));
+    a.setAttribute('aria-label',a.textContent+'，查看个股详情');
+    return a;
+  }
   reader.innerHTML=`<div id="reading"></div>`;
   const turn=el('div','reader-turn');
   turn.innerHTML=`<button id="prevStory">${icon('next')} 上一条</button><span id="position"></span><button id="nextStory">下一条 ${icon('next')}</button>`;
   detail.dialog.append(turn);
   function openStory(i){
     const r=showing[i];if(!r)return;
+    visited.add(r.url);
+    $('stories').querySelector('[data-i="'+i+'"]')?.classList.add('seen');
+    progress.style.setProperty('--read',100*(i+1)/showing.length+'%');
     reading=i;detail.label.textContent=names[r.kind];
     const section=$('reading');
     const line=el('div','reader-meta');
@@ -133,11 +178,14 @@
     if(r.note)section.append(el('p','filing-detail',r.note));
     const links=el('div','read-links');
     links.append(safeLink(r.url,'查看原文'));
-    if(/^\d{6}$/.test(r.code)){
-      const quote=el('a','',(company(r)||r.code)+' 个股资料');
-      quote.href='./kit/#stock/'+r.code;quote.insertAdjacentHTML('beforeend',icon('next'));links.append(quote);
-    }
+    const copy=el('button','copy-url','复制原文链接');
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(r.url);copy.textContent='链接已复制';}
+      catch{window.prompt('复制原文链接',r.url);}
+    };
+    links.append(copy);
     section.append(links);
+    if(hasCode(r))section.append(companyLine(r));
     const line2=el('div','reading-follow');
     line2.append(el('h4','','相关主题'));
     for(const topic of [...new Set([sectionName(r),r.industry?.replace(/[ⅠⅡⅢ]+$/,'')||'',r.code||''].filter(Boolean))]){
@@ -150,7 +198,20 @@
       b.onclick=()=>{toggleTerm(topic);update();};
       row.append(el('span','',topic===r.code?[company(r),topic].filter(Boolean).join(' '):topic),b);line2.append(row);
     }
-    section.append(line2,el('p','fine','摘要为自动摘选，可能省略背景和条件。重要信息请核对原文。'));
+    section.append(line2);
+    const similar=showing.map((v,index)=>({v,index})).filter(({v})=>v.url!==r.url&&(hasCode(r)&&v.code===r.code||v.sector===r.sector))
+      .sort((a,b)=>Number(hasCode(r)&&b.v.code===r.code)-Number(hasCode(r)&&a.v.code===r.code)||b.v.date.localeCompare(a.v.date)).slice(0,3);
+    if(similar.length){
+      const related=el('div','related');
+      related.append(el('h4','','延伸阅读'));
+      for(const {v,index} of similar){
+        const b=el('button');
+        b.append(el('span','',v.title),el('small','',v.source+' · '+renderDate(v.date)));
+        b.onclick=()=>openStory(index);related.append(b);
+      }
+      section.append(related);
+    }
+    section.append(el('p','fine','摘要为自动摘选，可能省略背景和条件。重要信息请核对原文。'));
     $('prevStory').disabled=i===0;$('nextStory').disabled=i===showing.length-1;
     $('position').textContent=(i+1)+' / '+showing.length;
     if(!detail.dialog.open)detail.open();
@@ -300,7 +361,7 @@
     const byType=pool.filter(r=>kind==='all'||(kind==='follow'?followed(r):r.kind===kind));
     const rows=byType.filter(r=>!sector||sectionName(r)===sector);
     const groups=groupRows(byType);
-    $('kinds').replaceChildren(...Object.entries(labels).map(([key,title])=>choice(key,title,null,key===kind,()=>chooseKind(key))));
+    $('kinds').replaceChildren(...Object.entries(labels).map(([key,title])=>choice(key,title,null,key===kind,()=>chooseKind(key))),hot);
     $('sectors').replaceChildren(...[['',byType.length],...groups].map(([v,n])=>{
       const b=choice(v,v||'全部行业',n,v===sector,()=>chooseTopic(v));
       b.style.setProperty('--share',(v?100*n/groups[0][1]:0)+'%');
@@ -318,6 +379,13 @@
       context.append(clear);
     }
     context.append(el('span','',rows.length+' 条'));
+    if(words.length===1){
+      const value=words[0],code=/^\d{6}$/.test(value)&&issuers[value]?value:Object.keys(issuers).find(c=>clean(issuers[c])===value);
+      if(code){
+        const a=el('a','search-ticker',issuers[code]+' 个股详情');a.href=stockURL(code);
+        a.insertAdjacentHTML('beforeend',icon('next'));context.append(a);
+      }
+    }
     if(kind==='follow'){
       const b=el('button','','管理关注');b.onclick=openManage;context.append(b);
     }
@@ -417,6 +485,16 @@
     $('digestBody').hidden=false;
     $('showStatus').disabled=$('filterNews').disabled=false;
     window.drawMarket(snapshot.indices,snapshot.updated);
+    window.updateHeat({items:snapshot.items,updated:snapshot.updated,
+      onSector:(name,days,type)=>{
+        setSearch(false);sector=name;kind=type;period=days;layout='date';onlyExcerpts=false;
+        render();toStream();
+      },
+      onStory:row=>{
+        setSearch(false);kind='all';sector=row.sector;period=14;layout='date';onlyExcerpts=false;
+        render();toStream();openStory(showing.indexOf(row));
+      }
+    });
     showStatus();render();
   }
   $('newIssue').onclick=()=>{if(pending){publish(pending);window.scrollTo(0,0);}};

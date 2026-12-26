@@ -298,3 +298,71 @@ dialog.desk-sheet{
   @keyframes open-panel{from{transform:translateY(54%)}}
  }
 }
+/* A lightweight glass layer keeps the reading surface quiet. */
+:root{--frost:rgba(251,253,255,.82);--reader-panel:rgba(251,253,255,.93);--ice:#1376ff12}
+:root[data-theme=dark]{--frost:rgba(10,16,27,.8);--reader-panel:rgba(16,23,36,.93);--ice:#488aff1a}
+header{background:none}
+header:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
+header:before,.channel-head,#readerSheet{
+ -webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);background:var(--frost)
+}
+#market-area{position:relative;isolation:isolate}
+#market-area::before{content:'';position:absolute;inset:-22px -12px 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 30% 0%,var(--ice),transparent 74%)}
+#openStock{display:flex;align-items:center;font-size:14px;min-height:44px;gap:4px;padding-right:10px;color:var(--brand);white-space:nowrap;font-weight:560}
+#openStock svg{width:20px;height:20px}
+#ranking{color:var(--brand);gap:5px;font-weight:580}
+#ranking svg{height:16px;width:16px;fill:currentColor;stroke-width:1}
+#kinds{gap:clamp(17px,2.1vw,36px)}
+.byline .ticker-name{gap:3px;color:var(--brand);font-weight:500;max-width:118px}
+.byline .ticker-name svg{width:15px;height:15px}
+.story.seen .story-main{color:var(--muted)}
+.search-ticker{display:flex;align-items:center;min-height:40px;color:var(--brand);margin-left:auto}
+#readerSheet{background:var(--reader-panel);box-shadow:inset 0 1px 0 #afceff33,0 30px 92px #040b1e33}
+#readerSheet .sheet-head{gap:10px}
+.text-size,.copy-url{font-weight:520;color:var(--brand);margin-left:auto;min-width:42px;min-height:42px}
+.read-progress{height:2px;flex-shrink:0;background:linear-gradient(to right,var(--brand) max(4px,var(--read)),var(--rule) max(4px,var(--read)))}
+.reading-text{font-size:var(--reading-size);line-height:1.75}
+.reader-meta{margin-top:7px}
+.read-links{margin:8px 0 14px}
+.issuer-row{display:flex;gap:8px;align-items:center;border-block:1px solid var(--rule);min-height:72px;margin-bottom:20px;background:linear-gradient(100deg,transparent 0%,var(--ice) 75%,transparent)}
+.issuer-row strong{display:block;font-size:17px;font-weight:630;line-height:1.5}
+.issuer-row small{display:block;font-size:12px}
+.issuer-name{flex:1}
+.issuer-name small{color:var(--muted)}
+.issuer-price{text-align:right;font-size:13px;font-weight:530;min-width:62px}
+.issuer-row svg{width:15px;height:15px;color:var(--brand)}
+.issuer-row .spark{width:23%;height:34px;stroke-width:1.65}
+.issuer-row .positive{color:var(--rise)}
+.issuer-row .negative{color:var(--fall)}
+.related h4{font-size:14px;color:var(--muted);font-weight:500;margin:21px 0 2px}
+.related button{display:block;text-align:left;width:100%;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.5;font-weight:560}
+.related small{display:block;font-size:12px;color:var(--muted);font-weight:430;margin-top:3px}
+@media(min-width:861px) and (max-width:1050px){
+ #openStock{padding:0;font-size:13px}
+ #feed-actions button{min-width:37px}
+}
+@media(max-width:860px){
+ #market-area::before{inset:0 -12px}
+ #kinds{gap:0}
+ #kinds button{min-width:34px}
+ #openStock{padding-right:7px}
+ .channel-head{background:var(--frost)}
+ #context{flex-wrap:wrap;gap:0 10px}
+ #context .remove-filter{max-width:69%}
+}
+@media(max-width:430px){
+ #ranking svg{display:none}
+ #kinds button:last-child{justify-content:flex-end}
+ .byline{gap:0 9px}
+}
+@media(max-width:365px){
+ #openStock{font-size:13px;padding:0;gap:2px}
+ #feed-actions button,#appearance{min-width:39px}
+ #kinds button{min-width:32px}
+ .byline{gap:0 6px}
+ .issuer-row .spark{width:18%}
+ .issuer-row .issuer-name small{font-size:11px}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root,:root[data-theme=dark]{--frost:var(--surface);--reader-panel:var(--card)}
+}

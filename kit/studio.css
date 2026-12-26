@@ -170,3 +170,8 @@ body{background:var(--surface)}
  #stockHistory[open]{animation:present .2s cubic-bezier(.22,.8,.25,1)}
  @keyframes present{from{transform:translateY(50%)}}
 }
+#viewStock{display:flex;align-items:center;gap:12px;padding:0 10px 0 5px;min-height:54px;background:linear-gradient(110deg,transparent 0%,color-mix(in srgb,var(--brand) 9%,transparent));border-block:1px solid var(--line);font-size:16px;font-weight:625;color:var(--brand)}
+#viewStock svg{width:21px;height:21px}
+#viewStock svg:last-child{width:16px}
+#viewStock span{margin-left:auto;font-size:13px;font-weight:450}
+@media(max-width:365px){#viewStock{gap:7px;padding-inline:0 4px;font-size:15px}#viewStock span{font-size:12px}}

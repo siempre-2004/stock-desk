@@ -162,6 +162,8 @@
     $('searchStatus').textContent='';
     $('workbench').hidden=false;
     const name=names[code],links=urls(code);
+    $('viewStock').href='../stock/#'+code;
+    $('viewStock').setAttribute('aria-label','查看'+name+'个股详情、K 线、新闻与公告');
     $('companyFeed').href='../?q='+code+'#homePage';
     $('companyFeed').querySelector('span').textContent='查看'+name+'相关资讯';
     $('toLearn').href=findCourse()?'../learn/#history/'+code:'../learn/';
