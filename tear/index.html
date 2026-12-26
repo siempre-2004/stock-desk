@@ -9,12 +9,13 @@
  <script src="../appearance.js"></script>
  <link rel="icon" href="../icon.svg?v=6">
  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=6">
- <link rel="stylesheet" href="./tear.css?v=1">
+ <link rel="stylesheet" href="./tear.css?v=2">
  <script defer src="../lab/archive.js?v=1"></script>
  <script defer src="../market/store.js?v=1"></script>
  <script defer src="../market/core.js?v=1"></script>
  <script defer src="./core.js?v=1"></script>
- <script defer src="./app.js?v=1"></script>
+ <script defer src="./relative.js?v=1"></script>
+ <script defer src="./app.js?v=2"></script>
  <link rel="manifest" href="../manifest.webmanifest">
  <script defer src="../pwa.js?v=1"></script>
 </head>
@@ -37,18 +38,24 @@
   <p id="status" role="status">正在核对收盘与财务存档…</p>
   <article id="report" hidden>
    <div class="mast">
-    <div><span id="asof"></span><h1 id="name"></h1><div id="identity"></div></div>
+    <div><span id="asof"></span><div class="titleRow"><h1 id="name"></h1><button id="addWatch" class="screen" aria-pressed="false">＋ 自选</button></div><div id="identity"></div></div>
     <div class="quote"><strong id="price"></strong><b id="move"></b></div>
    </div>
+   <p id="watchNote" class="screen" role="status"></p>
    <dl id="metrics"></dl>
    <p id="summary"></p>
+   <div class="rangeBar screen">
+    <div id="windows" role="group" aria-label="选择对照区间"></div>
+    <a href="../brief/#watch" id="review">自选复盘 ›</a>
+   </div>
    <div class="columns">
-    <section><h2>区间走势<small id="period"></small></h2><div id="trend"></div></section>
-    <section><h2>同行对照<a id="stock">个股详情 ›</a></h2><div id="peers"></div></section>
+    <section><h2>累计涨跌<small id="period"></small></h2><div id="trend"></div></section>
+    <section><h2>同行对照<a id="sector">行业图册 ›</a></h2><div id="peers"></div></section>
     <section><h2>年度财务<a id="history">十年财报 ›</a></h2><div id="accounts"></div></section>
     <section><h2>资金披露<a id="capital">两融与大宗 ›</a></h2><div id="funding"></div></section>
    </div>
-   <section id="events"><h2>近期公告与新闻<a id="archive" target="_blank" rel="noopener noreferrer">巨潮资讯 ↗</a></h2><div id="news"></div></section>
+   <aside id="lessons" class="screen" hidden></aside>
+   <section id="events"><h2>近期公告与新闻<a id="stock">个股详情 ›</a><a id="archive" target="_blank" rel="noopener noreferrer">巨潮资讯 ↗</a></h2><div id="news"></div></section>
    <footer>
     <p id="coverage"></p>
     <p>收盘与日涨跌取自东方财富和新浪财经。行业、估值、年度财务与资金披露取自东方财富。年报可能有修订。资料用于学习，请以正式披露为准。</p>

@@ -147,3 +147,42 @@ footer a{padding-block:9px}
  #source p,#read,#observation{margin:4px 0;font-size:12px;line-height:1.55}
 }
 @media screen{.rail .brand{font-family:Georgia,"Times New Roman","Noto Serif CJK SC",serif;font-weight:600;letter-spacing:-.04em}}
+#routeNote,#copied{padding:11px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--muted)}
+#copied input{margin-left:10px;width:min(450px,100%);color:var(--accent)}
+#members{scroll-margin-top:20px}
+#leaders{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:15px 0 8px}
+#leaders a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:10px 0;border-block:1px solid var(--rule)}
+#leaders span{grid-column:1/3;color:var(--muted);font-size:13px}
+#leaders b{font-size:15px}
+#leaders strong{font:500 24px/1.4 Georgia,serif}
+#leaders [data-tone=lead] strong,.ahead{color:var(--accent)}
+#leaders [data-tone=lag] strong,.behind{color:var(--gold)}
+#explore{justify-content:flex-start;gap:25px;font-size:14px;color:var(--accent);flex-wrap:wrap}
+#explore a{font-weight:500;color:inherit;line-height:40px}
+#explore a:hover,#results a:hover{text-decoration:underline;text-underline-offset:4px}
+#peerNote{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.stock{grid-template-columns:minmax(0,1.4fr) minmax(0,1.13fr) minmax(0,1.19fr) minmax(0,.8fr);gap:4px}
+.stock a{display:flex;flex-direction:column;justify-content:center;min-height:44px}
+.stock small{display:block;margin:0;font-size:12px}
+.stock .peer b,.stock>span b{font-weight:550}
+.stock a:last-child,#back{color:var(--accent);font-size:14px}
+#back{margin-top:4px}
+@media(max-width:760px){
+ #copy span{display:none}
+ #copy{min-width:30px}
+ .stock a:last-child{font-size:13px}
+ #leaders{gap:14px}
+ #leaders b{font-size:13px}
+ #leaders strong{font-size:19px}
+ #explore{gap:0;justify-content:space-between;font-size:13px}
+ #leaders a{padding:7px 0}
+}
+@media(max-width:370px){
+ #leaders strong{font-size:16px}
+ #leaders a{column-gap:4px}
+ #leaders b,#explore{font-size:12px}
+ .stock small{font-size:11px}
+ .actions{gap:7px}
+ #copy,#print{min-width:23px}
+}
+@media print{#routeNote,#copied{display:none!important}}

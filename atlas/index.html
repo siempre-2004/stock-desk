@@ -9,12 +9,12 @@
   <title>市场图册 · Stock Desk</title>
   <script src="../appearance.js"></script>
   <link rel="icon" href="../icon.svg?v=6"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=6">
-  <link rel="stylesheet" href="./atlas.css?v=1">
+  <link rel="stylesheet" href="./atlas.css?v=2">
   <script defer src="../lab/archive.js?v=1"></script>
   <script defer src="../market/store.js?v=1"></script>
   <script defer src="../market/core.js?v=1"></script>
-  <script defer src="./engine.js?v=1"></script>
-  <script defer src="./atlas.js?v=1"></script>
+  <script defer src="./engine.js?v=2"></script>
+  <script defer src="./atlas.js?v=2"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <script defer src="../pwa.js?v=1"></script>
 </head>
@@ -29,12 +29,15 @@
 <main class="wrap">
  <div class="mast"><div><h1>市场图册</h1><span>MARKET ATLAS</span></div>
  <div class="actions">
+  <button id="copy" disabled aria-label="复制图表链接"><svg viewBox="0 0 24 24"><path d="M9 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M15 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span>复制链接</span></button>
   <button id="save" disabled aria-label="下载当前图表 SVG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载图表</button>
   <button id="print" disabled aria-label="打印当前页"><svg viewBox="0 0 24 24"><path d="M6 7V3h12v4M6 17H3V8h18v9h-3M6 13h12v8H6Z"/></svg><span>打印</span></button>
  </div></div>
  <nav id="chapters" aria-label="选择图表"><a href="#breadth"><i>01</i>涨跌分布</a><a href="#sectors"><i>02</i>行业强弱</a><a href="#size"><i>03</i>市值分组</a><a href="#valuation"><i>04</i>估值分布</a></nav>
  <p id="status" role="status">正在核对收盘数据…</p>
  <article hidden id="paper">
+  <div id="routeNote" hidden role="status"></div>
+  <div id="copied" hidden role="status"></div>
   <div class="context"><span id="date"></span>
    <div class="filters"><label for="sector" id="hint">范围</label><select id="sector" aria-label="选择行业"></select><select id="mode" aria-label="选择区间或指标"></select></div>
   </div>
@@ -56,8 +59,12 @@
    <section id="members">
     <div class="headline"><h3 id="group"></h3><small id="count"></small></div>
     <p id="detail"></p>
+    <div id="leaders" hidden></div>
+    <nav id="explore" aria-label="继续查看这个行业" hidden></nav>
+    <p id="peerNote" hidden></p>
     <div class="tools"><input id="query" type="search" placeholder="组内搜名称或代码" aria-label="组内搜索" maxlength="36"><select id="sort" aria-label="股票排序"></select></div>
     <div id="columns" class="stock"></div><div id="results"></div><button id="more">查看更多 ↓</button>
+    <button id="back">返回图表 ↑</button>
    </section>
    <section id="source">
     <h3>样本与计算</h3>

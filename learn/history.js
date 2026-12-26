@@ -77,6 +77,7 @@
             <button id="hs-reset">回到案例日</button>
           </div>
           <div class="hs-caption" id="hs-caption"></div>
+          <div id="hs-check"><a id="hs-cutoff"></a><a id="hs-company">近期同行对比 ›</a></div>
           <button id="day-open" aria-haspopup="dialog" aria-controls="hb-days" hidden>四段历史走势与每月高点 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
         <div class="hs-panel" id="hs-lesson"></div>
@@ -256,6 +257,10 @@
     $('#hs-later').disabled=start===stock.rows.length-1;
     $('#hs-days').value=start;
     $('#hs-day-label').textContent=lessonDay().date.replaceAll('-','.');
+    const code=stock.symbol.slice(2),day=stock.rows[shown][0];
+    $('#hs-cutoff').href='../stock/#'+code+'/'+day;
+    $('#hs-cutoff').textContent='核对 '+day+' 的 K 线与消息 ›';
+    $('#hs-company').href='../tear/#'+code+'/5';
     $('#hs-reset').hidden=start===origin&&step===0;
     showQuote(r);
     if(step!==4)$('#hs-caption').innerHTML='<span>长按滑动查价，轻点切换日期。</span><button class="hs-open-lesson">看讲解 ↓</button>';

@@ -103,3 +103,71 @@ footer{margin:26px 0 max(32px,env(safe-area-inset-bottom));padding-top:12px;bord
  footer{margin:12px 0 0;padding-top:7px}#status{margin-top:4px}
 }
 @media screen{.rail .brand{font-family:Georgia,"Times New Roman","Noto Serif CJK SC",serif;font-weight:600;letter-spacing:-.04em}}
+
+/* The selected trading interval is shared by both columns. */
+.titleRow,.rangeBar,#windows,.focusDate,.standing,.differences{display:flex;align-items:center}
+.titleRow{gap:15px}
+#addWatch{color:var(--blue);font-size:14px;white-space:nowrap;font-weight:550}
+#addWatch[aria-pressed=true]{color:var(--dim)}
+#watchNote:not(:empty){font-size:13px;color:var(--blue);margin:-5px 0 12px}
+.rangeBar,.standing,.shift{justify-content:space-between}
+.rangeBar{border-top:1px solid var(--line);margin-bottom:-9px;font-size:14px}
+#windows{gap:24px}
+#windows button{font-size:15px;color:var(--dim);min-height:46px;position:relative}
+#windows button[aria-pressed=true]{font-weight:650;color:var(--ink)}
+#windows button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--copper)}
+#trend .marketLine{stroke:var(--dim);stroke-width:1.7;stroke-dasharray:1 4;stroke-linecap:round}
+.broad{color:var(--dim)}
+.broad:before{content:"";display:inline-block;vertical-align:middle;border-top:2px dotted;width:18px;margin-right:6px}
+.legend{font-weight:550}.legend span:first-child{color:var(--blue)}
+.focusDate{gap:8px;margin-top:6px;font-size:14px}
+.focusDate a{margin-left:auto}
+.focusDate button{font:24px/1 sans-serif;width:36px;min-height:40px;color:var(--blue)}
+.focusDate button:disabled{color:var(--dim)}
+.gapHint,.shift{font-size:14px}
+.shift{color:var(--blue);margin-top:8px;width:100%;border-top:1px solid var(--line)}
+.shift b,.standing b{font-weight:570}
+.standing{color:var(--dim);font-size:14px}.standing b{color:var(--ink)}
+.differences{padding:12px 0 15px}
+.differences div{flex:1}.differences div+div{padding-left:7%;border-left:1px solid var(--line)}
+.differences span{display:block;font-size:13px;color:var(--dim)}
+.differences b{font-size:24px;font-weight:560}
+#peers summary{cursor:pointer;color:var(--blue);font-size:14px;line-height:42px}
+.morePeers{max-height:310px;overflow:auto;padding-right:8px}
+.morePeers th{position:sticky;top:0;background:var(--paper)}
+#events h2{justify-content:flex-start;gap:20px}#stock{margin-left:auto}
+@media screen and (max-width:850px){
+ .rangeBar{margin-bottom:0}
+ #windows{gap:18px}
+ .titleRow{gap:9px}
+}
+@media screen and (max-width:540px){
+ #windows{gap:clamp(11px,4vw,21px)}
+ #windows button,.rangeBar,#addWatch,.focusDate,.gapHint,.shift{font-size:13px}
+ .legend span:before{width:12px;margin-right:4px}
+ #events h2{gap:10px}#events h2 a{font-size:12px}
+ .titleRow{flex-wrap:wrap;gap:0 8px}
+ .titleRow h1{font-size:clamp(25px,7.6vw,33px)}
+ #addWatch{min-height:30px}
+}
+@media screen and (max-width:375px){
+ #windows{gap:11px}
+ #windows button,.rangeBar,#addWatch,.focusDate,.gapHint,.shift{font-size:12px}
+ .focusDate{gap:2px}.legend span:before{width:9px;margin-right:3px}
+ #events h2{font-size:15px;gap:6px}
+ .differences b{font-size:20px}
+}
+@media print{
+ .screen{display:none!important}
+ .standing,.differences span,.differences small{font-size:10px}
+ .differences{padding:4px 0 7px}.differences b{font-size:14px}
+ #peers td{padding-block:3px}
+ .legend span:before{width:12px;margin-right:4px}
+}
+
+#lessons{border-top:1px solid var(--heavy);padding:7px 0}
+#lessons div{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:14px}
+#lessons b{font-weight:570;margin-right:auto}
+#lessons a{line-height:42px}
+@media(max-width:540px){#lessons div{gap:0 10px;font-size:13px}}
+@media(max-width:365px){#lessons div{gap:0 5px;font-size:12px}}

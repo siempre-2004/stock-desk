@@ -226,3 +226,26 @@ header{border-color:var(--rule)}
 @media(min-width:641px) and (max-width:860px){#leadIntro{font-size:14px}#lead::after{background:linear-gradient(90deg,#071a33 14%,#071a33d9 42%,transparent 76%)}}
 @media(min-width:861px) and (max-width:1080px){#lead img{top:0;height:100%}}
 @media(max-width:700px){[data-theme=dark] dialog.desk-sheet{--card:#102338;--soft:#1a3249}}
+
+#viewRanks{display:none}
+#openPeers:not([hidden]){display:flex;align-items:center;min-height:42px;font-size:14px;color:var(--brand);line-height:1.45}
+.watchReview{font-weight:580}
+#closingLine .miniSummary a{white-space:nowrap}
+@media(max-width:860px){
+ #viewRanks:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;font-weight:570;font-size:14px;min-height:42px;color:var(--brand)}
+ #viewRanks svg{width:14px;height:14px;transform:rotate(90deg)}
+ #viewRanks[aria-expanded=true] svg{transform:rotate(-90deg)}
+ #market-area #rankingDesk.expanded:not([hidden]){display:block;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+ #rankingDesk.expanded .workHead{display:flex}
+ #rankingDesk.expanded #rankRows a{min-height:42px}
+ #rankingDesk.expanded .rankPeriods button{min-width:50px}
+}
+@media(max-width:520px){
+ .research-links:has(#viewRanks:not([hidden])) #pulseNote{display:none}
+ .research-links:has(#viewRanks:not([hidden])) #openPulse{flex:none}
+ #market-area .research-links{justify-content:space-between}
+}
+@media(max-width:365px){
+ #viewRanks:not([hidden]){font-size:13px}
+ #openPeers:not([hidden]){font-size:13px}
+}

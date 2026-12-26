@@ -62,7 +62,8 @@
      const selected=[...groups.slice(0,3),...groups.slice(-3)],range=Math.max(...selected.map(g=>Math.abs(g.pct)))||1;
      $('groups').append(row('sector labels',el('span','行业'),el('span','上涨 / 总数'),el('span','均值')));
      selected.forEach((g,i)=>{
-       const e=row('sector'+(i===3?' split':''),el('span',g.name),el('span',g.up+' / '+g.n),el('b',pct(g.pct),tone(g.pct)));
+       const link=el('a',g.name+' ›');link.href='../atlas/#sectors/'+encodeURIComponent(g.name)+'/day';
+       const e=row('sector'+(i===3?' split':''),link,el('span',g.up+' / '+g.n),el('b',pct(g.pct),tone(g.pct)));
        const mark=bar(Math.abs(g.pct)/range,tone(g.pct));e.append(mark);$('groups').append(e);
      });
    }else $('dispersion').textContent='满足样本要求的行业不足 6 个，本期省略排名。';
@@ -95,10 +96,12 @@
    }else $('blocks').textContent='最近五期大宗交易记录不完整，暂不汇总。';
  }
  function stories(b){
-   $('cutoff').textContent=(b.updated?'资料更新于 '+b.updated+'（北京时间）。':'')+'标注“收盘日后”的资料晚于行情日期。同日信息也可能盘后发布，不能据此解释当日价格。';
+   $('cutoff').textContent=(b.updated?'资料更新于 '+b.updated+'（北京时间）。':'')+'公告按页面发布时间判断先后，其余按来源日期。同日未标明时刻的资料，无法确认收盘前是否可见。';
    for(const r of b.reading){
      const label=row('source',el('b',r.label),el('span',r.date));
-     if(r.date>b.date)label.append(el('small','收盘日后'));
+     const timing=DeskBrief.timing(r,b.date);
+     label.append(el('small',timing.label));
+     if(timing.clock)label.append(el('small',timing.clock.slice(5)));
      const origin=clip(r.source,14)+(r.group?' · '+clip(r.group,10):'');
      const body=row('story',more(r.url,clip(r.title,62)+' ↗'),el('p',clip(r.summary,78)+(r.summary?'　':'')+'〔'+origin+'〕'));
      $('reading').append(row('entry',label,body));
@@ -108,7 +111,13 @@
  }
  function download(date){
    const report=$('report').cloneNode(true);
-   for(const a of report.querySelectorAll('a'))a.href=new URL(a.getAttribute('href'),location.href).href;
+   // Files exported by the native app can be reopened outside its private asset host.
+   const packaged=document.querySelector('script[src$="mobile-feed.js"]');
+   const local=packaged&&new URL('.',packaged.src).href;
+   for(const a of report.querySelectorAll('a')){
+     const url=new URL(a.getAttribute('href'),location.href).href;
+     a.href=local&&url.startsWith(local)?'https://siempre-2004.github.io/stock-desk/'+url.slice(local.length):url;
+   }
    const css=Array.from($('design').sheet.cssRules,r=>r.cssText).join('\n');
    const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+date+' · A 股收盘报告</title><style>'+css+'</style></head><body>'+report.outerHTML+'</body></html>';
    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
@@ -117,7 +126,7 @@
  async function start(){
    const response=await fetch('../data/feed.json',{cache:'no-cache'});
    if(!response.ok)throw Error();
-   const b=DeskBrief.build(await response.json());
+   const feed=await response.json(),b=DeskBrief.build(feed);
    for(const time of document.querySelectorAll('.mast time')){
      time.dateTime=b.date;time.textContent=b.date.replaceAll('-','.');
    }
@@ -129,6 +138,8 @@
    $('save').onclick=()=>{
      try{download(b.date);}catch{$('status').hidden=false;$('status').textContent='浏览器未能导出，请使用打印功能另存为 PDF。';}
    };
+   // A missing optional watch module must not prevent public reading or printing.
+   window.BriefWatch?.mount(feed,b.updated);
  }
  start().catch(()=>{
    const again=el('button','重新读取');again.onclick=()=>location.reload();

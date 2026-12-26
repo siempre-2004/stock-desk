@@ -13,15 +13,16 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../studio.css?v=2">
   <link rel="stylesheet" href="../saved.css">
-  <link rel="stylesheet" href="./stock.css?v=8">
+  <link rel="stylesheet" href="./stock.css?v=9">
   <script defer src="../learn/indicators.js"></script>
   <script defer src="../learn/sheets.js"></script>
   <script defer src="../library.js?v=3"></script>
-  <script defer src="./chart.js"></script>
+  <script defer src="./clock.js?v=1"></script>
+  <script defer src="./chart.js?v=2"></script>
   <script defer src="../pulse/rules.js?v=1"></script>
   <script defer src="../lab/archive.js?v=1"></script>
   <script defer src="../market/store.js?v=1"></script>
-  <script defer src="./main.js?v=8"></script>
+  <script defer src="./main.js?v=9"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <script defer src="../pwa.js?v=1"></script>
 </head>
@@ -53,6 +54,12 @@
     <noscript>请打开 JavaScript，或者到 <a href="../kit/">工具区</a>查看行情来源。</noscript>
     <div id="terminal" hidden>
       <section id="leftColumn" aria-label="个股行情">
+        <div id="researchStrip">
+          <a id="tearLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h4"/></svg>公司速览</a>
+          <a id="peerLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15V9m5 6V4m5 11v-4m5 4V6"/></svg>与同行对比</a>
+          <button id="moreTools" aria-haspopup="dialog">更多研究 <svg><use href="#go"/></svg></button>
+        </div>
+        <div id="asOfMissing" hidden></div>
         <div id="pricing" hidden>
           <div class="stamp"><span id="asof"></span><button id="provenance" aria-haspopup="dialog">不复权 <svg><use href="#go"/></svg></button></div>
           <div class="quote-line">
@@ -78,6 +85,10 @@
             <div id="stepper"><button id="earlier" aria-label="前一根"><svg class="left"><use href="#go"/></svg></button><button id="reset">最新</button><button id="later" aria-label="后一根"><svg><use href="#go"/></svg></button></div>
           </div>
           <div class="guidance"><span id="help">沿图拖动查价</span><span class="dot">新闻</span><span class="dot filing">公告</span></div>
+          <div id="replayBar">
+            <button id="asOfToggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span></span></button>
+            <button id="toEvents">查看动态 <svg><use href="#go"/></svg></button>
+          </div>
           <button id="linkedTitle" hidden></button>
           <details id="chase" hidden>
             <summary>
@@ -105,10 +116,6 @@
           <p id="externalNote">仅在点击后向腾讯发送股票代码。单一来源，可能无法访问。</p>
           <a id="openQuote" target="_blank" rel="noopener noreferrer">东方财富行情 ↗</a>
         </div>
-        <div id="researchStrip"><a id="tearLink">公司速览 ›</a><a id="companyStudy">财务与同行 ›</a><a id="runSim">模拟交易 ›</a><a href="../market/#watch">自选与提醒 ›</a></div>
-        <div id="moreResearch"><a id="scanLink">收盘异动 ›</a><a id="fundLink">两融与大宗 ›</a><a id="tapeLink">查龙虎榜 ›</a><a id="modelLink" hidden>模型检验 ›</a><a id="radarLink" hidden>追高对照 ›</a><a id="bookLink" hidden>组合练习 ›</a></div>
-        <a hidden id="sixYear">六年日线与国际事件 <svg aria-hidden="true"><use href="#go"/></svg></a>
-        <a id="chaseLink" hidden>这只股票的追高与回撤记录　›</a>
         <div class="toolbar glass">
           <button id="follow" aria-pressed="false"><svg><use href="#star"/></svg><span>加关注</span></button>
           <a id="learn"><svg><use href="#book"/></svg>看线课</a>
@@ -117,9 +124,13 @@
         </div>
       </section>
       <section id="events" aria-label="公司动态">
+        <div id="eventHead"><h2>公司动态</h2><button id="scopeToggle" aria-pressed="false"></button></div>
         <div id="eventKinds" class="selector" role="group" aria-label="动态类型">
           <button data-kind="all">全部</button><button data-kind="news">新闻</button><button data-kind="notice">公告</button><button data-kind="report">财报</button>
           <a id="official" target="_blank" rel="noopener noreferrer">巨潮资讯 <svg><use href="#leave"/></svg></a>
+        </div>
+        <div id="clockInfo">
+          <span id="scopeText"></span><time id="asOfDate"></time><button id="timeRule" aria-haspopup="dialog">如何计时？</button>
         </div>
         <div id="linked" hidden></div>
         <div id="worldLine">
@@ -156,13 +167,34 @@
       <div id="results"></div>
     </div>
   </dialog>
+  <dialog id="research">
+    <div class="sheet-head"><h2>更多研究</h2><button class="sheet-close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+    <div class="sheet-body" id="moreResearch">
+      <h3>公司与市场</h3>
+      <a id="companyStudy">十年财务与同行</a>
+      <a id="scanLink">收盘异动</a>
+      <a id="fundLink">融资融券与大宗交易</a>
+      <a id="tapeLink">龙虎榜</a>
+      <h3>历史复盘</h3>
+      <a hidden id="sixYear">六年日线与国际事件</a>
+      <a id="chaseLink" hidden>追高与回撤记录</a>
+      <a id="modelLink" hidden>模型检验</a>
+      <a id="radarLink" hidden>追高对照</a>
+      <h3>练习与提醒</h3>
+      <a id="runSim">模拟交易</a>
+      <a id="bookLink" hidden>组合练习</a>
+      <a href="../market/#watch">自选与提醒</a>
+    </div>
+  </dialog>
   <dialog id="source">
     <div class="sheet-head"><h2>行情与披露日期</h2><button class="sheet-close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
     <div class="sheet-body">
+      <p>回看按北京时间 15:00 截止。新闻按发布日期，公告按正式披露日，页面发布时间另列。即使页面提前发布，公告也不会提前计入。</p>
+      <p>页面在 15:00 或之后发布，或无法核实具体时刻，当天收盘不纳入。休市或停牌日保留原日期，圆点和「对照日 K」定位到满足条件的首根已载入日线。早于样本或未收录对应日线时不补点。</p>
+      <p>周、月 K 取该根最后一个已载入的交易日。回看时，图表和动态只显示到所选收盘日。点向右箭头逐根揭晓，点「最新」退出回看并返回末日。公司速览与同行对比仍以最新收盘存档为准。存档并非实时记录，资料可能遗漏或事后修订。日期相近不能说明涨跌原因。</p>
       <p id="range"></p>
       <p>红绿涨跌幅用当根收盘和前一根收盘比较。K 线颜色用开盘和收盘比较。价格未复权，除权除息日的变化可能与行情软件不同。</p>
       <p>周 K、月 K 只汇总已载入的交易日，首尾周期可能不完整。均线、MACD 和 RSI 从所示样本起算。</p>
-      <p>日 K 的圆点标出新闻发布日期和公告披露日。点文章旁的日期可回看当日行情。非交易日不挪到相邻交易日。当天资料可能在收盘后才公开。</p>
       <a id="sourceLink" target="_blank" rel="noopener noreferrer">核对行情 ↗</a>
     </div>
   </dialog>

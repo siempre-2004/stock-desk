@@ -12,8 +12,12 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=6">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" id="design" href="./report.css?v=1">
-  <script defer src="./report.js?v=1"></script>
-  <script defer src="./render.js?v=1"></script>
+  <link rel="stylesheet" href="./watch.css?v=1">
+  <script defer src="../market/core.js?v=1"></script>
+  <script defer src="../pocket/alerts.js?v=1"></script>
+  <script defer src="./report.js?v=2"></script>
+  <script defer src="./watch.js?v=1"></script>
+  <script defer src="./render.js?v=2"></script>
   <script defer src="../pwa.js?v=1"></script>
 </head>
 <body>
@@ -30,6 +34,11 @@
   </header>
   <noscript>请启用 JavaScript 以读取收盘报告。</noscript>
   <div id="status" role="status">正在核对行情和披露日期…</div>
+  <!-- Private device state must never enter the printable/exported public report. -->
+  <details id="watch" hidden>
+    <summary><b>自选复盘</b><span>仅本机可见</span></summary>
+    <div id="watchBody"></div>
+  </details>
   <main id="report" hidden>
     <article class="paper">
       <div class="mast"><b>STOCK DESK</b><span>沪深京 · 收盘报告</span><time></time></div>
@@ -73,7 +82,7 @@
       </section>
       <footer>
         <p>融资和大宗数据来自东方财富。报道及公告按来源日期标注，优先选取近期内容，同行业资料仅供对照。摘要可能省略条件，判断前请核对原文。仅供学习，不构成投资建议。</p>
-        <div class="folio"><a href="../capital/">两融与大宗 ↗</a><a href="../tear/#000665">公司速览 ↗</a><b>02 / 02</b></div>
+        <div class="folio"><a href="../capital/">两融与大宗 ↗</a><a href="../tear/">公司速览 ↗</a><b>02 / 02</b></div>
       </footer>
     </article>
   </main>

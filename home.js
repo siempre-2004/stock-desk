@@ -153,10 +153,13 @@
      const codes=new Set(rows.map(w=>w.code));
      const byCode=DeskScan.compute(DeskMarket.build(m),codes).codes;
      const labels=new Map(DeskScan.rules),ticker=node('div','watchStrip');
-     const head=node('a','watchHead',date+' 自选 · '+rows.length+' 只');
-     const signals=node('a','','查看自选异动 ›');
+     const head=node('a','watchHead');
+     head.append(node('span','asDate',date+'　'),node('b','','自选 · '+rows.length));
+     head.setAttribute('aria-label',date+' 自选 '+rows.length+' 只');
+     const signals=node('a','','异动'),review=node('a','watchReview','自选复盘 ›');
+     signals.setAttribute('aria-label','查看自选异动');review.href='./brief/#watch';
      head.href='./market/#watch';signals.href='./scan/#watch';
-     line.append(head,signals);
+     line.append(head,signals,review);
      const priority=r=>r.hits.length?2:byCode.get(r.code)?.tags.length?1:0;
      rows.sort((a,b)=>priority(b)-priority(a));
      for(const r of rows){

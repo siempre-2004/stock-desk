@@ -75,6 +75,25 @@
    }
    return rows.every(r=>r.stocks)?rows:null;
  }
+ // The nominal announcement date can follow its posting time. Only the source's
+ // explicit display_time suffix is accepted. Resolve the year across New Year's Day.
+ function posted(item){
+   if(item.kind!=='notice'||!day(item.date)||typeof item.summary!=='string')return '';
+   const hit=item.summary.match(/·\s*页面发布于 (\d{2}-\d{2}) ([01]\d|2[0-3]):([0-5]\d)\s*$/);
+   if(!hit)return '';
+   const year=+item.date.slice(0,4);
+   for(const y of [year,year-1,year+1]){
+     const d=y+'-'+hit[1];
+     if(day(d)&&Math.abs(Date.parse(d)-Date.parse(item.date))<=14*86400000)return d+' '+hit[2]+':'+hit[3];
+   }
+   return '';
+ }
+ function timing(r,date){
+   const clock=r.clock||posted(r),stamp=clock?clock.slice(0,10):r.date;
+   const after=stamp>date||(stamp===date&&clock&&clock.slice(11)>'15:00');
+   const before=stamp<date||(stamp===date&&clock&&clock.slice(11)<'15:00');
+   return {clock,label:after?'收盘后发布':before?'收盘前已发布':'同日时点待核'};
+ }
  const kinds={policy:'政策',news:'新闻',notice:'公告',world:'海外'};
  function reading(items,until,groups){
    const pool=(Array.isArray(items)?items:[]).filter(r=>day(r?.date)&&r.date<=until&&
@@ -88,8 +107,8 @@
      const row=pool.filter(r=>r.kind===kind&&!seen.has(r.url)&&!abstracts.has(r.summary)).sort((a,b)=>b.date.localeCompare(a.date)||score(b)-score(a))[0];
      if(!row)continue;
      seen.add(row.url);if(row.summary)abstracts.add(row.summary);
-     const summary=typeof row.summary==='string'?row.summary.replace(/^正文摘录\s*·\s*/,'').replace(/[沪深京]市 \d{6}\s*·.+$/,'').trim():'';
-     out.push({kind,label,date:row.date,title:row.title.trim(),url:row.url,source:row.source,group:focus.has(row.industry)?row.industry:'',
+     const summary=typeof row.summary==='string'?row.summary.replace(/^正文摘录\s*·\s*/,'').replace(/(?:[沪深]市|北交所) \d{6}\s*·.+$/,'').trim():'';
+     out.push({kind,label,date:row.date,clock:posted(row),title:row.title.trim(),url:row.url,source:row.source,group:focus.has(row.industry)?row.industry:'',
        summary:summary!==row.title&&/[\u3400-\u9fff]/.test(summary)?summary:''});
    }
    return out;
@@ -103,5 +122,5 @@
    return {...m,updated,indices:idx,margin:margin(feed.capital,date),blocks:blocks(feed.capital,date),
      reading:reading(feed.items,updated.slice(0,10)||date,m.groups)};
  }
- root.DeskBrief={build,market,indices,margin,blocks,reading};
+ root.DeskBrief={build,market,indices,margin,blocks,reading,timing,posted};
 })(globalThis);

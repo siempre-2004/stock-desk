@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../stock/clock');
+const C=globalThis.StockClock;
+const sessions=['2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24'];
+const notice=(day,clock,code='000665')=>({
+ kind:'notice',source:'东方财富',date:day,code:'000665',
+ summary:'正文摘录 · 示例。深市 '+code+' · 股票交易异常波动 · 页面发布于 '+clock
+});
+const row=(day,clock)=>C.classify(notice(day,clock),sessions);
+const overnight=row('2026-11-20','11-19 18:42');
+assert.equal(overnight.available,'2026-11-20');
+assert.equal(overnight.bar,'2026-11-20');
+assert.ok(!C.visible(overnight,'2026-11-19')&&C.visible(overnight,'2026-11-20'));
+assert.ok(C.visible(overnight,''));
+assert.equal(row('2026-11-19','11-19 14:59').bar,'2026-11-19');
+assert.equal(row('2026-11-19','11-19 15:00').bar,'2026-11-20');
+assert.equal(row('2026-11-20','11-20 21:10').bar,'2026-11-23');
+assert.equal(row('2026-11-21','11-21 13:00').bar,'2026-11-23');
+assert.equal(row('2026-11-20','11-23 16:30').bar,'2026-11-24');
+assert.equal(row('2026-11-24','11-24 16:30').bar,undefined);
+assert.equal(row('2026-10-12','10-12 13:30').bar,undefined);
+for(const invalid of ['11-19 25:59','11-19 03:62','11-31 09:00','09-13 18:06',''])assert.equal(row('2026-11-19',invalid).published,null);
+const unknown=C.classify({...notice('2026-11-20','11-20 10:00'),kind:'news'},sessions);
+assert.equal(unknown.published,null);
+assert.equal(unknown.bar,'2026-11-23');
+assert.ok(!C.visible(unknown,'2026-11-20'));
+assert.equal(C.classify(notice('2026-11-20','11-20 10:00','002003'),sessions).published,null);
+assert.equal(row('2026-01-02','12-31 19:55').published.day,'2025-12-31');
+assert.equal(row('2025-12-31','01-02 19:55').available,'2026-01-03');
+assert.equal(row('2026-02-29','03-01 00:00'),null);
+assert.ok(C.valid('2024-02-29')&&!C.valid('20261201')&&!C.valid('2026-02-30'));
+assert.equal(C.limit(new Date('2026-11-19T06:59Z')),'2026-11-18');
+assert.equal(C.limit(new Date('2026-11-19T07:00Z')),'2026-11-19');
+const historical=C.archive('000665','2020-11-02',[overnight]);
+assert.equal(historical.length,16);
+const march=historical.filter(r=>r.date.startsWith('2025-03')).map(r=>C.classify(r,['2025-03-11','2025-03-12','2025-03-13','2025-03-14']));
+assert.deepEqual(march.map(x=>x.bar),['2025-03-12','2025-03-14']);
+assert.deepEqual(march.filter(x=>C.visible(x,'2025-03-13')).map(x=>x.date),['2025-03-11']);
+assert.deepEqual(C.archive('601111','2020-11-02',[]),[]);
+console.log('Stock timeline verified across announcement, post-close, unknown time, holiday, year boundary and missing-bar cases.');

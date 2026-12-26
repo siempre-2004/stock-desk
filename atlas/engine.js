@@ -28,6 +28,53 @@
    const up=rows.filter(r=>r[k]>0).length,flat=bins[4].rows.length;
    return {rows,bins,up,flat,down:rows.length-up-flat,share:pct(up,rows.length),mid:median(rows.map(r=>r[k]))};
  }
+ // Hash paths store the selected chart and public filters, never a private search term.
+ const chartKeys=['breadth','sectors','size','valuation'];
+ const defaults=chart=>chart==='valuation'?'pe':'day';
+ function route(hash){
+   const path=hash.replace(/^#/,'').split('/'),kind=path[0]||'breadth';
+   const known=chartKeys.includes(kind);
+   const chart=known?kind:'breadth';
+   const state={chart,industry:'',mode:defaults(chart),bin:null};
+   if(!known||path.length===2||path.length>4||(!path[0]&&path.length>1))return {...state,error:'链接不完整或图表不存在。'};
+   if(path.length===1)return state;
+   const allowed=chart==='valuation'?['pe','pb']:['day','week'];
+   if(!allowed.includes(path[2]))return {...state,error:'链接中的区间或指标无效。'};
+   state.mode=path[2];
+   if(path[1]!=='all'){
+     let name='';
+     try{name=decodeURIComponent(path[1]);}catch{}
+     if(!name||name.length>40||/[\x00-\x1f]/.test(name))return {...state,error:'链接中的行业名称无效。'};
+     state.industry=name;
+   }
+   if(path.length===4){
+     const max={breadth:9,valuation:7,size:5,sectors:0}[chart];
+     if(!/^[1-9]$/.test(path[3])||Number(path[3])>max)return {...state,error:'链接中的分组不存在。'};
+     state.bin=Number(path[3])-1;
+   }
+   return state;
+ }
+ function path({chart,industry,mode,bin}){
+   return '#'+chart+'/'+(industry?encodeURIComponent(industry):'all')+'/'+mode+
+     (chart!=='sectors'&&Number.isInteger(bin)?'/'+(bin+1):'');
+ }
+ function peers(rows,k){
+   const groups=new Map(),stats=new Map();
+   for(const r of rows){
+     if(!usable(r,k))continue;
+     const g=groups.get(r.sector)||{sum:0,n:0};
+     g.sum+=r[k];g.n++;
+     groups.set(r.sector,g);
+   }
+   for(const r of rows){
+     if(!usable(r,k))continue;
+     const g=groups.get(r.sector),n=g.n-1;
+     const other=n>=3?(g.sum-r[k])/n:null;
+     const diff=other===null?null:r[k]-other;
+     stats.set(r.code,{n,other,gap:diff!==null&&Math.abs(diff)<1e-10?0:diff});
+   }
+   return stats;
+ }
  function sectors(all,k,pin){
    const rows=all.filter(r=>usable(r,k)),base=mean(rows.map(r=>r[k])),groups=new Map();
    for(const r of rows){
@@ -42,8 +89,14 @@
    }
    ranked.sort((a,b)=>b.gap-a.gap||a.label.localeCompare(b.label,'zh-CN'));
    ranked.forEach((r,i)=>r.rank=i+1);
-   const focus=ranked.find(r=>r.label===pin);
+   let focus=ranked.find(r=>r.label===pin);
    const bins=ranked.filter((r,i)=>i<4||i>=ranked.length-4||r===focus);
+   // A thin industry may still be inspected, but never enters either ranking.
+   if(!focus&&groups.has(pin)){
+     const list=groups.get(pin),value=mean(list.map(r=>r[k]));
+     focus={label:pin,rows:list,value,gap:value-base,rank:null};
+     bins.push(focus);
+   }
    return {rows,base,ranked,bins,focus,leaders:ranked.filter(r=>r.gap>0).length};
  }
  function size(scope,k){
@@ -70,5 +123,5 @@
    return {rows,bins,mid:median(rows.map(r=>r[k])),market:median(base.map(r=>r[k])),n:base.length,
      excluded:scope.filter(r=>r.traded&&positive(r.close)&&!positive(r[k])).length};
  }
- root.DeskAtlas={breadth,sectors,size,valuation,quantile};
+ root.DeskAtlas={route,path,peers,breadth,sectors,size,valuation,quantile};
 })(globalThis);

@@ -4,7 +4,7 @@ const base=new URL(self.registration.scope);
 const local=['localhost','127.0.0.1','[::1]'].includes(base.hostname);
 const valid=base.pathname==='/stock-desk/'||(local&&base.pathname==='/');
 const prefix='stock-desk-public:'+base.pathname+':';
-const name=prefix+'v4';
+const name=prefix+'v5';
 const url=p=>new URL(p,base).href;
 const page=/^(?:(?:learn|brief|atlas|tear|kit|lab|calendar|sim|scan|capital|models|chains|tape|book|pocket|radar|stock|pulse|market)\/)?(?:index\.html)?$/;
 const asset=/^(?:(?:learn|brief|atlas|tear|kit|lab|calendar|sim|scan|capital|models|chains|tape|book|pocket|radar|stock|pulse|market)\/)?[a-z][a-z0-9-]*\.(?:js|css|svg|png|webp)$/;
@@ -55,7 +55,7 @@ self.addEventListener('install',event=>{
   const cache=await caches.open(name);
   // Read actual script/style versions from the public pages, including the entire interactive course.
   const files=new Set(['manifest.webmanifest','desk-192.png','desk-512.png','learn/history.json?v=5','learn/names.json','kit/issuers.json','pwa.js?v=1'].map(url));
-  const pages=['','learn/','market/','scan/','brief/','atlas/'];
+  const pages=['','learn/','market/','scan/','brief/','atlas/','tear/','stock/'];
   await Promise.all([warm(cache,url('offline.html')),...pages.map(async entry=>{
    const key=url(entry),doc=await warm(cache,key);
    for(const match of (await doc.text()).matchAll(/<(?:script|link|img)\b[^>]*?\b(?:href|src)=["']([^"']+)["']/gi)){
@@ -68,7 +68,19 @@ self.addEventListener('install',event=>{
    while(queue.length)await warm(cache,queue.shift());
   }));
   // The news feed can be unavailable during deployment. Historical lessons must still work.
-  await Promise.allSettled([feed,'market/seed.bin'].map(p=>warm(cache,url(p))));
+  const optional=[feed,'market/seed.bin','market/2023.bin','market/2024.bin','market/2025.bin','capital/seed.bin'];
+  // Warm all public case groups together, independent of the user's choices.
+  // Save-Data users still cache each archive once they open it.
+  if(!self.navigator.connection?.saveData){
+   try{
+    const manifest=await warm(cache,url('lab/universe.json'));
+    const sectors=Object.keys(await manifest.json());
+    sectors.forEach((_,i)=>optional.push('lab/data/bars'+i+'.bin'));
+   }catch{/* The market snapshot and price lessons work without the long archive. */}
+  }
+  await Promise.all(Array.from({length:4},async()=>{
+   while(optional.length)await warm(cache,url(optional.shift())).catch(()=>{});
+  }));
  })());
 });
 self.addEventListener('activate',event=>{

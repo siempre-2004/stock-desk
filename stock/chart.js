@@ -5,7 +5,7 @@ function equityChart(host,report){
   const tint=['var(--ma5)','var(--ma10)','var(--ma20)'];
   const decimal=n=>n.toFixed(2);
   let rows=[],events=[],bars=[],period='day',study='volume',limit=60,index=0,start=0,last=0;
-  let geometry,dragging=null,stamp='';
+  let geometry,dragging=null,stamp='',replay=false,dragWindow;
   function group(r){
     const d=r[0];
     if(period==='month')return d.slice(0,7);
@@ -14,7 +14,7 @@ function equityChart(host,report){
     t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);
     return t.toISOString().slice(0,10);
   }
-  function calculate(){
+  function calculate(anchor,strict){
     const totals=[],first=[],labels=[];
     for(const row of rows){
       const key=group(row),prev=totals.at(-1);
@@ -26,18 +26,22 @@ function equityChart(host,report){
     bars=stockLessonSeries(totals);
     bars.forEach((v,i)=>{
       v.begin=first[i];
-      v.events=events.filter(e=>e.date>=v.begin&&e.date<=v.date);
+      v.events=events.filter(e=>e.bar>=v.begin&&e.bar<=v.date);
     });
-    index=bars.length-1;
-    start=Math.max(0,bars.length-limit);
-    host.setAttribute('aria-valuemax',String(index));
+    index=!anchor?bars.length-1:strict?bars.findLastIndex(b=>b.date<=anchor):bars.findIndex(b=>b.date>=anchor);
+    if(index<0)index=bars.length-1;
+    start=Math.min(Math.max(0,bars.length-limit),Math.max(0,index-Math.floor(limit/2)));
+    host.setAttribute('aria-valuemax',String(bars.length-1));
     draw();
   }
   function draw(){
     const w=host.clientWidth,h=host.clientHeight;
     if(!bars.length||w<100||h<135)return;
     const area=Math.min(84,Math.max(47,h*.20)),base=h-24,sub=base-area,foot=sub-25,top=16;
-    last=Math.min(bars.length-1,start+limit-1);
+    // In replay even the Y scale, volume and indicator ranges must omit later bars.
+    if(replay)start=Math.max(0,index-limit+1);
+    last=replay?index:Math.min(bars.length-1,start+limit-1);
+    host.dataset.through=bars[last].date;
     const slice=bars.slice(start,last+1),n=slice.length,step=(w-(w>520?66:51)-5)/n;
     const x=i=>5+(i+.5)*step,edge=5+n*step;
     const size=Math.max(.78,Math.min(16,step*.68));
@@ -79,7 +83,7 @@ function equityChart(host,report){
     slice.forEach((b,i)=>{
       if(!b.events.length)return;
       const news=b.events.some(e=>e.kind!=='notice'),filing=b.events.some(e=>e.kind==='notice');
-      const dot=(x,c)=>`<circle cx="${x}" cy="${marker}" r="${step<4?1.7:2.5}" fill="${c}"/>`;
+      const dot=(x,c)=>`<circle data-session="${b.date}" cx="${x}" cy="${marker}" r="${step<4?1.7:2.5}" fill="${c}"/>`;
       if(news)out+=dot(x(i)-(filing?1.3:0),'var(--aqua)');
       if(filing)out+=dot(x(i)+(news?1.3:0),'var(--gold)');
     });
@@ -135,7 +139,7 @@ function equityChart(host,report){
     const to=Math.min(bars.length-1,Math.max(0,i));
     if(!bars.length||index===to)return;
     index=to;
-    if(index<start||index>last){
+    if(replay||index<start||index>last){
       start=Math.min(Math.max(0,bars.length-limit), Math.max(0,index-Math.floor(limit*.5)));
       draw();
     }else mark();
@@ -143,10 +147,14 @@ function equityChart(host,report){
   function pointer(e){
     if(!geometry)return;
     const {left}=host.getBoundingClientRect();
-    at(Math.min(last,Math.max(start,start+Math.floor((e.clientX-left-5)/geometry.step))));
+    // Use the window at pointer-down so redraws do not shift the date under a drag.
+    const {lo,hi,step}=dragWindow;
+    at(Math.min(hi,Math.max(lo,lo+Math.floor((e.clientX-left-5)/step))));
   }
   host.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.isPrimary||!bars.length)return;
+    if(!geometry)return;
+    dragWindow={lo:start,hi:last,step:geometry.step};
     dragging=e.pointerId;host.setPointerCapture(e.pointerId);pointer(e);
   });
   host.addEventListener('pointermove',e=>{if(e.pointerId===dragging)pointer(e);});
@@ -157,14 +165,26 @@ function equityChart(host,report){
   });
   const observer=new ResizeObserver(()=>{if(host.clientWidth)draw();});observer.observe(host);
   return {
-    load(data,headlines,hasVolume=true){
-      rows=data;events=headlines;period='day';study=hasVolume?'volume':'macd';limit=60;calculate();
+    load(data,headlines,hasVolume=true,anchor=''){
+      replay=!!anchor;rows=data;events=headlines;period='day';study=hasVolume?'volume':'macd';limit=60;calculate(anchor);
     },
-    period(v){
-      if(v===period)return;
-      const previous=stamp,keep=index!==bars.length-1;
-      period=v;limit=period==='day'||period==='line'?60:30;calculate();
-      if(keep)this.seek(previous);
+    review(on){
+      if(replay===on)return;
+      replay=on;
+      start=Math.min(Math.max(0,bars.length-limit),Math.max(0,index-Math.floor(limit/2)));
+      draw();
+    },
+    period(v,cutoff=''){
+      if(v===period)return true;
+      const before=period,previous=stamp,keep=index!==bars.length-1;
+      period=v;
+      // An aggregation ending after a historical cutoff would reveal later events.
+      if(cutoff&&!rows.some((r,i)=>r[0]<=cutoff&&(!rows[i+1]||group(rows[i+1])!==group(r)))){
+        period=before;return false;
+      }
+      limit=period==='day'||period==='line'?60:30;
+      calculate(cutoff||(keep?previous:''),!!cutoff);
+      return true;
     },
     study(v){study=v;draw();},
     span(n){limit=n;start=Math.max(0,Math.min(bars.length-limit,index-Math.floor(n/2)));draw();},

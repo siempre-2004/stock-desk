@@ -61,3 +61,48 @@ for(const key of ['pe','pb']){
  near(inside.bins.reduce((n,b)=>n+b.ref,0),100);
 }
 console.log('Atlas verified',market.day,db.all.length,'stocks',db.traded.length,'quotes, size, sectors, breadth, valuation and missing-value exclusions');
+
+// Deep links are lossless for both Chinese sector names and the smaller valuation groups.
+for(const name of ['航空机场','电视广播Ⅱ','A/B & 中','煤炭开采']){
+ for(const chart of ['breadth','sectors','size','valuation']){
+   for(const mode of chart==='valuation'?['pe','pb']:['day','week']){
+     const state={chart,mode,industry:name,bin:chart==='sectors'?null:2};
+     assert.deepEqual(A.route(A.path(state)),state);
+   }
+ }
+}
+assert.equal(A.route('').chart,'breadth');
+assert.equal(A.route('#valuation').mode,'pe');
+assert.equal(A.route('#sectors').mode,'day');
+assert.equal(A.route('#sectors/all/week').industry,'');
+assert.equal(A.route('#sectors/'+encodeURIComponent('航空机场')+'/week').industry,'航空机场');
+for(const bad of ['#bad','#sectors/foo','#sectors//week','#sectors/%00/week','#sectors/%ff/day','#sectors/all/day/1','#valuation/all/pe/8','#size/all/day/0','#valuation/all/week','#size/all/pe']){
+ assert.ok(A.route(bad).error,bad);
+}
+const otherRows=[10,0,3,6].map((d,i)=>({...row(d,i),week:i?i:null}));
+otherRows.push({...row(100,4),sector:'B'},{...row(99,5),traded:false},row(null,6),{...row(99,7),close:0});
+const stats=A.peers(otherRows,'day');
+assert.deepEqual(stats.get('0'),{n:3,other:3,gap:7});
+for(const code of ['5','6','7'])assert.ok(!stats.has(code));
+assert.deepEqual(stats.get('4'),{n:0,other:null,gap:null});
+assert.deepEqual(A.peers(otherRows,'week').get('1'),{n:2,other:null,gap:null});
+const smallSample=A.sectors(otherRows,'day','A');
+assert.equal(smallSample.focus.rank,null);
+assert.equal(smallSample.focus.rows.length,4);
+assert.equal(smallSample.ranked.length,0);
+for(const key of ['day','week']){
+ const comps=A.peers(db.all,key);
+ for(const g of db.groups){
+   const eligible=g.trades.filter(r=>Number.isFinite(r[key]));
+   for(const r of eligible){
+     const others=eligible.filter(x=>x.code!==r.code);
+     const actual=comps.get(r.code);
+     assert.equal(actual.n,others.length);
+     if(others.length<3){assert.equal(actual.gap,null);assert.equal(actual.other,null);continue;}
+     const expected=DeskMarket.mean(others.map(x=>x[key]));
+     near(actual.other,expected);
+     near(actual.gap,r[key]-expected);
+   }
+ }
+}
+console.log('Atlas sector routes and peer comparisons verified independently for all available day and week observations');

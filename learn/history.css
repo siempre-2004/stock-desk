@@ -137,3 +137,8 @@
   .hs-inset svg{max-width:260px}
   .hs-panel{scroll-margin-top:8px}
 }
+
+#hs-check{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;justify-content:space-between}
+#hs-check a{color:var(--brand);font-size:14px;line-height:42px;font-weight:540}
+#hs-check a:hover{text-decoration:underline}
+@media(max-width:420px){#hs-check a{font-size:12px}}

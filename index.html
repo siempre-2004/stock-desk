@@ -23,10 +23,11 @@
   <script defer src="./market/core.js?v=1"></script>
   <script defer src="./pocket/alerts.js?v=1"></script>
   <link rel="stylesheet" href="./home.css?v=1">
-  <link rel="stylesheet" href="./edition.css?v=1">
-  <script defer src="./edition.js?v=1"></script>
+  <link rel="stylesheet" href="./edition.css?v=2">
+  <script defer src="./tear/relative.js?v=1"></script>
+  <script defer src="./edition.js?v=2"></script>
   <script defer src="./scan/engine.js?v=1"></script>
-  <script defer src="./home.js?v=2"></script>
+  <script defer src="./home.js?v=3"></script>
   <script defer src="./feed.js?v=11"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <script defer src="./pwa.js?v=1"></script>
@@ -108,6 +109,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19M5 6q7 4 14 0M5 18q7-4 14 0"/></svg>
           <b>全球观察</b><span id="pulseNote">海外动态与事件回测</span><svg aria-hidden="true"><use href="#next"/></svg>
         </a>
+          <button id="viewRanks" aria-controls="rankingDesk" aria-expanded="false" hidden>行业排行<svg aria-hidden="true"><use href="#next"/></svg></button>
           <a id="openLab" href="./lab/">六年回测<svg aria-hidden="true"><use href="#next"/></svg></a>
         </div>
         <section id="rankingDesk" aria-label="行业涨跌排行" hidden>

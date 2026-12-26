@@ -2,6 +2,14 @@
 
 [每日速览](https://siempre-2004.github.io/stock-desk/) ｜ [全球观察](https://siempre-2004.github.io/stock-desk/pulse/) ｜ [六年回测](https://siempre-2004.github.io/stock-desk/lab/) ｜ [信息导航](https://siempre-2004.github.io/stock-desk/#directory) ｜ [新手学堂](https://siempre-2004.github.io/stock-desk/learn/) ｜ [工具区](https://siempre-2004.github.io/stock-desk/kit/) ｜ [资料夹](https://siempre-2004.github.io/stock-desk/#myFolder) ｜ [采集运行记录](https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml)
 
+## 收盘后怎么复盘
+
+1. 首页点「行业排行」查看当日或近 5 日的强弱。点行业名打开热力图，点「行业图册」继续看分组，图册的分享链接会保留所选行业、指标和区间。
+2. 在[公司速览](https://siempre-2004.github.io/stock-desk/tear/#000665/5)对比当日、近 5、10、15 或 19 个交易日。同行剔除本股，至少 3 家才显示均值和排名。市场包含本股。两条基准均为有效样本等权平均，行业排名按本股在样本中的涨跌幅排序，并列同名次。多日比较使用全区间完整且期末价格与收盘快照一致的股票，未经复权，除权息和停牌前值可能影响结果。
+3. 点「定位差值变化最大日」跳到本股与同行累计涨跌幅之差相对上一交易日变动最大的一天。数值以百分点计，先计算再四舍五入。点「核对当天 K 线和消息」回看这天，缺少当日日线时只筛选消息。两者时间接近不能证明因果关系。
+4. 试用[湖北广电历史案例](https://siempre-2004.github.io/stock-desk/stock/#000665/2025-03-13)。回看时，K 线和指标显示到选定日，右箭头逐根揭晓。按北京时间 15 时划分消息，收盘后或时间未核实的资料延后计入，公告不早于正式披露日。六年行情存档模式可补充学堂的 17 条湖北广电历史公告索引，按披露日去重。记录可能遗漏或事后修订。看线课和个股页可按同一案例日期往返，近期同行对照仍使用最新的收盘快照。
+5. 在公司名旁点「＋ 自选」，用[自选复盘](https://siempre-2004.github.io/stock-desk/brief/#watch)查看同一浏览器里的同行差值、收盘提醒、公告和新闻。自选区只在本机展开，报告的离线 HTML 与打印版均排除它。
+
 ## 收盘研究
 
 - [收盘报告](https://siempre-2004.github.io/stock-desk/brief/) 跟随收盘快照生成。第一页比较上证指数、个股涨跌分布和行业表现。第二页单列融资交易、大宗交易和不同发布日期的新闻、公告。点击「离线版」可保存无脚本的 HTML，也可打印为两页 A4。市场和资金的披露日期可能不同。

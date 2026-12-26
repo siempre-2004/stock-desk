@@ -59,7 +59,7 @@
  const pct=x=>(x>=.005?'+':'')+(Math.abs(x)<.005?0:x).toFixed(2)+'%';
  const short=d=>d.slice(5).replace('-','/');
  const modal=sheet('compareSheet','对比走势');
- let idx,market,entries=[],initials={},pending,rankBy='day',groups=[];
+ let idx,market,entries=[],initials={},pending,rankBy='day',groups=[],universe,relative;
  function names(){
    if(!pending)pending=fetch('./kit/issuers.json').then(r=>r.ok?r.json():{}).then(list=>{initials=list||{};}).catch(()=>{pending=null;});
    return pending;
@@ -68,7 +68,7 @@
    const host=$('rankRows');
    const sorted=groups.filter(r=>Number.isFinite(r[rankBy])&&(rankBy==='day'?r.trades.length:r.n5)>=5)
      .sort((a,b)=>b[rankBy]-a[rankBy]||a.name.localeCompare(b.name,'zh-CN'));
-   $('rankingDesk').hidden=sorted.length<6;
+   $('viewRanks').hidden=$('rankingDesk').hidden=sorted.length<6;
    if(sorted.length<6)return;
    const visible=sorted.slice(0,3).concat(sorted.slice(-3));
    const extreme=Math.max(.01,...visible.map(g=>Math.abs(g[rankBy])));
@@ -80,16 +80,22 @@
      a.title=g.name+' · '+n+' 只股票的平均涨跌幅 · 打开行业热力图';return a;
    });
    host.replaceChildren(...as);
+   $('rankBase').nextElementSibling.href='./atlas/#sectors/all/'+rankBy;
    $('rankBase').textContent=short(market.day)+' · '+sorted.length+' 个行业，各≥ 5 只等权';
    for(const a of document.querySelectorAll('[data-frame]'))a.setAttribute('aria-pressed',String(a.dataset.frame===rankBy));
  }
  for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>{rankBy=b.dataset.frame;rank();};
+ $('viewRanks').onclick=()=>{
+   const open=$('rankingDesk').classList.toggle('expanded');
+   $('viewRanks').setAttribute('aria-expanded',String(open));
+ };
  function publish(data){
    idx=data.indices;market=data.market;
    entries=Object.entries(market?.names||{});
    $('compare').hidden=!aligned(idx,null,null,5);
    const s=market&&summary(market);
-   $('editionDay').textContent='';$('rankingDesk').hidden=true;
+   $('editionDay').textContent='';$('viewRanks').hidden=$('rankingDesk').hidden=true;
+   universe=relative=null;
    if(!s){
      $('leadTitle').textContent='A 股市场速览';$('leadIntro').textContent='本期缺少完整收盘数据，可继续查阅资讯。';return;
    }
@@ -105,7 +111,8 @@
    $('companyPage').href='./tear/';
    const first=root.DeskAlerts?.rows(market)?.[0];
    if(first)$('companyPage').href='./tear/#'+first.code;
-   if(market.groups&&market.traces){groups=DeskMarket.build(market).groups;rank();}
+   if(market.groups&&market.traces){universe=DeskMarket.build(market);groups=universe.groups;rank();
+    relative=DeskRelative.create(universe,market.days);}
  }
  function lookup(value){
    const area=$('matches');area.hidden=true;area.replaceChildren();
@@ -133,9 +140,9 @@
    if(!aligned(idx,null,null,5)){modal.body.textContent='尚无连续的指数收盘价。';modal.open();return;}
    let span=code&&!aligned(idx,market,code,10)?5:10;
    if(!aligned(idx,null,null,span))span=5;
-   const data=idx,m=market;
+   const data=idx,m=market,comparePeers=relative,db=universe;
    const body=modal.body;
-   body.innerHTML='<div class="compareHead"><input id="compareQuery" type="search" placeholder="添加个股，搜名称、代码或首字母" maxlength="30" autocomplete="off" aria-label="选择一只股票与指数对比"><button id="detach">移除</button></div><div id="compareResults"></div><div id="spans" class="channels"></div><div id="compareWindow"></div><div id="compareChart" tabindex="0" role="slider" aria-label="逐日查看累计涨跌幅"></div><div id="compareNumbers"></div><p id="compareNote"></p><p class="fine">按住图表左右拖动，或用方向键逐日查看。起点收盘设为 0%，每条线都是相对起点的累计涨跌幅。个股采用未复权参考价，除权、分红及停牌前值可能影响结果。</p>';
+   body.innerHTML='<div class="compareHead"><input id="compareQuery" type="search" placeholder="添加个股，搜名称、代码或首字母" maxlength="30" autocomplete="off" aria-label="选择一只股票与指数对比"><button id="detach">移除</button></div><div id="compareResults"></div><div id="spans" class="channels"></div><div id="compareWindow"></div><div id="compareChart" tabindex="0" role="slider" aria-label="逐日查看累计涨跌幅"></div><div id="compareNumbers"></div><p id="compareNote"></p><a id="openPeers" hidden></a><p class="fine">按住图表左右拖动，或用方向键逐日查看。起点收盘设为 0%，每条线都是相对起点的累计涨跌幅。个股采用未复权参考价，除权、分红及停牌前值可能影响结果。</p>';
    const input=$('compareQuery'),results=$('compareResults'),host=$('compareChart'),readout=$('compareNumbers');
    function pick(){
      const q=input.value.trim();results.replaceChildren();if(!q)return;
@@ -153,7 +160,7 @@
    }
    input.oninput=()=>{pick();if(!pending)names().then(pick);};
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('button:not([disabled])')?.click();};
-   $('detach').onclick=()=>{code='';input.value='';results.replaceChildren();paint();};
+   $('detach').onclick=()=>{code='';if(![5,10,20,30].includes(span))span=10;input.value='';results.replaceChildren();paint();};
    function paint(){
      $('detach').hidden=!code;
      input.placeholder=code?m.names[code]+' · '+code+'，搜索切换':'添加个股，搜名称、代码或首字母';
@@ -161,7 +168,16 @@
      $('spans').replaceChildren(...periods.map(n=>{
        const b=node('button','',n+' 日');b.setAttribute('aria-pressed',String(span===n));b.onclick=()=>{span=n;paint();};return b;
      }));
+     // Keep the same unadjusted close window when moving from indices to peers.
      const {days,tracks}=aligned(data,m,code,span);
+     const drill=$('openPeers'),row=db?.byCode.get(code);
+     drill.hidden=!code;
+     if(code){
+       const gap=row&&comparePeers?.(row,span).gaps?.at(-1);
+       const label=Number.isFinite(gap)?(Math.abs(gap)<.005?'与同行持平':(gap>0?'高于':'低于')+'同行 '+Math.abs(gap).toFixed(2)+' 个百分点'):'同行与市场对照';
+       drill.href='./tear/#'+code+'/'+span;
+       drill.textContent='近 '+span+' 日'+label+'　查看对照 ›';
+     }
      const w=340,h=170,l=49,r=326;
      const limits=tracks.flatMap(t=>t.levels);
      const lo=Math.min(...limits),hi=Math.max(...limits);
