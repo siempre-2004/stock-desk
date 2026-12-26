@@ -338,3 +338,7 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 #lastMark{font-size:17px;font-weight:650;line-height:2.2}
 .zoomed #researchStrip{display:none}
 @media(max-width:860px){#researchStrip{margin-inline:var(--gutter);gap:4px;font-size:13px}}
+#moreResearch{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--stroke);gap:6px;color:var(--accent);font-size:14px}
+#moreResearch a{display:flex;align-items:center;min-height:44px}
+.zoomed #moreResearch{display:none}
+@media(max-width:860px){#moreResearch{margin-inline:var(--gutter);font-size:13px}}

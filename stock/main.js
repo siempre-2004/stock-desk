@@ -314,6 +314,12 @@
     $('companyStudy').hidden=!feed.market?.names[code];
     $('companyStudy').href='../market/#research/'+code;
     $('runSim').hidden=!filed;
+    $('bookLink').hidden=$('radarLink').hidden=!filed;
+    $('bookLink').href='../book/#'+code;
+    $('radarLink').href='../radar/#'+code;
+    $('tapeLink').href='../tape/#'+code;
+    const found=feed.tape?.rows?.some(x=>x.code===code);
+    $('tapeLink').textContent=found?'近期龙虎榜 ›':'查龙虎榜 ›';
     $('runSim').href='../sim/#'+code;
     $('chaseLink').hidden=!filed&&!/^(?:00[0123]|30[012]|60[0135]|68[89]|920)\d{3}$/.test(code);
     $('chaseLink').href=filed?'../lab/#risk/rows/'+code:'../kit/#stock/'+code;

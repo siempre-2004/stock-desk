@@ -389,3 +389,11 @@ header:before,.channel-head,#readerSheet{
 .desk-jumps a:hover,.watchJump,#installDesk{color:var(--brand)}
 #installDesk,.watchJump{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 @media(max-width:379px),(min-width:861px) and (max-width:1000px){.desk-jumps a{font-size:13px;gap:3px}.desk-jumps svg{width:15px;height:15px}}
+#bell{position:relative;color:var(--ink);display:grid;place-items:center;min-height:44px;width:42px}
+#bell svg{height:21px;width:21px}
+#bellCount{position:absolute;right:0;top:4px;color:white;background:#d53846;font-size:11px;line-height:16px;padding:0 4px;border-radius:9px;min-width:16px;text-align:center}
+.extra-jumps{display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);gap:4px}
+.extra-jumps a{color:var(--brand);font-size:14px;line-height:43px;font-weight:540}
+footer.wrap>a{color:var(--brand);padding-inline:12px;line-height:44px}
+@media(max-width:860px){#bell{width:37px}}
+@media(max-width:365px),(min-width:861px) and (max-width:1060px){.extra-jumps a{font-size:13px}#bell{width:32px}}

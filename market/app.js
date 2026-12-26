@@ -135,6 +135,7 @@
      canvas.replaceChildren(frag);
    }
    left.append(head(title,g?btn('返回全市场',()=>{selected='';mapPage();}):link('#screen','条件选股 ›')),options,canvas,legend,
+    box('line quicklinks',link('#rotation','行业轮动 ›'),link('../tape/','龙虎榜 ›'),link('../radar/','追高对照 ›')),
     note((g?'每格一只股票。':'每格一个行业，颜色取有数据个股涨跌幅的算术平均。')+'面积按有成交且数据齐全的股票'+(weight==='cap'?'总市值':'成交额')+'分配。'+(range==='week'?'近 5 日未复权。':'')+'点击方格可继续查看。'));
    const sort=choose('排行顺序',[['day','涨幅优先'],['loss','跌幅优先'],['amount','成交额'],['cap','总市值']],sortBy,v=>{sortBy=v;mapPage();});
    const key=['day','loss'].includes(sortBy)?range:sortBy;
@@ -209,7 +210,7 @@
        wrap.append(node('small','',parts.join('　')),link(research(r),'研究 ›'));return wrap;
      }));
    }
-   left.append(note('点「设置」分组或配置收盘提醒。仅保存在当前浏览器，与每日速览共用 40 项关注，关键词不计入股票数。'),link('../#homePage','管理资讯关注 ›','jump'));
+   left.append(note('点「设置」分组或配置收盘提醒。仅保存在当前浏览器，与每日速览共用 40 项关注，关键词不计入股票数。'),box('links',link('../pocket/','提醒与换机 ›','jump'),link('../#homePage','管理资讯关注 ›','jump')));
    right.append(head('自选动态',link('../calendar/','经济日历 ›')));
    const news=stories(shown);right.append(news);
    view.replaceChildren(box('cols',left,right));
@@ -327,6 +328,7 @@
    const org=initials[r.code]?.[0];
    const report=/^[a-z0-9]+$/i.test(org||'')?'https://www.cninfo.com.cn/new/disclosure/stock?stockCode='+r.code+'&orgId='+org+'#periodicReports':'https://www.cninfo.com.cn/new/fulltextSearch?notautosubmit=&keyWord='+r.code;
    const actions=box('links',link(stock(r),'K 线与公告 ›'),link('../kit/#stock/'+r.code,'历史日线 ›'),link(report,'财报原文 ↗'));
+   actions.append(link('../tape/#'+r.code,'龙虎榜 ›'));
    left.append(values,actions);
    const history=box('history',note('按年载入财报…'));left.append(history);
    const choices=choose('同行对照',namesInGroup.map(q=>[q.code,q.name]),comp?.code||'',v=>compareTo(db.byCode.get(v)));
@@ -410,11 +412,12 @@
  async function route(){
    const t=++epoch;observer?.disconnect();if(sheet.open)sheet.close();
    const [where,code,peer]=location.hash.slice(1).split('/');
-   const page=['watch','screen','research'].includes(where)?where:'map';
+   const page=['watch','screen','research','rotation'].includes(where)?where:'map';
    for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
-   window.scrollTo(0,0);document.title=({map:'A 股市场',watch:'我的自选',screen:'条件选股',research:'公司研究'})[page]+' · Stock Desk';
+   window.scrollTo(0,0);document.title=({map:'A 股市场',rotation:'行业轮动',watch:'我的自选',screen:'条件选股',research:'公司研究'})[page]+' · Stock Desk';
    try{
-     if(page==='watch')watchPage();
+     if(page==='rotation')DeskRotation.render(view,db,tape,name=>{selected=name;range='week';location.hash='map';});
+     else if(page==='watch')watchPage();
      else if(page==='screen'){
        view.replaceChildren(note('正在加载选股指标…'));
        const facts=await annual(2025);if(t!==epoch)return;

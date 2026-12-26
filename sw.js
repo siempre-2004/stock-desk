@@ -4,11 +4,11 @@ const base=new URL(self.registration.scope);
 const local=['localhost','127.0.0.1','[::1]'].includes(base.hostname);
 const valid=base.pathname==='/stock-desk/'||(local&&base.pathname==='/');
 const prefix='stock-desk-public:'+base.pathname+':';
-const name=prefix+'v1';
+const name=prefix+'v2';
 const url=p=>new URL(p,base).href;
-const page=/^(?:(?:learn|kit|lab|calendar|sim|stock|pulse|market)\/)?(?:index\.html)?$/;
-const asset=/^(?:(?:learn|kit|lab|calendar|sim|stock|pulse|market)\/)?[a-z][a-z0-9-]*\.(?:js|css|svg|png)$/;
-const data=/^(?:data\/feed\.json|learn\/(?:history|names)\.json|kit\/(?:(?:issuers|quotes|sectors)\.json|traces\.bin)|lab\/(?:(?:oil|context|fed|earnings|universe)\.json|flows\.bin|data\/(?:index\.json|bars\d+\.bin))|market\/(?:seed|20\d\d)\.bin)$/;
+const page=/^(?:(?:learn|kit|lab|calendar|sim|tape|book|pocket|radar|stock|pulse|market)\/)?(?:index\.html)?$/;
+const asset=/^(?:(?:learn|kit|lab|calendar|sim|tape|book|pocket|radar|stock|pulse|market)\/)?[a-z][a-z0-9-]*\.(?:js|css|svg|png)$/;
+const data=/^(?:tape\/seed\.json|data\/feed\.json|learn\/(?:history|names)\.json|kit\/(?:(?:issuers|quotes|sectors)\.json|traces\.bin)|lab\/(?:(?:oil|context|fed|earnings|universe)\.json|flows\.bin|data\/(?:index\.json|bars\d+\.bin))|market\/(?:seed|20\d\d)\.bin)$/;
 function resource(u){
  if(!valid||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
  const path=u.pathname.slice(base.pathname.length);
@@ -120,4 +120,15 @@ self.addEventListener('fetch',event=>{
   if(cache)await persist(cache,req.url,copy,path);
  }).catch(()=>{}));
  event.respondWith(response);
+});
+self.addEventListener('notificationclick',event=>{
+ if(!valid||!event.notification.tag.startsWith('stockdesk-close-'))return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const target=url('pocket/');
+  for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   if(c.url===target)return c.focus();
+  }
+  return self.clients.openWindow(target);
+ })());
 });

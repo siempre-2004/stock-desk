@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用真实历史日线寻找 20 个相似案例，按天复盘，并查看分年度验证结果。">
+  <title>追高对照 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="./radar.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="../lab/engine.js?v=1"></script>
+  <script defer src="../lab/chase.js?v=1"></script>
+  <script defer src="./neighbors.js?v=1"></script>
+  <script defer src="./radar.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>追高对照</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <nav class="wrap" aria-label="研究与练习">
+      <a href="../market/">市场</a>
+      <a href="../lab/#risk">回撤研究</a>
+      <a href="./" aria-current="page">追高对照</a>
+      <a id="simlink" href="../sim/">模拟交易</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 读取历史档案。</noscript>
+    <p id="load" role="status">正在核对 60 只股票的追高记录…</p>
+    <div id="layout" hidden>
+      <section>
+        <div class="pair selectors">
+          <select aria-label="选择股票" id="code"></select>
+          <select aria-label="选择起点" id="date"></select>
+        </div>
+        <div class="pair"><small id="kind"></small><button id="random">随机换一例 ↻</button></div>
+        <div class="priceRow"><strong id="close"></strong><span>元 · 起点收盘</span><a id="chartLink">看当天 K 线 ›</a></div>
+        <div id="factors"></div>
+        <p id="explain"></p>
+        <small id="extra"></small>
+        <div class="rule"></div>
+        <h2>以前涨到这一步，后来怎样？</h2>
+        <p id="count"></p>
+        <div class="plot">
+          <div class="pair"><select class="sky" id="trace" aria-label="高亮一条往年走势"></select><small id="caption"></small></div>
+          <div id="lines"></div>
+          <div class="pair reveal">
+            <button id="again">重来</button>
+            <button id="next">下一天 ›</button>
+            <button id="week">再看 5 天 ›</button>
+            <button id="all">揭晓 20 天</button>
+          </div>
+        </div>
+        <div id="report" role="status"></div>
+        <div class="pair trail"><a id="sim">模拟这一段 ›</a><a id="study">公司研究 ›</a><a href="#000665/2025-03-13">湖北广电 3 月案例 ›</a></div>
+        <div class="rule"></div>
+        <h2>当时有哪些外部消息？</h2>
+        <small>只取起点前 60 个日历日里最近 3 条存档。它们不参与匹配，时间接近也不能证明影响了这只股票。</small>
+        <div id="stories"></div>
+      </section>
+      <section>
+        <h2>这 20 次有多像？</h2>
+        <p id="reference"></p>
+        <div id="matches"></div>
+        <button id="more" aria-expanded="false">展开其余 15 次 ↓</button>
+        <div class="rule"></div>
+        <h2>相似法比看历史平均更准吗？</h2>
+        <p id="verdict"></p>
+        <table id="test">
+          <thead><tr><th>检验年</th><th>触线 / 总数</th><th>相似法</th><th>基准</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note">最后两列是概率误差（Brier 分数），越小越好。把触线记为 1、没触线记为 0，计算估计概率与实际结果之差的平方，再取平均。表中含事后结果。</p>
+        <details>
+          <summary>匹配算法与样本限制</summary>
+          <p>起点收盘较 5 个交易日前上涨至少 8%，且达到近 20 个交易日最高价的 97%。每只股票按时间顺序取首次触发，下一段最早从第 20 日开始。起点和第 20 日须在同一年，前 19 日至后 20 日须有连续日线且无权益变动标记。</p>
+          <p>匹配近 5 日涨幅、距 20 日高点的百分比、成交量相对此前 5 日均量的倍数，以及同组其他股票的 5 日平均涨幅。同行至少 3 只，排除缺日线和权益变动。按 10 个百分点、3 个百分点、成交量倍数翻倍（取以 2 为底的对数）、5 个百分点分别折成 1 个单位。四项距离平方相加，取最小的 20 条，可跨行业，也可包含同一股票的其他日期。</p>
+          <p>每年元旦只用 2021 年以来已结束的往年案例。相似法用最近的 20 条中的触线比例，基准用全体合格往年案例的比例。依次检验 2024、2025、2026 年，上一年案例在下一年加入历史库。样本内共 987 段，1 段缺少同行数据，不参与匹配。</p>
+          <p>教学档案截止 2026 年 12 月 25 日。60 只股票由人工选择，分组是教学主题。日线用新浪和腾讯核对，未复权。完整样本依赖事后检查缺失和除权息，且同一时期的个股可能一起波动。结果有选样偏差，不能代表全市场，也未模拟真实成交和交易费用。</p>
+          <a href="../lab/#risk/rows">核对原始追高记录 ›</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><a href="../">每日速览</a><a href="../pulse/">全球观察</a><p>历史对照仅供学习，不提供买卖建议。</p></footer>
+</body>
+</html>

@@ -199,7 +199,7 @@ def morning_edition(old, data, now):
 
 def main():
     import indices
-    import equities, company_news, trials, market_close
+    import equities, company_news, trials, market_close, tape
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
     with ThreadPoolExecutor(max_workers=1) as pool:
         company_job=pool.submit(company_news.collect)
@@ -229,6 +229,9 @@ def main():
     market=market_close.refresh(old.get('market'),now,closes)
     if market:
         data['market']=market
+    disclosed=tape.refresh(old.get('tape'),now,closes)
+    if disclosed:
+        data['tape']=disclosed
     if not market or (closes and market['day'] < closes['days'][-1]):
         print('::warning::Broad market close could not be verified for the latest index session')
     try:
@@ -244,6 +247,8 @@ def main():
     if market:
         lines.extend(['',f"Market close {market['day']} · {len(market['quotes'])} verified "
                       f"of {len(market['names'])} listed · {len(market['groups'])} industries"])
+    if disclosed:
+        lines.extend(['',f"Trading disclosures through {disclosed['day']} · {len(disclosed['rows'])} reasons"])
     message='\n'.join(lines)
     print(message)
     print(Counter(r['sector'] for r in data['items']))

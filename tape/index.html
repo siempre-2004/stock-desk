@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="近五个交易日的沪深京 A 股龙虎榜，按日期、公司、行业和上榜原因查看披露席位的买卖额。">
+  <title>龙虎榜 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="./tape.css?v=1">
+  <script defer src="./tape.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>龙虎榜</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <nav class="wrap" aria-label="证券研究">
+      <a href="../market/">市场</a>
+      <a href="./" aria-current="page">龙虎榜</a>
+      <a href="../market/#screen">选股</a>
+      <a href="../market/#watch">自选</a>
+      <a href="../stock/">个股</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status">正在读取披露记录…</p>
+    <div id="desk" class="split" hidden>
+      <div class="side">
+        <div class="heading"><h2>上榜家数</h2><small id="asof"></small></div>
+        <div id="dates" aria-label="按披露日期筛选"></div>
+        <div class="heading recap"><span id="totals"></span><button id="all">查看五日 ›</button></div>
+        <p class="note">仅统计龙虎榜披露的席位。席位净买额等于披露买额减卖额，不能代表全市场资金流向。</p>
+        <details id="help">
+          <summary>第一次看龙虎榜，先看什么？</summary>
+          <p>先看上榜原因。涨跌幅偏离、换手率、振幅等都可能触发披露。上榜本身不能说明接下来会涨还是会跌。</p>
+          <p>再看披露期限。单日榜只覆盖一天，区间榜可能跨多个交易日，甚至与单日榜重叠。同股同日可能上榜多次，金额有重叠时不能相加。相同单日数据合并展示，展开可看匹配原因。</p>
+          <p>切到「机构席位」时，金额只取同日、同代码、同原因匹配的机构记录。这是榜单中的一部分，不应再与席位总额相加。缺少机构记录也不能推断为零交易。</p>
+          <p>点开一条记录，对照买卖两边的金额。若只有一侧，或买卖差额与源数据的净额不符，则净额留空。点「看 K 线与公告」可继续查找当时的价格和披露背景。</p>
+        </details>
+        <div id="related"><h3>按行业查看</h3><div id="sectors"></div></div>
+      </div>
+      <section class="maincol">
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="query" aria-label="搜索披露" placeholder="股票、代码、行业或上榜原因" maxlength="40" autocomplete="off"><button id="reset">重置</button></div>
+        <div class="filters">
+          <select id="scope" aria-label="披露时段"><option value="">全部原因</option><option value="日">单日榜</option><option value="跨">区间及其他</option></select>
+          <select id="party" aria-label="席位范围"><option value="">全部席位</option><option value="inst">机构席位</option></select>
+          <select id="sign" aria-label="净额方向"><option value="">买卖方向</option><option value="buy">净买入</option><option value="sell">净卖出</option></select>
+        </div>
+        <div class="heading headrow"><small id="count" aria-live="polite"></small><select id="order" aria-label="列表排序"><option value="code">日期和代码</option><option value="buy">单日净买额 ↓</option><option value="sell">单日净卖额 ↓</option></select></div>
+        <div id="list"></div><button id="more" class="more">再看 15 条 ↓</button>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p>沪深京 A 股 · 近五个交易日。来源为东方财富，盘后整理，可能延迟或修订。请按日期与交易所原始披露核对。</p>
+    <a href="https://data.eastmoney.com/stock/tradedetail.html" target="_blank" rel="noopener noreferrer">每日龙虎榜 ↗</a>
+    <a href="https://data.eastmoney.com/stock/jgmmtj.html" target="_blank" rel="noopener noreferrer">机构买卖统计 ↗</a>
+    <a href="https://www.sse.com.cn/disclosure/diclosure/public/inquirydata/index.shtml" target="_blank" rel="noopener noreferrer">上交所公开信息 ↗</a>
+  </footer>
+</body></html>

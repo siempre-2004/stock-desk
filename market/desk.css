@@ -174,3 +174,25 @@ h3{font-size:17px;margin-top:12px;font-weight:570}
 .screened .ticker>span{grid-area:1/3}
 .screened .ticker>strong{grid-area:1/4}
 .screened .ticker:focus-visible .who{outline:2px solid var(--brand)}
+.quicklinks a,.rotLeads a{color:var(--brand);min-height:44px;display:flex;align-items:center}
+.quicklinks{font-size:14px}
+.rotation{scroll-margin-top:115px}
+.rotation .line select{max-width:48%;text-overflow:ellipsis}
+.rotLeft{align-self:start}
+.braid{margin-top:8px;padding:4px 14px 6px;background:radial-gradient(ellipse at right top,#192e4e,transparent 90%),#091424;border-radius:17px;color:#eef5ff}
+.braid .line{margin-inline:5px;font-size:17px}
+.braid span{font-size:13px;color:#a9dcff}
+.braid svg{display:block;width:100%;height:auto;max-height:310px}
+.rotCells,.rotLeads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-block:1px solid var(--grid);padding:10px 0;text-align:center}
+.rotBox b{display:block;margin:4px 0;font-size:17px;font-weight:580}
+.rotLeads a{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.rotLeads b{font-size:13px;font-weight:500}
+.rotRow{display:grid;align-items:center;width:100%;grid-template-columns:35px minmax(0,1fr) 75px 54px;gap:5px;min-height:46px;border-bottom:1px solid var(--grid);text-align:right;color:var(--ink)}
+.rotRow>:nth-child(-n+2){text-align:left}
+.rotRow b{font-weight:550}
+.rotRow[aria-pressed=true],.rotRow:hover{background:var(--soft)}
+.rotRow[aria-pressed=true] span{color:var(--brand);font-weight:620}
+.rotName{position:relative;padding:0 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rotName i{position:absolute;height:3px;bottom:0;left:0;border-radius:3px;opacity:.7}
+@media(min-width:861px){.rotLeft{position:sticky;top:132px;max-height:calc(100dvh - 135px);overflow:auto;padding-right:8px}}
+@media(max-width:460px){.rotCells small{font-size:11px}.rotBox b{font-size:15px}.quicklinks,.rotLeads a{font-size:13px}.rotation h2{font-size:18px}.rotRow{grid-template-columns:28px minmax(0,1fr) 64px 46px}nav.wrap{gap:4px}nav.wrap a{font-size:14px}}

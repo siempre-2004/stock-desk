@@ -1,0 +1,68 @@
+header{padding-top:env(safe-area-inset-top)}
+#board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px clamp(26px,5vw,74px);align-items:start}
+#board section{min-width:0}
+#asof{font-size:17px;font-weight:570}
+#summary{padding:14px 18px;background:linear-gradient(106deg,color-mix(in srgb,var(--tint) 75%,var(--paper)),var(--paper));border-radius:17px;box-shadow:inset 0 0 0 1px var(--hair);margin-bottom:14px}
+#summary .row{align-items:baseline}
+#pnl{font-size:14px}
+#net{line-height:1.22;font-size:clamp(26px,3.25vw,40px)}
+.distribution{margin:13px 0 8px;display:flex;border-radius:3px;background:var(--tray);height:6px;overflow:hidden}
+.distribution i{flex:none}
+.hue0{background:var(--cool)}
+.hue1{background:var(--lilac)}
+.hue2{background:var(--sky)}
+.stock{padding:9px 0;border-top:1px solid var(--hair)}
+.stock .row{gap:5px}
+.stock select{font-size:15px;text-align:right}
+.stock button{display:flex;align-items:center;text-align:left;gap:8px;font-weight:580;font-size:17px;color:var(--ink)}
+.stock button[aria-pressed=true]{color:var(--cool)}
+.stock button i{height:9px;width:9px;border-radius:50%}
+.stock button span{font-size:18px;color:var(--muted)}
+.quote{text-align:right;font-size:15px;font-weight:550;flex:1;padding-right:6px}
+.quote small{display:block;color:inherit}
+#stocks small{font-size:12px}
+#report,#signal,#storage{font-size:13px;line-height:1.65}
+#report{background:var(--soft);padding:10px 13px;border-radius:11px;margin:5px 0}
+#signal{margin:8px 0 20px}
+#estimate{margin:5px 0 10px;font-size:13px}
+#estimate.over{color:var(--rise)}
+#advance{background:var(--action);color:var(--on-action);flex:2}
+#analysis>.row{margin-bottom:10px}
+#review{margin-top:13px}
+#curve text{stroke:none;fill:var(--muted);font-size:11px}
+#curve svg{margin-bottom:7px}
+#stats .row{flex-wrap:wrap}
+#entries article p{font-size:14px}
+#entries article small{display:block}
+#games .row>button:first-child{min-width:0;overflow-wrap:anywhere}
+#games .row>button:last-child{flex-shrink:0}
+#ticket label{font-size:14px}
+#rules summary:after{top:20px}
+@media(max-width:860px){
+ #board{grid-template-columns:minmax(0,1fr);gap:25px}
+ #ledger{grid-row:auto}
+ #summary{padding:12px 14px;margin-bottom:7px}
+ .stock{padding:6px 0}
+ #analysis{scroll-margin-top:calc(110px + env(safe-area-inset-top))}
+ #analysis>.row{margin-bottom:4px}
+ #trade button{font-size:15px}
+ #summary small{font-size:12px}
+ .stock select{font-size:16px}
+ .stock button{font-size:16px}
+ .stock .row:last-child{padding-bottom:2px}
+}
+@media(max-width:374px){
+ .stock button{font-size:14px;gap:4px}
+ .stock select{font-size:14px;max-width:38%}
+ .quote{font-size:13px;padding-right:0}
+ #stocks small{font-size:11px}
+ #summary{padding-inline:10px}
+ #summary small,#pnl{font-size:12px}
+ #summary .row{gap:4px}
+ #day{font-size:12px}
+}
+#report{white-space:pre-line}
+#curve svg[role=slider]{cursor:crosshair;touch-action:pan-y}
+.curveInfo{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:13px;padding:4px 0}
+.curveInfo b{font-weight:550}
+@media(max-width:374px){.curveInfo,.curveInfo small{font-size:11px}}

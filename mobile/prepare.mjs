@@ -3,7 +3,7 @@ import {readFile, writeFile, mkdir, readdir, copyFile, rm} from 'node:fs/promise
 import {fileURLToPath} from 'node:url';
 import {dirname,join,extname} from 'node:path';
 const here=dirname(fileURLToPath(import.meta.url)), root=join(here,'..'),out=join(here,'www');
-const directories=['learn','market','kit','stock','pulse','calendar','sim','lab','lab/data','data'];
+const directories=['learn','market','kit','stock','pulse','calendar','sim','book','radar','tape','pocket','lab','lab/data','data'];
 const extensions=new Set(['.css','.js','.html','.json','.bin','.svg','.png','.webmanifest','.webp']);
 await rm(out,{recursive:true,force:true});
 for(const key of ['',...directories]){

@@ -291,7 +291,7 @@
       if(detail.dialog.open)detail.body.querySelector('.fine:last-child').textContent='已达 40 项上限，请先在「关注」里移除一项。';
       return;
     }else watch.push(v);
-    try{localStorage.setItem(watchKey,JSON.stringify(watch));}
+    try{localStorage.setItem(watchKey,JSON.stringify(watch));if(snapshot?.market)window.DeskAlerts?.update(snapshot.market);}
     catch{
       $('termStatus').textContent='本机存储不可用，关注内容仅在本次打开时有效。';
       if(detail.dialog.open)detail.body.querySelector('.fine:last-child').textContent=$('termStatus').textContent;
@@ -309,6 +309,7 @@
     toggleTerm(v);input.value='';input.focus();
   };
   window.addEventListener('storage',e=>{
+    if(snapshot?.market&&[watchKey,'stockdesk.market.v1',null].includes(e.key))window.DeskAlerts?.update(snapshot.market);
     if(e.key!==watchKey&&e.key!==null)return;
     readWatch();
     if(manage.dialog.open)refreshTerms();
@@ -517,6 +518,7 @@
       data.items=data.items.filter(r=>r&&kinds.includes(r.kind)&&validLink(r.url)&&typeof r.title==='string'&&r.title&&
         typeof r.source==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)).map(parse);
       if(!data.items.length)throw Error('Empty issue');
+      if(data.market)window.DeskAlerts?.update(data.market);
       if(!snapshot)publish(data);
       else if(data.updated>snapshot.updated){
         if(manual||(!$('briefing').hidden&&!document.querySelector('dialog[open]')&&scrollY<30)){

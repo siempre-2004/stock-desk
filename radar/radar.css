@@ -1,0 +1,73 @@
+main.wrap{padding:20px 0 28px}
+#layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,5vw,74px)}
+#layout section{min-width:0}
+.pair,.priceRow,.selectors,.trail{display:flex;align-items:center;justify-content:space-between;gap:8px}
+main a,main button,main summary{color:var(--cool);font-weight:520;min-height:40px}
+.selectors select{border:0;background-color:transparent;color:var(--cool);padding:0;font-size:16px;height:41px;margin:0;max-width:49%;min-width:0;text-overflow:ellipsis}
+.selectors option,.selectors optgroup{background-color:var(--paper);color:var(--ink)}
+.selectors #code{font-size:24px;font-weight:650;color:var(--ink)}
+#random,.trail a,.priceRow a{font-size:13px}
+.priceRow{justify-content:flex-start;align-items:baseline;color:var(--muted);font-size:13px}
+.priceRow strong{color:var(--ink);font-size:34px;letter-spacing:-.04em}
+.priceRow a{margin-left:auto;min-height:0}
+#factors{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 2px;gap:6px}
+#factors b{font-size:17px;display:block;margin-top:3px;font-weight:570}
+#extra{display:block;margin-top:10px;color:var(--warm)}
+.rule{height:1px;background:var(--hair);margin:20px 0}
+h2{font-size:20px;font-weight:620;letter-spacing:-.02em;margin:5px 0 8px}
+main p{font-size:14px}
+main p b{color:var(--ink);font-weight:610}
+.plot{margin:14px 0 11px;border-radius:16px;background:radial-gradient(ellipse 80% 105% at 78% 97%,#0c3248,transparent),#0b1524;color:#94bfff;padding:14px 15px 6px}
+.plot small{font-size:12px;color:#ffd387}
+.plot .sky{color:#96c5fe}
+.plot svg{display:block;width:100%;height:auto;margin:0 0 2px}
+.plot text{fill:#afbed2;stroke:none;font-size:10.5px}
+.plot .reveal button{font-size:14px;color:#a3cdff}
+.plot #all{color:white}
+.plot button:disabled{color:#8e9caf;opacity:.65;cursor:default}
+#report{min-height:47px}
+#report b{color:var(--warm)}
+.trail a{display:flex;align-items:center;text-align:center}
+#stories a{display:block;border-bottom:1px solid var(--hair);padding:11px 0;line-height:1.6;color:var(--ink)}
+#stories small,#matches small{display:block}
+#reference{margin-bottom:12px}
+#matches a,#matches .labels{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:5px;text-align:right;border-bottom:1px solid var(--hair);align-items:center;padding:10px 0;color:var(--ink);font-size:14px}
+#matches a>:first-child,#matches .labels>:first-child{text-align:left}
+#matches .labels{font-size:12px;color:var(--muted)}
+#matches a b{font-weight:560;color:var(--cool)}
+#matches a small{font-size:12px}
+#matches .touched{color:var(--fall)}
+#more{margin-top:6px}
+#verdict{color:var(--warm)}
+table{width:100%;font-size:14px;border-collapse:collapse;margin-top:9px}
+td,th{padding:9px 0;text-align:right;border-bottom:1px solid var(--hair)}
+th{color:var(--muted);font-weight:460;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child{font-weight:630}
+details{margin-top:14px;border-top:1px solid var(--hair)}
+details summary{padding:14px 0;font-size:15px}
+details p{margin:0 0 10px}
+#load button{display:block}
+@media(max-width:840px){
+ main.wrap{padding-top:9px}
+ #layout{grid-template-columns:1fr;gap:20px}
+ #layout section+section{border-top:1px solid var(--hair);padding-top:13px}
+ .plot{padding:12px 10px 4px}
+ #factors b{font-size:16px}
+ #factors small{font-size:12px}
+ h2{font-size:19px}
+ .trail a{font-size:12px}
+}
+@media(max-width:365px){
+ .selectors #code{font-size:20px}
+ .plot .reveal button{font-size:12px}
+ #factors small,#matches a small,.plot small,.trail a{font-size:11px}
+ #factors b,#matches a{font-size:13px}
+ #matches .labels{font-size:11px}
+ .trail,.pair{gap:4px}
+}
+#trace{background:transparent;color:#96c5fe;margin:0;padding:0;max-width:59%;height:29px;min-width:0;border:0;text-overflow:ellipsis;font-size:12px}
+#trace option{background:#101d2e;color:#ceeaff}
+#trace:has(option:not(:first-child):checked){color:#72f3dd}
+#explain{margin-top:11px;color:var(--muted);font-size:13px}
+@media(max-width:365px){#trace{font-size:11px}}

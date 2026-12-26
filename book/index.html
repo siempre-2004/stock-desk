@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用三只 A 股的历史日线模拟组合，逐日练习分配资金并查看回撤。">
+  <title>组合模拟 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="../lab/candles.css?v=1">
+  <link rel="stylesheet" href="../sim/sim.css?v=1">
+  <link rel="stylesheet" href="./book.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="../sim/engine.js?v=1"></script>
+  <script defer src="../lab/candles.js?v=1"></script>
+  <script defer src="../lab/chase.js?v=1"></script>
+  <script defer src="./portfolio.js?v=1"></script>
+  <script defer src="./book.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>组合模拟</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <div class="strip wrap">
+      <a href="../market/">市场</a><a href="../sim/">单股练习</a>
+      <button id="sessions">交易日记</button><button id="setup">新组合 ＋</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 以载入日线。</noscript>
+    <p id="loading" role="status">正在核对三只股票的交易日…</p>
+    <div id="board" hidden>
+      <section id="tradeDesk">
+        <div class="row"><b id="asof"></b><span class="step" id="day"></span></div>
+        <div id="progress"></div>
+        <section id="summary">
+          <div class="row"><small>模拟总资产 · 元</small><span id="gain"></span></div>
+          <div class="row"><b id="net"></b><span id="pnl"></span></div>
+          <div class="distribution" aria-hidden="true"></div>
+          <div class="row"><small id="cash"></small><small id="weight"></small></div>
+        </section>
+        <div class="row"><h2>组合持仓</h2><button id="equal">三股平分现金</button></div>
+        <div id="stocks"></div>
+        <p id="report" role="status"></p>
+        <div id="ticket">
+          <div class="row"><label for="reason">今天的判断</label><select id="reason"></select></div>
+          <input id="note" maxlength="180" aria-label="可选的决策笔记" placeholder="写下理由，留给复盘时的自己" autocomplete="off">
+          <small id="estimate" role="status"></small>
+          <div id="trade" class="actions"><button id="clear">清空指令</button><button id="advance">观望一天</button></div>
+        </div>
+        <div id="finish" hidden>
+          <h2>练习结束</h2><p id="verdict"></p>
+          <div class="actions"><button id="retry">同段重练</button><button id="next">换一个组合</button></div>
+        </div>
+        <small id="storage"></small>
+      </section>
+      <section id="analysis">
+        <div class="row"><h2 id="company"></h2><select id="switch" aria-label="查看股票 K 线"></select></div>
+        <div id="chart"></div>
+        <p id="signal"></p>
+        <div id="review">
+          <div class="row"><h2>资产曲线</h2><span id="relative"></span></div>
+          <div class="row labels"><span id="mine"></span><span id="hold"></span></div>
+          <div id="curve"></div>
+          <div id="stats"></div>
+          <small id="baseline">等额持有将初始资金分三份，每份在各自首次允许买入的开盘尽量买足，保留余款，之后不再调仓。</small>
+        </div>
+      </section>
+      <section id="ledger">
+        <div class="row"><h2>逐日记录</h2><button id="download">导出 CSV ↓</button></div>
+        <div id="entries"></div>
+      </section>
+    </div>
+    <details id="rules">
+      <summary>成交、基准和数据来源</summary>
+      <p>选择三只股票，分别指定下一交易日的操作，一起推进。买入比例按今天收盘后的现金计算，合计不能超过 100%。卖出按持股数计算。次日开盘成交，卖得的资金留到下轮使用，当日新买的股票也要等到下一轮才可卖出。</p>
+      <p>以 100 股递增，科创板每笔至少 200 股。买入时扣除模拟费用并向下取整。部分卖出不足起点时按最小单位卖，剩余不足一个单位时全部卖出。每笔模拟费用为金额的 0.05%，最低 5 元。现金不计息，期末按收盘价计算资产，不强制卖出。</p>
+      <p>开盘较前收高至少 9% 时跳过买入，低至少 9% 时跳过卖出，创业板和科创板门槛为 19%。费用与跳空规则只用于训练，未模拟真实税费、成交量、排队或滑点。</p>
+      <p>每股累计盈亏含已卖部分和未卖部分，已计模拟费用。最大回撤从收盘总资产的历史高点算到之后的低点，起始现金也计入。若决策日近 5 日涨幅至少 8%，收盘价达到近 20 日最高价的 97%，次日买入成交就计为一次追高。</p>
+      <p>60 只手选股票的未复权日线来自新浪财经与腾讯行情，截至 2026 年 12 月 25 日。仅使用三股从起始日前 42 个交易日直至练习结束均有成交、日线连续、无除权息标记的时段。事后筛选窗口会产生样本偏差。仅供练习，不连接券商。</p>
+      <a href="../lab/#risk">查看追高历史研究 ›</a>
+    </details>
+  </main>
+  <footer class="wrap"><span>Stock Desk</span>组合模拟 · 虚拟资金</footer>
+  <dialog id="picker" aria-labelledby="newTitle">
+    <div class="row"><h2 id="newTitle">新组合</h2><button data-close>取消</button></div>
+    <div id="companies"></div>
+    <div class="row"><label for="date">起始收盘日</label><input id="date" type="date" min="2021-01-01" max="2026-12-25"></div>
+    <div class="row"><label for="term">练习时长</label><select id="term"></select></div>
+    <div class="row"><label for="capital">虚拟资金</label><select id="capital"></select></div>
+    <p id="eligible" role="status"></p>
+    <div class="actions"><button id="random">随机日期</button><button id="start">开始练习</button></div>
+  </dialog>
+  <dialog id="journal" aria-labelledby="logTitle">
+    <div class="row"><h2 id="logTitle">交易日记</h2><button data-close>完成</button></div>
+    <p>选择一组继续练习。仅保存在本机，清除站点数据前请先导出 CSV。</p>
+    <div id="games"></div>
+  </dialog>
+</body>
+</html>
