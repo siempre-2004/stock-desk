@@ -309,6 +309,9 @@
     const filed=historical.has(code);
     $('sixYear').hidden=!filed;
     $('sixYear').href='../lab/#case/'+code;
+    $('chaseLink').hidden=!filed&&!/^(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}$/.test(code);
+    $('chaseLink').href=filed?'../lab/#risk/rows/'+code:'../kit/#stock/'+code;
+    $('chaseLink').textContent=filed?'这只股票的追高与回撤记录　›':'用历史日线复盘这只股票的追高信号　›';
     $('noChart').querySelector('h2').textContent=filed?'当前快照没有收录，六年日线可用':'暂无站内日线';
   }
   function show(c){
@@ -328,7 +331,7 @@
     $('sourceLink').href='https://finance.sina.com.cn/realstock/company/'+symbol()+'/nc.shtml';
     items=stories();
     const available=feed.equities?.[c];
-    const supported=/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$/.test(c);
+    const supported=/^(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}$/.test(c);
     $('remote').hidden=$('externalNote').hidden=!supported;
     $('remote').disabled=false;
     $('missing').textContent=supported?'可以临时获取近期未复权日线，或打开行情来源。':'该代码暂不支持站内读取，请核对市场和上市状态。';
@@ -339,17 +342,18 @@
   }
   $('remote').onclick=async()=>{
     const key=symbol(),request=new AbortController();remoteRequest=request;
+    const quoteUrl='https://web.ifzq.gtimg.cn/appstock/app/'+(key.startsWith('bj')?'newfqkline/get':'kline/kline')+'?param='+key+',day,,,125,';
     const timer=setTimeout(()=>request.abort(),12000);
     $('remote').disabled=true;$('missing').textContent='正在读取 '+name+' 的日线…';
     try{
-      const data=await get('https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+key+',day,,,125,',{signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      const data=await get(quoteUrl,{signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer'});
       if(key!==symbol()||remoteRequest!==request)return;
       const cn=new Date(Date.now()+8*3600000);
       if(cn.getUTCHours()*60+cn.getUTCMinutes()<910)cn.setUTCDate(cn.getUTCDate()-1);
       const cutoff=cn.toISOString().slice(0,10);
       const prices=data.data[key].day.filter(r=>r[0]<=cutoff).slice(-120).map(r=>[r[0],...[1,3,4,2].map(i=>Math.round(Number(r[i])*100)),0]);
-      if(data.code!==0||!valid(prices))throw Error('invalid');
-      $('sourceLink').href='https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+key+',day,,,125,';
+      if(data.code!==0||data.data[key].qt?.[key]?.[2]!==code||!valid(prices))throw Error('invalid');
+      $('sourceLink').href=quoteUrl;
       useData(prices,'online');
     }catch{if(key===symbol()&&remoteRequest===request)$('missing').textContent='暂时无法读取。可稍后重试，或去东方财富查看。';}
     finally{clearTimeout(timer);if(remoteRequest===request)$('remote').disabled=false;}

@@ -71,7 +71,7 @@
       finance:'https://emweb.eastmoney.com/PC_HSF10/FinanceAnalysis/Index?type=web&code='+market+code
     };
   }
-  let preview,previewBars,geometry;
+  let preview,previewBars,geometry,marketList,token=0;
   const amount=n=>Number.isFinite(n)?n.toFixed(2):'—';
   function previewQuote(r,reading=false){
     $('quoteDate').textContent=r.date+' · '+(reading?'查阅中':'历史样本');
@@ -91,8 +91,15 @@
   if(!observer)window.addEventListener('resize',paintPreview);
   function showTrend(stock) {
     const host=$('trend');
+    host.onclick=null;
+    if(!stock){
+      host.hidden=false;
+      host.textContent='日线复盘 ↓';
+      host.href='#practice';
+      host.onclick=e=>{e.preventDefault();$('practice').scrollIntoView({block:'start'});};
+      return;
+    }
     host.hidden=true;
-    if(!stock)return;
     const end=stock.rows.findIndex(row=>row[0]===stock.anchor);
     const closes=stock.rows.slice(Math.max(0,end-29),end+1).map(row=>row[4]);
     if(closes.length<2)return;
@@ -106,8 +113,8 @@
     </svg><small>历史 · ${stock.anchor.replaceAll('-','.')}</small>`;
     host.hidden=false;
   }
-  function paintCourse(){
-    const stock=findCourse(),box=$('practice');
+  function paintCourse(stock=findCourse()){
+    const box=$('practice');
     observer?.disconnect();
     preview?.reset();
     preview=previewBars=geometry=null;
@@ -120,11 +127,23 @@
       return;
     }
     const r=stock.rows.find(row=>row[0]===stock.anchor);
+    if(stock.full)$('trend').href=stock.core?'../lab/#case/'+selected+'/day-'+stock.anchor:'../stock/#'+selected;
     box.innerHTML=`<div class="title"><h2>历史日线</h2><a class="step-link" href="../learn/#history/${selected}/candle/${stock.anchor}">分步看线 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
       <div class="quote-row"><div id="samplePrice"><strong id="quoteClose"></strong><b id="quoteDiff"></b></div><span id="quoteDate"></span></div>
       <div class="chart-key" id="smallKey"></div><div id="smallChart" class="plot"></div>
       <div class="actions"><button class="inline" id="useChart">导入这段行情</button><button class="inline" id="exportChart">导出 CSV ↓</button></div>
       <p class="note">长按横移查价。未复权，非实时。图中只画到案例日，完整文件含后续交易日。</p>`;
+    if(stock.full){
+      const link=box.querySelector('a.step-link');
+      link.href=stock.core?'../lab/#case/'+selected+'/day-'+stock.anchor:'../stock/#'+selected;
+      link.textContent=stock.core?'五项指标 ›':'个股详情 ›';
+      if(stock.course){
+       const lesson=document.createElement('a');
+       lesson.href='../learn/#history/'+selected+'/candle/'+stock.course.anchor;
+       lesson.textContent='分步看线 ›';box.querySelector('.actions').append(lesson);
+      }
+      box.querySelector('.note').textContent='沿图横移查价，点「导入这段行情」可以切换日期、成交量和 MACD。';
+    }
     previewBars=stockLessonSeries(stock.rows.slice(0,stock.rows.indexOf(r)+1));
     preview=chartReader($('smallChart'),()=>({series:previewBars,geometry,step:4}),previewQuote);
     previewQuote(previewBars.at(-1));
@@ -190,7 +209,11 @@
       trigger.onclick=()=>{p.hidden=!p.hidden;trigger.setAttribute('aria-expanded',String(!p.hidden));};
       $('sourcesForStock').append(row);
     }
+    marketList?.mark(code);
     paintCourse();paintNews();
+    const request=++token;
+    if(marketList)window.historyPanel({code,name,course:findCourse(),host:$('practice'),current:()=>request===token&&code===selected,
+      draw:paintCourse,quotes:marketList.quotes}).catch(()=>{if(request===token)notify('日线档案未能载入，请稍后刷新。');});
   }
   // Persist only deliberately chosen identifiers for this tab, never typed queries or files.
   const keyName='stockdesk:kit:recent';
@@ -211,9 +234,10 @@
     historySheet.close();
     pick(code);
     remember(code);
+    if(innerWidth<=860)marketList?.collapse(true);
     $('ticker').blur();
     if(!$('stock').hidden){
-      if(location.hash.startsWith('#stock/'))history.replaceState(null,'','#stock');
+      history.replaceState(null,'','#stock/'+code);
       window.scrollTo(0,0);
     }else location.hash='stock';
   }
@@ -268,12 +292,13 @@
     const key=input.value.normalize('NFKC').toLowerCase().replace(/\s/g,'').replace(/^(?:sh|sz|bj)\.?(\d{6})$/,'$1');
     hideResults();list.replaceChildren();
     $('searchStatus').textContent='';
+    const matched=marketList?.search(key);
     if(!key)return;
     results=Object.keys(names).filter(k=>k.startsWith(key)||names[k].toLowerCase().includes(key)||catalog[k]?.[1]?.startsWith(key));
     const rank=k=>k===key||names[k].toLowerCase()===key?0:catalog[k]?.[1]===key?1:2;
     results.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
     results=results.slice(0,10);
-    if(!results.length){$('searchStatus').textContent='索引未匹配，试试简称、六位代码或拼音首字母。下方仍是之前选择的股票。';return;}
+    if(!results.length){$('searchStatus').textContent=matched?'请在下方行业列表中选一只股票。':'索引未匹配，试试简称、六位代码或拼音首字母。下方仍是之前选择的股票。';return;}
     results.forEach((code,i)=>{
       const row=stockRow(code);
       row.id='result-'+i;
@@ -303,7 +328,7 @@
   const dismissResults=e=>{if(!$('lookupStock').contains(e.target))hideResults();};
   document.addEventListener('click',dismissResults);
   document.addEventListener('focusin',dismissResults);
-  all('.quick button').forEach(b=>b.onclick=()=>selectStock(b.dataset.code));
+
   $('backLessons').onclick=()=>{$('lessons').scrollIntoView({block:'start'});};
   $('copyTicker').onclick=()=>copy(selected);
   $('copyPrompt').onclick=()=>copy($('prompt').value);
@@ -369,10 +394,14 @@
     if(n.value?.['000665'])names=n.value;
     if(ids.value?.['000665'])catalog=ids.value;
     if(Array.isArray(h.value))series=h.value;
-    const wanted=location.hash.match(/^#stock\/(\d{6})$/)?.[1];
-    const input=$('ticker').value;
-    pick(wanted&&Object.hasOwn(names,wanted)?wanted:selected);
-    if(input){$('ticker').value=input;search();}
+    marketList=window.stockBrowser($('universe'),{names,abbr:catalog,open:selectStock,selected:()=>selected,focus:$('ticker')});
+    marketList.ready.then(()=>{
+      const wanted=location.hash.match(/^#stock\/(\d{6})$/)?.[1];
+      const input=$('ticker').value;
+      pick(wanted&&Object.hasOwn(names,wanted)?wanted:selected);
+      if(input){$('ticker').value=input;search();}
+      else if(wanted&&innerWidth<=860)marketList.collapse(true);
+    });
     if(historySheet.open)showHistory();
     if(!n.value||!ids.value||!series.length)$('searchStatus').textContent='部分索引或示例未载入，显示可用工具。请刷新重试。';
     all('#sample,[data-download]').forEach(b=>b.disabled=!series.length);

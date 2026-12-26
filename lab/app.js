@@ -30,15 +30,16 @@
  const types=[['all','两类消息'],['fed','美联储'],['oil','原油供应']];
  const st={range:'all',type:'all',sector:'all',code:'all',period:5,equal:false,outcome:'all',eventType:'all',q:'',eventYear:'all'};
  const within=(date,range)=>range==='all'||(range==='late'?date>='2024':range==='early'?date<'2024':date.startsWith(range));
- let db,meta,all,stocks,ready=false,rolling,view,seen;
+ let db,meta,all,stocks,ready=false,rolling,view,seen,labStudy;
  const lookup=c=>stocks.get(c);
  function show(){
   if(!ready)return;
   const [page,code,id,practice]=location.hash.slice(1).split('/');
-  view=['score','events','case','rows'].includes(page)?page:'score';
+  view=page==='model'?'risk':['score','events','case','rows','risk'].includes(page)?page:'score';
   for(const l of nav)l.hash.split('/')[0]==='#'+view?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current');
   root.replaceChildren();
-  if(view==='case')inspect(code,id,practice==='practice');
+  if(view==='risk')labStudy.screen(root,page,code,id);
+  else if(view==='case')inspect(code,id,practice==='practice');
   else if(view==='events')events();
   else if(view==='rows')log();
   else score();
@@ -134,7 +135,7 @@
   }else{
    main.append(n('p','empty',st.type==='oil'?'原油供应只对油气与油服、航空运输两组打分。该筛选下没有有效样本。':'这些条件下没有足够的样本。'),btn('清除筛选',reset,'goLab'));
   }
-  main.append(noteMethod(s));
+  main.append(a('#model','新 · 五项指标加入后，跨年验证准了吗？　›','goLab'),noteMethod(s));
   more.append(sub('历年对照','点年份筛选'),years(filtered(true)),muted('表中固定显示六年，沿用当前行业、股票、期限和消息类型。'));
   if(s.count){
    const shared=s.changed-s.improved-s.worsened;
@@ -286,6 +287,7 @@
     info.append(result);
    }
    detail.append(info);
+   if(i>=19)labStudy.snapshot(detail,stock,i);
   }
   const download=btn('导出该股日线 ↓',()=>{
    saveCSV([['日期','开盘','最高','最低','收盘','成交量','权益标记'],...rows.filter(r=>r[0]>='2021-01-01').map(r=>[r[0],...r.slice(1,5).map(price),r[5],r[6]||0])],code+'-2021-2026');
@@ -313,6 +315,7 @@
   }));
   db=E.prepare(meta,Object.assign({},...parts),[...fed,...oil,...other]);
   all=E.run(db,st.period);stocks=new Map(db.stocks.map(s=>[s.code,s]));
+  labStudy=window.riskViews({db,n,a,box,btn,select,muted,pct,delta,tone,price,sub,saveCSV,ranges,within});
   ready=true;alert.hidden=true;show();
  }
  window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0);});

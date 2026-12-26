@@ -16,13 +16,18 @@
   <link rel="stylesheet" href="../studio.css?v=2">
   <link rel="stylesheet" href="./studio.css?v=4">
   <link rel="stylesheet" href="../scrub.css">
+  <link rel="stylesheet" href="./market-list.css?v=1">
   <script defer src="../learn/indicators.js"></script>
   <script defer src="../learn/plot.js?v=6"></script>
   <script defer src="./csv.js"></script>
   <script defer src="../learn/reader.js"></script>
   <script defer src="../learn/sheets.js"></script>
   <script defer src="./lab.js?v=3"></script>
-  <script defer src="./kit.js?v=4"></script>
+  <script defer src="../lab/chase.js?v=1"></script>
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="./market-list.js?v=1"></script>
+  <script defer src="./history.js?v=1"></script>
+  <script defer src="./kit.js?v=5"></script>
   <script defer src="../scrub.js"></script>
 </head>
 <body>
@@ -65,14 +70,15 @@
       <div class="stock-bar">
         <form id="lookupStock" role="search">
           <div class="finder"><svg aria-hidden="true"><use href="#search"/></svg>
-            <input id="ticker" type="search" enterkeyhint="search" role="combobox" aria-controls="matches" aria-expanded="false" aria-autocomplete="list" aria-label="输入股票名、拼音首字母或代码" placeholder="名称、拼音首字母或代码" autocomplete="off" maxlength="24" spellcheck="false">
+            <input id="ticker" type="search" enterkeyhint="search" role="combobox" aria-controls="matches" aria-expanded="false" aria-autocomplete="list" aria-label="输入股票名、行业、拼音首字母或代码" placeholder="股票、行业、首字母或代码" autocomplete="off" maxlength="24" spellcheck="false">
             <button class="primary" type="submit" aria-label="查询">查询</button>
           </div>
           <div id="matches" role="listbox" hidden aria-label="匹配股票"></div>
         </form>
-        <div class="quick"><button data-code="000665">湖北广电</button><button data-code="601857">中国石油</button><button data-code="601111">中国国航</button></div>
+        <div class="jump"><a href="../lab/#risk">追高与回撤 <svg><use href="#arrow"/></svg></a><a href="../lab/#model">跨年验证 <svg><use href="#arrow"/></svg></a><a href="../lab/">六年回测 <svg><use href="#arrow"/></svg></a></div>
       </div>
       <p class="status" id="searchStatus" role="status">正在加载证券简称…</p>
+      <div id="universe" aria-label="按市场和行业浏览股票"></div>
       <div class="layout" id="workbench" hidden>
         <div class="paper">
           <div class="title"><h2 id="company"></h2><span id="symbol"></span><button id="copyTicker" class="inline" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2H5.8a2 2 0 0 0-2 2V13a2 2 0 0 0 2 2"/></svg></button><a id="trend" href="#practice" hidden></a></div>
@@ -84,7 +90,7 @@
         <div class="paper" id="practice"></div>
       </div>
       <div class="paper" id="recent" hidden></div>
-      <div class="endnote">代码索引取自 <a href="https://www.cninfo.com.cn/new/data/szse_stock.json">巨潮资讯</a>，包含部分历史代码。网站不登录券商账户，也不执行交易。<a href="../learn/#history/lookup">批量查旧代码 →</a></div>
+      <div class="endnote">行业及收盘参考来自 <a href="https://data.eastmoney.com/gzfx/list.html">东方财富</a>。2026 年 12 月 25 日收盘与新浪核对，横线表示当日无成交。小图为近 20 日未复权收盘参考，停牌时可能沿用前值。代码索引取自 <a href="https://www.cninfo.com.cn/new/data/szse_stock.json">巨潮资讯</a>，包含部分历史代码。网站不登录券商账户，也不执行交易。<a href="../learn/#history/lookup">批量查旧代码 →</a></div>
     </section>
     <section id="guide" hidden aria-label="接入工具教程">
       <div class="layout guide">

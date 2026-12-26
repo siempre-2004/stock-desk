@@ -328,3 +328,7 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 
 @media(max-width:860px){#sixYear{margin-inline:var(--gutter)}}
 .zoomed #sixYear{display:none}
+
+#chaseLink{display:flex;align-items:center;min-height:43px;border-top:1px solid var(--stroke);font-size:14px;color:var(--accent)}
+@media(max-width:860px){#chaseLink{margin-inline:var(--gutter)}}
+.zoomed #chaseLink{display:none}
