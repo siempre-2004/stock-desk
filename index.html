@@ -7,6 +7,14 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="按行业阅读 A 股新闻、监管政策、公司公告和海外动态，并可收藏原文和笔记。">
   <title>Stock Desk · A 股信息台</title>
+  <script>
+    // Start one request before the application modules. Native packages have
+    // their own remote/local feed adapter which runs with the deferred scripts.
+    if(!document.querySelector('script[src$="mobile-feed.js"]')&&/^https?:$/.test(location.protocol)){
+      const controller=new AbortController();
+      window.deskFirst={controller,request:fetch('./data/feed.json',{cache:'no-cache',signal:controller.signal}).catch(()=>null)};
+    }
+  </script>
   <script src="./appearance.js"></script>
   <link rel="icon" type="image/svg+xml" href="./icon.svg?v=6">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=6">
@@ -23,12 +31,12 @@
   <script defer src="./market/core.js?v=1"></script>
   <script defer src="./pocket/alerts.js?v=1"></script>
   <link rel="stylesheet" href="./home.css?v=1">
-  <link rel="stylesheet" href="./edition.css?v=2">
+  <link rel="stylesheet" href="./edition.css?v=3">
   <script defer src="./tear/relative.js?v=1"></script>
-  <script defer src="./edition.js?v=2"></script>
+  <script defer src="./edition.js?v=3"></script>
   <script defer src="./scan/engine.js?v=1"></script>
-  <script defer src="./home.js?v=3"></script>
-  <script defer src="./feed.js?v=11"></script>
+  <script defer src="./home.js?v=4"></script>
+  <script defer src="./feed.js?v=12"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <script defer src="./pwa.js?v=1"></script>
 </head>
@@ -78,9 +86,9 @@
   <main class="wrap">
     <section id="briefing" aria-label="A 股每日速览">
       <section id="lead" aria-labelledby="leadTitle">
-        <img src="./bund.webp" width="2172" height="724" alt="" fetchpriority="high">
+        <img src="./bund.webp" srcset="./bund-mobile.webp 900w, ./bund.webp 2172w" sizes="(max-width: 640px) 300px, 2172px" width="2172" height="724" alt="" fetchpriority="low" decoding="async">
         <div class="leadText">
-          <div class="dateline"><b>收盘观察</b><time id="editionDay"></time></div>
+          <div class="dateline"><b>收盘观察</b><time id="editionDay"></time><a href="./lite/" id="openLite">省流版 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
           <h2 id="leadTitle">A 股市场速览</h2>
           <p id="leadIntro">正在读取最近一次收盘数据…</p>
           <div class="reportShelf">
@@ -125,6 +133,7 @@
           <button id="cancelNews">取消</button>
         </div>
         <section id="matches" aria-label="公司和个股走势" hidden></section>
+        <p id="streamProgress" role="status" hidden></p>
         <p class="feed-warning" id="feedWarn" hidden role="status"></p>
         <button id="retry" hidden>重新加载</button>
         <div id="digestBody" hidden>

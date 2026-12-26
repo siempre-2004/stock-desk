@@ -6,6 +6,14 @@
   window.fetch=async (input,opts={})=>{
     const url=new URL(input instanceof Request?input.url:input,location.href);
     if(url.href!==local.href||(opts.method||'GET')!=='GET')return fetchLocal(input,opts);
+    // The digest validates the opening line and controls its own read timeout.
+    if(new Headers(opts.headers).get('Range')==='bytes=0-32767'){
+      try{
+        const res=await fetchLocal(remote,{headers:{Range:'bytes=0-32767'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:opts.signal});
+        if(res.ok&&res.url===remote)return res;
+      }catch{/* The bundled snapshot is also readable without byte ranges. */}
+      return fetchLocal(input,{signal:opts.signal});
+    }
     const ctrl=new AbortController();
     const timer=setTimeout(()=>ctrl.abort(),9500);
     try{

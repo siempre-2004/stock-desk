@@ -2,6 +2,14 @@
 
 [每日速览](https://siempre-2004.github.io/stock-desk/) ｜ [全球观察](https://siempre-2004.github.io/stock-desk/pulse/) ｜ [六年回测](https://siempre-2004.github.io/stock-desk/lab/) ｜ [信息导航](https://siempre-2004.github.io/stock-desk/#directory) ｜ [新手学堂](https://siempre-2004.github.io/stock-desk/learn/) ｜ [工具区](https://siempre-2004.github.io/stock-desk/kit/) ｜ [资料夹](https://siempre-2004.github.io/stock-desk/#myFolder) ｜ [采集运行记录](https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml)
 
+## 手机与弱网
+
+手机上可以直接收藏[省流版](https://siempre-2004.github.io/stock-desk/lite/)。财经、政策、公告、海外每类最多 6 条，附三大指数和涨跌家数。点右上角「完整版」进入每日速览。请留意资讯更新时间和行情交易日，两者可能不同。
+
+省流版只请求 HTML 和同一份公开快照的前 32 KiB。若服务器忽略范围请求，浏览器会在读到首行后停止读取。兼容旧快照时可能回退到完整文件。完整版先显示指数和资讯，随后填充个股行情并在后台准备离线资源。网络慢时可先显示带日期的缓存内容。
+
+发布时保留采集器写入的快照换行。修改缓存里的 HTML、脚本或样式时，需同步递增 `sw.js` 中的缓存版本号，让已安装的网页应用也能更新。只更新行情无需改版本。
+
 ## 收盘后怎么复盘
 
 1. 首页点「行业排行」查看当日或近 5 日的强弱。点行业名打开热力图，点「行业图册」继续看分组，图册的分享链接会保留所选行业、指标和区间。

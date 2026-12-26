@@ -249,3 +249,10 @@ header{border-color:var(--rule)}
  #viewRanks:not([hidden]){font-size:13px}
  #openPeers:not([hidden]){font-size:13px}
 }
+
+#openLite{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-height:40px;margin:-10px 0 -10px auto;color:#fff5e2;text-shadow:0 1px 4px #00142e;white-space:nowrap;font-weight:540;letter-spacing:.04em}
+#openLite svg{width:13px;height:13px}
+#openLite:hover,#openLite:focus-visible{color:#ffdb9c;text-decoration:underline}
+#streamProgress{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0}
+#streamProgress a{color:var(--brand);white-space:nowrap}
+@media(max-width:365px){.dateline{gap:8px}#openLite{gap:0;font-size:12px}}

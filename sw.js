@@ -4,9 +4,9 @@ const base=new URL(self.registration.scope);
 const local=['localhost','127.0.0.1','[::1]'].includes(base.hostname);
 const valid=base.pathname==='/stock-desk/'||(local&&base.pathname==='/');
 const prefix='stock-desk-public:'+base.pathname+':';
-const name=prefix+'v5';
+const name=prefix+'v6';
 const url=p=>new URL(p,base).href;
-const page=/^(?:(?:learn|brief|atlas|tear|kit|lab|calendar|sim|scan|capital|models|chains|tape|book|pocket|radar|stock|pulse|market)\/)?(?:index\.html)?$/;
+const page=/^(?:(?:lite|learn|brief|atlas|tear|kit|lab|calendar|sim|scan|capital|models|chains|tape|book|pocket|radar|stock|pulse|market)\/)?(?:index\.html)?$/;
 const asset=/^(?:(?:learn|brief|atlas|tear|kit|lab|calendar|sim|scan|capital|models|chains|tape|book|pocket|radar|stock|pulse|market)\/)?[a-z][a-z0-9-]*\.(?:js|css|svg|png|webp)$/;
 const data=/^(?:capital\/seed\.bin|tape\/seed\.json|data\/feed\.json|learn\/(?:history|names)\.json|kit\/(?:(?:issuers|quotes|sectors)\.json|traces\.bin)|lab\/(?:(?:oil|context|fed|earnings|universe)\.json|flows\.bin|data\/(?:index\.json|bars\d+\.bin))|market\/(?:seed|20\d\d)\.bin)$/;
 function resource(u){
@@ -25,13 +25,30 @@ function publicOK(res,path){
  return (page.test(path)||path==='offline.html')===html;
 }
 const feed='data/feed.json';
+const feedKey=url(feed);
+const grace=600;
+async function batch(response){
+ if(!response?.ok||response.status!==200)return null;
+ try{
+  // Wait for the body, not just headers. A stalled JSON download must not
+  // hold a cached reader hostage, and an incomplete result must not replace it.
+  const doc=await response.clone().json();
+  if(doc?.version!==1||!Array.isArray(doc.items)||!doc.items.length||!Number.isFinite(Date.parse(doc.updated)))return null;
+  if(!['news','notice','world','policy'].every(k=>Array.isArray(doc.status?.[k]?.sources)))return null;
+  return {response,updated:doc.updated,marketDay:doc.market?.day||'',indexDay:doc.indices?.days?.at(-1)||''};
+ }catch{return null;}
+}
+function older(a,b){
+ return Date.parse(a.updated)<Date.parse(b.updated)||a.marketDay<b.marketDay||a.indexDay<b.indexDay;
+}
+async function readBatch(cache){
+ try{return await batch(await cache?.match(feedKey));}catch{return null;}
+}
 async function persist(cache,key,res,path){
  if(!publicOK(res,path))return;
  if(path===feed){
-  const doc=await res.clone().json();
-  if(doc.version!==1||!Array.isArray(doc.items)||!doc.items.length||!Number.isFinite(Date.parse(doc.updated)))return;
-  const old=await cache.match(key);
-  if(old&&Date.parse((await old.json()).updated)>Date.parse(doc.updated))return;
+  const [incoming,saved]=await Promise.all([batch(res),readBatch(cache)]);
+  if(!incoming||saved&&older(incoming,saved))return;
  }
  await cache.put(key,res);
 }
@@ -54,7 +71,7 @@ self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(name);
   // Read actual script/style versions from the public pages, including the entire interactive course.
-  const files=new Set(['manifest.webmanifest','desk-192.png','desk-512.png','learn/history.json?v=5','learn/names.json','kit/issuers.json','pwa.js?v=1'].map(url));
+  const files=new Set(['bund-mobile.webp','bund.webp','manifest.webmanifest','desk-192.png','desk-512.png','learn/history.json?v=5','learn/names.json','kit/issuers.json','pwa.js?v=1'].map(url));
   const pages=['','learn/','market/','scan/','brief/','atlas/','tear/','stock/'];
   await Promise.all([warm(cache,url('offline.html')),...pages.map(async entry=>{
    const key=url(entry),doc=await warm(cache,key);
@@ -86,52 +103,106 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
  if(!valid)return;
  event.waitUntil((async()=>{
-  // Activation waits for the old worker's tabs to close. Leave unrelated projects and user storage alone.
+  // The old worker may have fetched a newer close while this one waited for
+  // its tabs to close. Carry that forward, but never copy old HTML or assets.
+  const cache=await caches.open(name);
   for(const key of await caches.keys()){
-   if(key.startsWith(prefix)&&/^v\d+$/.test(key.slice(prefix.length))&&key!==name)await caches.delete(key);
+   if(!key.startsWith(prefix)||!/^v\d+$/.test(key.slice(prefix.length))||key===name)continue;
+   const old=await caches.open(key),saved=await old.match(feedKey);
+   if(saved)await persist(cache,feedKey,saved,feed).catch(()=>{});
+   await caches.delete(key);
   }
   await self.clients.claim();
  })());
 });
-async function notify(id){
- const c=id&&await self.clients.get(id);
- if(c)c.postMessage({type:'stockdesk-cache-used'});
+async function notify(id,type,item,extra){
+ try{
+  const c=id&&await self.clients.get(id);
+  if(c)c.postMessage({type,updated:item.updated,marketDay:item.marketDay,...extra});
+ }catch{/* The tab may already have closed. */}
 }
-async function offline(req,cache,id){
- const saved=cache&&await cache.match(req.url);
- if(saved){
-  if(req.url===url(feed))await notify(id);
-  return saved;
+// A single public feed request can serve several tabs. Keep the job alive
+// through the cache write so a slower, older response cannot win the race.
+let flight;
+function refresh(){
+ if(flight)return flight;
+ const storage=caches.open(name).catch(()=>null);
+ const saved=storage.then(readBatch);
+ const abort=new AbortController();
+ const timer=setTimeout(()=>abort.abort(),20000);
+ const headers=fetch(feedKey,{credentials:'omit',cache:'no-cache',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal}).catch(()=>null);
+ const network=headers.then(batch).finally(()=>clearTimeout(timer));
+ const latest=Promise.all([network,saved,storage]).then(async([fresh,previous,cache])=>{
+  if(!fresh)return {item:previous,reason:'offline'};
+  if(previous&&older(fresh,previous))return {item:previous,reason:'older'};
+  const tag=fresh.response.headers.get('etag');
+  if(previous&&tag&&tag===previous.response.headers.get('etag')&&fresh.updated===previous.updated){
+   return {item:fresh,stored:true};
+  }
+  let stored=false;
+  if(cache&&publicOK(fresh.response,feed)){
+   try{
+    await cache.put(feedKey,fresh.response.clone());
+    stored=true;
+   }catch{/* Storage full. Keep the network result. */}
+  }
+  return {item:fresh,stored};
+ }).finally(()=>{flight=null;});
+ flight={saved,headers,latest};
+ return flight;
+}
+async function issue(id){
+ const {saved,headers,latest}=refresh();
+ let timer;
+ const impatient=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),grace);});
+ const previous=await saved;
+ // With no fallback, the page can start reading the first records as soon as
+ // headers arrive. A separate branch checks the complete response before saving.
+ if(!previous){
+  clearTimeout(timer);
+  const raw=await headers;
+  return {response:raw?raw.clone():Response.error(),background:latest};
  }
- if(cache&&req.mode==='navigate'){
-  const fallback=await cache.match(url('offline.html'));
-  if(fallback)return fallback;
+ const result=await Promise.race([latest,impatient]);
+ clearTimeout(timer);
+ if(result&&!result.reason)return {response:result.item.response.clone()};
+ const reason=result?.reason||'slow';
+ const background=(async()=>{
+  await notify(id,'stockdesk-cache-used',previous,{reason});
+  if(reason!=='slow')return;
+  const done=await latest;
+  if(done.stored)await notify(id,'stockdesk-feed-ready',done.item,{newer:older(previous,done.item)});
+ })();
+ return {response:previous.response.clone(),background};
+}
+// A release pins HTML and its corresponding scripts/styles together. Browser
+// service-worker update checks install the next release in a separate cache.
+// Public, dated archives are fixed fixtures. Only the feed is mutable.
+async function shell(req,path){
+ const cache=await caches.open(name).catch(()=>null);
+ const key=page.test(path)?url(path.replace(/index\.html$/,'')):req.url.split('#')[0];
+ const saved=await cache?.match(key).catch(()=>null);
+ if(saved)return {response:saved};
+ try{
+  const response=await fetch(req,{cache:'no-cache'});
+  const background=cache&&persist(cache,key,response.clone(),path).catch(()=>{});
+  return {response,background};
+ }catch{
+  if(cache&&req.mode==='navigate'){
+   const fallback=await cache.match(url('offline.html'));
+   if(fallback)return {response:fallback};
+  }
+  return {response:Response.error()};
  }
- return Response.error();
 }
 self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||req.headers.has('range')||req.headers.has('authorization')||req.cache==='only-if-cached'||req.cache==='no-store')return;
  const path=resource(new URL(req.url));
  if(path===null)return;
- // Network first, including news and market data. A cache failure never overrides a working response.
- const source=fetch(req,{cache:'no-cache'});
- const storage=caches.open(name).catch(()=>null);
- const response=(async()=>{
-  try{
-   const res=await source;
-   if(res.status<500)return res;
-   const saved=await (await storage)?.match(req.url);
-   if(saved)await notify(event.clientId);
-   return saved||res;
-  }catch{return offline(req,await storage,event.clientId);}
- })();
- event.waitUntil(source.then(async res=>{
-  const copy=res.clone();
-  const cache=await storage;
-  if(cache)await persist(cache,req.url.split('#')[0],copy,path);
- }).catch(()=>{}));
- event.respondWith(response);
+ const job=path===feed?issue(event.clientId):shell(req,path);
+ event.respondWith(job.then(r=>r.response));
+ event.waitUntil(job.then(r=>r.background).catch(()=>{}));
 });
 self.addEventListener('notificationclick',event=>{
  if(!valid||!event.notification.tag.startsWith('stockdesk-close-'))return;

@@ -487,14 +487,16 @@
       el('p','fine','指数小图为近 20 个交易日的收盘走势，涨跌幅按最近两个交易日收盘计算。新浪财经与腾讯行情核对失败时保留上次数据。'),
       safeLink('https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml','查看采集记录'));
   }
-  function publish(data){
+  function publish(data,newsOnly=false){
     snapshot=data;pending=null;
     $('newIssue').hidden=true;
     $('digestBody').hidden=false;
     $('showStatus').disabled=$('filterNews').disabled=false;
-    window.drawMarket(snapshot.indices,snapshot.updated);
-    window.Edition?.publish(snapshot);
-    window.DeskHome?.update(snapshot.market);
+    if(!newsOnly){
+      window.drawMarket(snapshot.indices,snapshot.updated);
+      window.Edition?.publish(snapshot);
+      window.DeskHome?.update(snapshot.market);
+    }
     const world=snapshot.status.world;
     $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条动态';
     window.updateHeat({items:snapshot.items,updated:snapshot.updated,
@@ -510,52 +512,132 @@
     showStatus();render();
   }
   $('newIssue').onclick=()=>{if(pending){publish(pending);window.scrollTo(0,0);}};
-  async function load(manual=false){
-    if(loading)return false;
-    loading=true;$('retry').hidden=true;
-    try{
-      const response=await fetch('./data/feed.json',{cache:'no-cache'});
-      if(!response.ok)throw Error('HTTP '+response.status);
-      const data=await response.json();
-      if(data.version!==1||!Array.isArray(data.items)||!Number.isFinite(Date.parse(data.updated))||
-        !kinds.every(k=>data.status?.[k]&&Array.isArray(data.status[k].sources)))throw Error('Invalid issue');
-      data.items=data.items.filter(r=>r&&kinds.includes(r.kind)&&validLink(r.url)&&typeof r.title==='string'&&r.title&&
-        typeof r.source==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)).map(parse);
-      if(!data.items.length)throw Error('Empty issue');
-      if(data.market)window.DeskAlerts?.update(data.market);
-      if(!snapshot)publish(data);
-      else if(data.updated>snapshot.updated){
-        if(manual||(!$('briefing').hidden&&!document.querySelector('dialog[open]')&&scrollY<30)){
-          publish(data);if(manual){status.close();window.scrollTo(0,0);}
-        }else{pending=data;$('newIssue').hidden=false;}
-      }else if(manual||!status.dialog.open)showStatus();
-      return true;
-    }catch{
-      $('feedWarn').hidden=false;
-      if(!snapshot)$('asof').textContent='本期加载失败';
-      $('feedWarn').textContent=snapshot?'无法获取最新一期，当前仍显示上次加载的数据。':'暂时无法读取资讯。请检查网络或切换到信息导航查看来源。';
-      if(!snapshot)$('leadIntro').textContent='收盘数据加载失败，请检查网络或稍后重试。';
-      $('retry').hidden=false;
-      return false;
-    }finally{loading=false;}
+  let partial=false,checked=0,headingSeen=false,namesRequested=false;
+  const fetchNote=$('streamProgress');
+  function hint(msg){
+    fetchNote.hidden=!msg;
+    const a=el('a','','打开省流版 ›');a.href='./lite/';
+    fetchNote.replaceChildren(msg+'　',a);
   }
-  $('more').onclick=()=>{count+=pageSize;render(true);};
-  $('retry').onclick=()=>load();
-  $('filterNews').disabled=$('showStatus').disabled=true;
-  load();
-  fetch('./learn/names.json').then(r=>r.ok?r.json():null).then(names=>{
+  function prepare(data){
+    if(data?.version!==1||!Array.isArray(data.items)||!Number.isFinite(Date.parse(data.updated))||
+      !kinds.every(k=>data.status?.[k]&&Array.isArray(data.status[k].sources)))throw Error('Invalid issue');
+    data.items=data.items.filter(r=>r&&kinds.includes(r.kind)&&validLink(r.url)&&typeof r.title==='string'&&r.title&&
+      typeof r.source==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)).map(parse);
+    if(!data.items.length)throw Error('Empty issue');
+    return data;
+  }
+  // The collector places two independently parseable boundaries in one JSON
+  // document. Older snapshots and non-streaming browsers still load normally.
+  async function firstIssue(response){
+    if(!response.body?.getReader||!window.TextDecoder)return response.json();
+    const reader=response.body.getReader(),decoder=new TextDecoder();
+    let body='',checkHead=true,checkRows=false;
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      const offset=body.length;
+      body+=decoder.decode(value,{stream:true});
+      if(checkHead){
+        const end=body.indexOf('\n');
+        if(end>=0||body.length>32768)checkHead=false;
+        if(end>0&&end<32768&&body[end-1]===','){
+          try{
+            const head=JSON.parse(body.slice(0,end-1)+'}');
+            if(head.version===1&&head.opening&&Number.isFinite(Date.parse(head.updated))){
+              checkRows=true;
+              window.drawMarket(head.indices,head.updated);
+              window.Edition?.preview(head);
+              $('asof').textContent='资讯 '+shortTime(head.updated);
+              headingSeen=true;
+            }
+          }catch{/* A preview is optional. Validate the complete frame below. */}
+        }
+      }
+      if(checkRows){
+        const end=body.indexOf('\n],\n',Math.max(0,offset-3));
+        if(end!==-1){
+          checkRows=false;
+          let early;
+          try{early=prepare(JSON.parse(body.slice(0,end)+']}'));}catch{}
+          if(early){
+            partial=true;
+            publish(early,true);
+            if(!fetchNote.hidden)hint('资讯已就绪，正在补充个股行情');
+          }
+        }
+      }
+    }
+    return JSON.parse(body+decoder.decode());
+  }
+  function namesReady(names){
     if(!names||typeof names!=='object')return;
-    issuers=names;
+    issuers={...names,...(snapshot?.market?.names||{})};
     for(const batch of [snapshot,pending]){
       if(batch)for(const r of batch.items)r.text=searchable(r);
     }
     if(!snapshot)return;
-    for(const node of document.querySelectorAll('.ticker-name'))showCompany(node,showing[node.dataset.row]);
+    for(const node of document.querySelectorAll('.ticker-name')){
+      const row=showing[node.dataset.row];if(row)showCompany(node,row);
+    }
     if(search.value||kind==='follow'){
       if(detail.dialog.open)dirty=true;else render(true);
     }
-  }).catch(()=>{ /* The feed works independently of the static issuer list. */ });
-  const refresh=()=>{if(!document.hidden&&!$('briefing').hidden)load();};
+  }
+  function moreNames(){
+    if(namesRequested)return;
+    namesRequested=true;
+    fetch('./learn/names.json').then(r=>r.ok?r.json():null).then(namesReady).catch(()=>{namesRequested=false;});
+  }
+  search.addEventListener('focus',moreNames);
+  async function load(manual=false){
+    if(loading)return false;
+    loading=true;$('retry').hidden=true;
+    const first=window.deskFirst;delete window.deskFirst;
+    const ctl=first?.controller||new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),30000);
+    const delay=setTimeout(()=>{
+      if(!snapshot||partial)hint(partial?'资讯已就绪，正在补充个股行情':headingSeen?'指数已就绪，正在读取新闻':'网络较慢，正在读取收盘快照');
+    },1500);
+    try{
+      const response=await (first?.request||fetch('./data/feed.json',{cache:'no-cache',signal:ctl.signal}));
+      if(!response?.ok)throw Error('Unavailable');
+      const raw=await (snapshot?response.json():firstIssue(response));
+      if(snapshot&&Date.parse(raw.updated)<Date.parse(snapshot.updated))throw Error('Older issue');
+      if(raw.market?.names)issuers={...issuers,...raw.market.names};
+      const data=prepare(raw);
+      if(data.market)window.DeskAlerts?.update(data.market);
+      if(partial&&data.updated===snapshot.updated){
+        // Do not close the current story, reset scroll or lose a selected
+        // channel while richer price tables arrive from the same issue.
+        data.items=snapshot.items;
+        partial=false;snapshot=data;
+        window.Edition?.publish(data);window.DeskHome?.update(data.market);
+        namesReady(issuers);showStatus();
+      }else if(!snapshot||partial){
+        partial=false;publish(data);
+      }else if(data.updated>snapshot.updated){
+        if(manual||(!$('briefing').hidden&&!document.querySelector('dialog[open]')&&scrollY<30)){
+          publish(data);if(manual){status.close();window.scrollTo(0,0);}
+        }else{pending=data;$('newIssue').hidden=false;}
+      }else if(manual||!status.dialog.open)showStatus();
+      if(!data.market?.names||kind==='follow'||search.value)moreNames();
+      checked=Date.now();
+      return true;
+    }catch{
+      $('feedWarn').hidden=false;
+      if(!snapshot&&!headingSeen)$('asof').textContent='本期加载失败';
+      $('feedWarn').textContent=partial?'新闻已读取，个股行情未完整载入。':snapshot?'无法获取最新一期，当前仍显示上次加载的数据。':'暂时无法读取完整资讯。可重试或点上方的省流版。';
+      if(!snapshot&&!headingSeen)$('leadIntro').textContent='收盘数据加载失败，请检查网络或稍后重试。';
+      $('retry').hidden=false;
+      return false;
+    }finally{clearTimeout(delay);clearTimeout(timer);hint('');loading=false;}
+  }
+  $('more').onclick=()=>{count+=pageSize;render(true);};
+  $('retry').onclick=()=>load();
+  $('filterNews').disabled=$('showStatus').disabled=true;
+  window.deskFirstDone=load();
+  const refresh=()=>{if(!document.hidden&&!$('briefing').hidden&&Date.now()-checked>60000)load();};
   setInterval(refresh,15*60*1000);
   document.addEventListener('visibilitychange',refresh);
 })();

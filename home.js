@@ -128,6 +128,21 @@
 
  let latest;
  const tone=n=>n>0?'rise':n<0?'fall':'';
+ function preview({day,n,up,down}){
+   const box=$('closingLine');
+   breadth(day.slice(5).replace('-','/'),[up,n-up-down,down],box,node('div','miniSummary'));
+   box.hidden=false;
+ }
+ function breadth(date,counts,box,line){
+     const a=node('a','breadth'),meter=node('div','breadthRule');
+     a.href='./market/';a.title=date+'　涨跌分布与行业热力图';
+     line.append(node('span','asDate',date+' 涨跌'));
+     counts.forEach((v,i)=>{
+       line.append(node('b',tone(1-i),['涨 ','平 ','跌 '][i]+v.toLocaleString('zh-CN')));
+       if(v){const part=node('i',tone(1-i));part.style.flexGrow=v;meter.append(part);}
+     });
+     a.append(line,meter);box.replaceChildren(a);
+ }
  function render(m){
    const box=$('closingLine');
    latest=m;
@@ -141,14 +156,7 @@
        if(q?.[0]>0&&Number.isFinite(q[1]))counts[1-Math.sign(q[1])]++;
      }
      if(!counts.some(Boolean))return;
-     const a=node('a','breadth'),meter=node('div','breadthRule');
-     a.href='./market/';a.title=m.day+'　涨跌分布与行业热力图';
-     line.append(node('span','asDate',date+' 涨跌'));
-     counts.forEach((v,i)=>{
-       line.append(node('b',tone(1-i),['涨 ','平 ','跌 '][i]+v.toLocaleString('zh-CN')));
-       if(v){const part=node('i',tone(1-i));part.style.flexGrow=v;meter.append(part);}
-     });
-     a.append(line,meter);box.replaceChildren(a);
+     breadth(date,counts,box,line);
    }else{
      const codes=new Set(rows.map(w=>w.code));
      const byCode=DeskScan.compute(DeskMarket.build(m),codes).codes;
@@ -191,5 +199,5 @@
  }
  addEventListener('storage',e=>{if([key,'stockdesk.feed.follow.v1','stockdesk.market.v1',null].includes(e.key))sync();});
  addEventListener('pageshow',e=>{if(e.persisted)sync();});
- window.DeskHome={update};
+ window.DeskHome={update,preview};
 })();

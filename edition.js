@@ -13,6 +13,9 @@
    if(!n)return null;
    const up=changes.filter(x=>x>0).length,down=changes.filter(x=>x<0).length;
    const median=(changes[Math.floor((n-1)/2)]+changes[Math.floor(n/2)])/2;
+   return headline({n,median,up,down});
+ }
+ function headline({n,median,up,down}){
    const major=Math.max(up,down);
    const share=major/n,unit=Math.floor(share*10);
    const word=up>down?'收涨':'收跌';
@@ -89,6 +92,13 @@
    const open=$('rankingDesk').classList.toggle('expanded');
    $('viewRanks').setAttribute('aria-expanded',String(open));
  };
+ function preview(data){
+   const s=data.opening;
+   if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s.day)||!Number.isFinite(s.median)||
+    ![s.up,s.down,s.n].every(v=>Number.isInteger(v)&&v>=0)||s.n<=0||s.up+s.down>s.n)return;
+   drawLead(data.indices,s.day,headline(s));
+   root.DeskHome?.preview(s);
+ }
  function publish(data){
    idx=data.indices;market=data.market;
    entries=Object.entries(market?.names||{});
@@ -99,20 +109,23 @@
    if(!s){
      $('leadTitle').textContent='A 股市场速览';$('leadIntro').textContent='本期缺少完整收盘数据，可继续查阅资讯。';return;
    }
-   $('leadTitle').textContent=s.head;
-   $('editionDay').dateTime=market.day;
-   $('editionDay').textContent=market.day.replaceAll('-','.')+'  周'+'日一二三四五六'[new Date(market.day+'T00:00:00Z').getUTCDay()];
-   const compare=aligned(idx,null,null,1),same=compare?.days.at(-1)===market.day;
-   const sh=same?compare.tracks[0].levels[1]:null;
-   const main=same?'上证指数'+(Math.abs(sh)<.005?'持平':(sh<0?'跌 ':'涨 ')+Math.abs(sh).toFixed(2)+'%'):s.n.toLocaleString('zh-CN')+' 只有效成交';
-   const note=node('span','',main),mid=node('span','','个股涨跌幅中位数 '+pct(s.median));
-   $('leadIntro').replaceChildren(note,mid);
-   $('leadIntro').title=market.day+' · '+s.n+' 只有效个股，涨 '+s.up+' 只，跌 '+s.down+' 只';
+   drawLead(idx,market.day,s);
    $('companyPage').href='./tear/';
    const first=root.DeskAlerts?.rows(market)?.[0];
    if(first)$('companyPage').href='./tear/#'+first.code;
    if(market.groups&&market.traces){universe=DeskMarket.build(market);groups=universe.groups;rank();
     relative=DeskRelative.create(universe,market.days);}
+ }
+ function drawLead(idx,date,s){
+   $('leadTitle').textContent=s.head;
+   $('editionDay').dateTime=date;
+   $('editionDay').textContent=date.replaceAll('-','.')+'  周'+'日一二三四五六'[new Date(date+'T00:00:00Z').getUTCDay()];
+   const compare=aligned(idx,null,null,1),same=compare?.days.at(-1)===date;
+   const sh=same?compare.tracks[0].levels[1]:null;
+   const main=same?'上证指数'+(Math.abs(sh)<.005?'持平':(sh<0?'跌 ':'涨 ')+Math.abs(sh).toFixed(2)+'%'):s.n.toLocaleString('zh-CN')+' 只有效成交';
+   const note=node('span','',main),mid=node('span','','个股涨跌幅中位数 '+pct(s.median));
+   $('leadIntro').replaceChildren(note,mid);
+   $('leadIntro').title=date+' · '+s.n+' 只有效个股，涨 '+s.up+' 只，跌 '+s.down+' 只';
  }
  function lookup(value){
    const area=$('matches');area.hidden=true;area.replaceChildren();
@@ -229,6 +242,7 @@
  }
  $('compare').onclick=()=>open();
  root.Edition={
+   preview,
    publish(data){try{publish(data);}catch{ $('rankingDesk').hidden=true; }},
    lookup(value){try{lookup(value);}catch{ $('matches').hidden=true; }}
  };

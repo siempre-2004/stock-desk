@@ -38,12 +38,12 @@ async function dates(){
  }catch{}
  return '';
 }
-async function stale(){
+async function stale(info={}){
  const token=++stamp;
  problem=true;
- const note=navigator.onLine?'网络异常，缓存可能过期':'离线，缓存可能过期';
+ const note=info.reason==='slow'?'网络较慢，暂时显示缓存':info.reason==='older'?'返回的数据较旧，已保留本机较新版本':navigator.onLine?'网络异常，缓存可能过期':'离线，缓存可能过期';
  show(note);
- const date=await dates();
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(info.marketDay)?' · 市场收盘 '+info.marketDay:await dates();
  if(token===stamp)show(note+(date||' · 请核对页面日期'));
 }
 async function reconnect(){
@@ -106,8 +106,20 @@ function boot(){
  });
  window.addEventListener('pageshow',()=>{if(!navigator.onLine)stale();});
  if('serviceWorker' in navigator&&window.isSecureContext){
-  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='stockdesk-cache-used')stale();});
-  navigator.serviceWorker.register(url('sw.js'),{scope:root.href,updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{
+   const d=e.data;
+   if(d?.type==='stockdesk-cache-used')stale(d);
+   if(d?.type==='stockdesk-feed-ready'&&navigator.onLine){
+    ++stamp;problem=false;
+    if(d.newer)show('已收到更新，刷新后查看最新快照');
+    else notice.hidden=true;
+   }
+  });
+  // Installing the offline pages must not compete with the initial market
+  // request. Reuse a registered worker normally during subsequent visits.
+  const register=()=>navigator.serviceWorker.register(url('sw.js'),{scope:root.href,updateViaCache:'none'}).catch(()=>{});
+  if(window.deskFirstDone&&!navigator.serviceWorker.controller)window.deskFirstDone.then(register,register);
+  else register();
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
