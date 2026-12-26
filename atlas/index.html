@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="从涨跌家数、行业强弱、公司规模与估值读懂 A 股收盘。">
+  <title>市场图册 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="./atlas.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="../market/store.js?v=1"></script>
+  <script defer src="../market/core.js?v=1"></script>
+  <script defer src="./engine.js?v=1"></script>
+  <script defer src="./atlas.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+<header>
+ <div class="wrap rail">
+  <a class="brand" href="../"><img src="../mark.svg?v=6" alt="" width="30" height="30">Stock Desk</a>
+  <nav aria-label="收盘研究"><a href="../">收盘速览</a><a href="../brief/">收盘报告</a><a aria-current="page" href="./">市场图册</a><a href="../scan/">异动</a><a href="../market/">市场</a></nav>
+  <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4"/></g></svg></button>
+ </div>
+</header>
+<main class="wrap">
+ <div class="mast"><div><h1>市场图册</h1><span>MARKET ATLAS</span></div>
+ <div class="actions">
+  <button id="save" disabled aria-label="下载当前图表 SVG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载图表</button>
+  <button id="print" disabled aria-label="打印当前页"><svg viewBox="0 0 24 24"><path d="M6 7V3h12v4M6 17H3V8h18v9h-3M6 13h12v8H6Z"/></svg><span>打印</span></button>
+ </div></div>
+ <nav id="chapters" aria-label="选择图表"><a href="#breadth"><i>01</i>涨跌分布</a><a href="#sectors"><i>02</i>行业强弱</a><a href="#size"><i>03</i>市值分组</a><a href="#valuation"><i>04</i>估值分布</a></nav>
+ <p id="status" role="status">正在核对收盘数据…</p>
+ <article hidden id="paper">
+  <div class="context"><span id="date"></span>
+   <div class="filters"><label for="sector" id="hint">范围</label><select id="sector" aria-label="选择行业"></select><select id="mode" aria-label="选择区间或指标"></select></div>
+  </div>
+  <h2 id="question"></h2>
+  <div class="spread">
+   <section aria-label="可交互图表">
+    <div id="caption"></div>
+    <div id="chart"></div>
+    <div id="guide">点选图中的分组，查看对应股票 ↓</div>
+   </section>
+   <aside>
+    <div id="indicator"></div>
+    <div id="number"></div>
+    <p id="observation"></p>
+    <h3>这张图怎么看</h3><p id="read"></p>
+   </aside>
+  </div>
+  <div class="evidence">
+   <section id="members">
+    <div class="headline"><h3 id="group"></h3><small id="count"></small></div>
+    <p id="detail"></p>
+    <div class="tools"><input id="query" type="search" placeholder="组内搜名称或代码" aria-label="组内搜索" maxlength="36"><select id="sort" aria-label="股票排序"></select></div>
+    <div id="columns" class="stock"></div><div id="results"></div><button id="more">查看更多 ↓</button>
+   </section>
+   <section id="source">
+    <h3>样本与计算</h3>
+    <p id="sample"></p><p id="method"></p><p id="limit"></p>
+    <p>收盘行情由 <a href="https://data.eastmoney.com/gzfx/list.html" target="_blank" rel="noopener noreferrer">东方财富 ↗</a> 和 <a href="https://finance.sina.com.cn/stock/" target="_blank" rel="noopener noreferrer">新浪财经 ↗</a> 交叉核对，行业、总市值和估值来自东方财富。仅供复盘学习。</p>
+   </section>
+  </div>
+ </article>
+</main>
+<footer class="wrap"><a id="prev"></a><a id="next"></a></footer>
+</body></html>

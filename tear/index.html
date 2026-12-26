@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#f5f5f7">
+ <meta name="referrer" content="no-referrer">
+ <title>公司速览 · Stock Desk</title>
+ <script src="../appearance.js"></script>
+ <link rel="icon" href="../icon.svg?v=6">
+ <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=6">
+ <link rel="stylesheet" href="./tear.css?v=1">
+ <script defer src="../lab/archive.js?v=1"></script>
+ <script defer src="../market/store.js?v=1"></script>
+ <script defer src="../market/core.js?v=1"></script>
+ <script defer src="./core.js?v=1"></script>
+ <script defer src="./app.js?v=1"></script>
+ <link rel="manifest" href="../manifest.webmanifest">
+ <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+ <header>
+  <div class="wrap rail">
+   <a class="brand" href="../" aria-label="返回每日速览"><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+   <b class="label">公司速览</b>
+   <nav aria-label="研究"><a href="../brief/">收盘报告</a><a href="../atlas/">市场图册</a></nav>
+   <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    <input id="query" type="search" placeholder="股票、代码或首字母" aria-label="搜索公司" maxlength="40" autocomplete="off" role="combobox" aria-controls="results" aria-expanded="false" aria-autocomplete="list" disabled>
+    <div id="results" role="listbox" aria-label="匹配股票" hidden></div>
+   </div>
+   <button id="print" aria-label="打印或存为 PDF" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6ZM17 10.5h1"/></svg><span>打印 / PDF</span></button>
+   <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4"/></g></svg></button>
+  </div>
+ </header>
+ <main class="wrap">
+  <p id="status" role="status">正在核对收盘与财务存档…</p>
+  <article id="report" hidden>
+   <div class="mast">
+    <div><span id="asof"></span><h1 id="name"></h1><div id="identity"></div></div>
+    <div class="quote"><strong id="price"></strong><b id="move"></b></div>
+   </div>
+   <dl id="metrics"></dl>
+   <p id="summary"></p>
+   <div class="columns">
+    <section><h2>区间走势<small id="period"></small></h2><div id="trend"></div></section>
+    <section><h2>同行对照<a id="stock">个股详情 ›</a></h2><div id="peers"></div></section>
+    <section><h2>年度财务<a id="history">十年财报 ›</a></h2><div id="accounts"></div></section>
+    <section><h2>资金披露<a id="capital">两融与大宗 ›</a></h2><div id="funding"></div></section>
+   </div>
+   <section id="events"><h2>近期公告与新闻<a id="archive" target="_blank" rel="noopener noreferrer">巨潮资讯 ↗</a></h2><div id="news"></div></section>
+   <footer>
+    <p id="coverage"></p>
+    <p>收盘与日涨跌取自东方财富和新浪财经。行业、估值、年度财务与资金披露取自东方财富。年报可能有修订。资料用于学习，请以正式披露为准。</p>
+   </footer>
+  </article>
+ </main>
+</body>
+</html>

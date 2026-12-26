@@ -196,3 +196,5 @@ h3{font-size:17px;margin-top:12px;font-weight:570}
 .rotName i{position:absolute;height:3px;bottom:0;left:0;border-radius:3px;opacity:.7}
 @media(min-width:861px){.rotLeft{position:sticky;top:132px;max-height:calc(100dvh - 135px);overflow:auto;padding-right:8px}}
 @media(max-width:460px){.rotCells small{font-size:11px}.rotBox b{font-size:15px}.quicklinks,.rotLeads a{font-size:13px}.rotation h2{font-size:18px}.rotRow{grid-template-columns:28px minmax(0,1fr) 64px 46px}nav.wrap{gap:4px}nav.wrap a{font-size:14px}}
+.quicklinks{flex-wrap:wrap;column-gap:8px;row-gap:0}
+@media(max-width:520px){.line:has(.companylink){flex-wrap:wrap;gap:4px 10px}.line:has(.companylink) a{font-size:14px}.line .companylink{font-size:19px!important}.line:has(.companylink) button{margin-left:auto}}

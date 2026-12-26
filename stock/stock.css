@@ -334,10 +334,11 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 .zoomed #chaseLink{display:none}
 
 #researchStrip{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-top:12px;border-top:1px solid var(--stroke);font-size:14px;color:var(--accent)}
+#researchStrip{flex-wrap:wrap;row-gap:0}
 #researchStrip a{display:grid;align-items:center;min-height:46px}
 #lastMark{font-size:17px;font-weight:650;line-height:2.2}
 .zoomed #researchStrip{display:none}
-@media(max-width:860px){#researchStrip{margin-inline:var(--gutter);gap:4px;font-size:13px}}
+@media(max-width:860px){#researchStrip{margin-inline:var(--gutter);gap:0 3px;font-size:clamp(11.5px,3.4vw,13px)}}
 #moreResearch{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--stroke);column-gap:6px;color:var(--accent);font-size:14px}
 #moreResearch a:nth-child(3n){justify-self:end}
 #moreResearch:has(#modelLink:not([hidden])){background:linear-gradient(var(--stroke),var(--stroke)) center / 100% 1px no-repeat}

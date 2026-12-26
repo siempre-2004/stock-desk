@@ -105,12 +105,13 @@
       text.append(excerpt);
     }
     const by=el('div','byline');
+    const category=el('span','kindNote',labels[row.kind]);
     const source=safeLink(row.url,row.source);
     source.setAttribute('aria-label','查看原文 '+row.title);
     const date=el('time','',renderDate(row.date));date.dateTime=date.title=row.date;
     const topic=el('button','topic',sectionName(row));
     topic.title='查看同行业资讯';topic.onclick=()=>chooseTopic(sectionName(row));
-    by.append(source,date,topic);
+    by.append(category,source,date,topic);
     if(hasCode(row)){
       const ticker=el('a','ticker-name');
       ticker.dataset.row=index;
@@ -396,6 +397,7 @@
       const b=el('button','','管理关注');b.onclick=openManage;context.append(b);
     }
     display(rows,groups);
+    window.Edition?.lookup(search.value);
   }
 
 
@@ -491,6 +493,7 @@
     $('digestBody').hidden=false;
     $('showStatus').disabled=$('filterNews').disabled=false;
     window.drawMarket(snapshot.indices,snapshot.updated);
+    window.Edition?.publish(snapshot);
     window.DeskHome?.update(snapshot.market);
     const world=snapshot.status.world;
     $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条动态';
@@ -531,6 +534,7 @@
       $('feedWarn').hidden=false;
       if(!snapshot)$('asof').textContent='本期加载失败';
       $('feedWarn').textContent=snapshot?'无法获取最新一期，当前仍显示上次加载的数据。':'暂时无法读取资讯。请检查网络或切换到信息导航查看来源。';
+      if(!snapshot)$('leadIntro').textContent='收盘数据加载失败，请检查网络或稍后重试。';
       $('retry').hidden=false;
       return false;
     }finally{loading=false;}

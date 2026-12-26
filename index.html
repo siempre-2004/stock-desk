@@ -17,15 +17,17 @@
   <link rel="stylesheet" href="./saved.css">
   <script defer src="./learn/sheets.js"></script>
   <script defer src="./library.js?v=3"></script>
-  <script defer src="./desk.js?v=3"></script>
+  <script defer src="./desk.js?v=4"></script>
   <script defer src="./market.js"></script>
   <script defer src="./heat.js"></script>
   <script defer src="./market/core.js?v=1"></script>
   <script defer src="./pocket/alerts.js?v=1"></script>
   <link rel="stylesheet" href="./home.css?v=1">
+  <link rel="stylesheet" href="./edition.css?v=1">
+  <script defer src="./edition.js?v=1"></script>
   <script defer src="./scan/engine.js?v=1"></script>
-  <script defer src="./home.js?v=1"></script>
-  <script defer src="./feed.js?v=10"></script>
+  <script defer src="./home.js?v=2"></script>
+  <script defer src="./feed.js?v=11"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <script defer src="./pwa.js?v=1"></script>
 </head>
@@ -54,6 +56,7 @@
       <h1 id="page-title">每日速览</h1>
       <nav aria-label="页面导航">
         <a href="#homePage" id="toFeed" aria-current="page"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
+        <a href="./market/" id="marketNav">市场行情</a>
         <a href="#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
         <a href="./learn/" id="toLearn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>新手学堂</a>
         <a href="./kit/" id="toKit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18m-11-1v3h4v-3"/></svg>工具区</a>
@@ -73,13 +76,30 @@
   </header>
   <main class="wrap">
     <section id="briefing" aria-label="A 股每日速览">
-      <div id="market-area">
+      <section id="lead" aria-labelledby="leadTitle">
+        <img src="./bund.webp" width="2172" height="724" alt="" fetchpriority="high">
+        <div class="leadText">
+          <div class="dateline"><b>收盘观察</b><time id="editionDay"></time></div>
+          <h2 id="leadTitle">A 股市场速览</h2>
+          <p id="leadIntro">正在读取最近一次收盘数据…</p>
+          <div class="reportShelf">
+            <a href="./brief/">收盘报告<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="./atlas/">市场图册<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="./tear/" id="companyPage">公司速览<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+      <section id="marketBand" aria-label="指数和自选行情">
         <div class="market-head">
           <h2 id="marketStamp">指数收盘</h2>
+          <button id="compare" hidden aria-haspopup="dialog" aria-controls="compareSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l6 4 5-7 9 6M2 18l6-3 5 5 9-7"/></svg>对比走势</button>
           <button id="showStatus" aria-haspopup="dialog" aria-controls="statusBox" title="更新详情"><span id="asof">加载中…</span><svg aria-hidden="true"><use href="#next"/></svg></button>
         </div>
         <div id="quotes" hidden></div>
         <div id="closingLine" hidden></div>
+      </section>
+      <div id="market-area">
+        <div class="workHead"><h2>常用功能</h2><button id="customize" aria-haspopup="dialog" aria-controls="launchpad">编辑</button></div>
         <div class="desk-jumps" id="homeBar" aria-label="常用功能">
           <div id="shortcuts"><a href="./market/#watch">自选</a><a href="./scan/">异动</a><a href="./capital/">资金</a><a href="./chains/">产业链</a></div>
           <button id="allApps" aria-haspopup="dialog" aria-controls="launchpad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 17.5h7 M17.5 14v7"/></svg>全部</button>
@@ -90,13 +110,19 @@
         </a>
           <a id="openLab" href="./lab/">六年回测<svg aria-hidden="true"><use href="#next"/></svg></a>
         </div>
+        <section id="rankingDesk" aria-label="行业涨跌排行" hidden>
+          <div class="workHead"><h2>行业表现</h2><div class="rankPeriods"><button data-frame="day">当日</button><button data-frame="week">近 5 日</button></div></div>
+          <div id="rankRows"></div>
+          <div class="rankFoot"><span id="rankBase"></span><a href="./atlas/#sectors">行业图册 ›</a></div>
+        </section>
       </div>
       <div id="stream">
-        <div class="desktop-head"><h2>每日速览</h2><time id="today" title="北京时间"></time></div>
+        <div class="desktop-head"><h2>市场资讯</h2><time id="today" title="北京时间"></time></div>
         <div id="searchline" hidden>
-          <label><svg aria-hidden="true"><use href="#search"/></svg><input id="findNews" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" placeholder="搜索公司、代码、关键词" aria-label="搜索速览"></label>
+          <label><svg aria-hidden="true"><use href="#search"/></svg><input id="findNews" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" placeholder="股票、代码、首字母或新闻" aria-label="搜索速览"></label>
           <button id="cancelNews">取消</button>
         </div>
+        <section id="matches" aria-label="公司和个股走势" hidden></section>
         <p class="feed-warning" id="feedWarn" hidden role="status"></p>
         <button id="retry" hidden>重新加载</button>
         <div id="digestBody" hidden>

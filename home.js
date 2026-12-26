@@ -4,6 +4,12 @@
  const $=id=>document.getElementById(id),{sheet,node}=window.Desk;
  const key='stockdesk.shortcuts.v1',defaults=['watch','scan','capital','chains'];
  const catalog=[
+  ['收盘研究',[
+   ['brief','报告','收盘报告','brief/','M5 3h11l3 3v15H5zM9 8h4M9 12h6m-6 4h6'],
+   ['atlas','图册','市场图册','atlas/','M3 4v16h18M7 16v-4m4 4V6m4 10V9m4 7V5'],
+   ['tear','公司','公司速览','tear/','M2 21h20M5 21V7l9-4v18M14 9h5v12M9 9v2m0 3v2'],
+   ['compare','对比','对比走势','#compare','M2 7l6 4 5-7 9 6M2 18l6-3 5 5 9-7']
+  ]],
   ['市场与自选',[
    ['watch','自选','我的自选','market/#watch','m12 3 2.8 5.7 6.4 1-4.6 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.4 6.4-1Z'],
    ['scan','异动','异动扫描','scan/','M2 12h5l3-9 4 18 3-9h5'],
@@ -46,7 +52,16 @@
  const app=(id,small,editing=false)=>{
    const [,name,full,url,path]=apps.get(id),a=node(editing?'button':'a');
    a.dataset.app=id;a.title=full;
-   if(!editing)a.href='./'+url;
+   if(!editing){
+     if(id==='compare'){
+       a.href='#compare';a.setAttribute('aria-haspopup','dialog');
+       a.onclick=e=>{
+         e.preventDefault();
+         if(panel.dialog.open)panel.close();
+         $('compare').click();
+       };
+     }else a.href='./'+url;
+   }
    a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
    a.append(small?name:full);return a;
  };
@@ -108,6 +123,7 @@
  };
  reset.onclick=()=>{draft=defaults.slice();slot=0;refresh();};
  panel.dialog.addEventListener('close',()=>{editing=false;draw();});
+ $('customize').onclick=()=>{panel.open();edit.click();};
  place();draw();
 
  let latest;

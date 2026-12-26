@@ -311,6 +311,7 @@
     $('sixYear').href='../lab/#case/'+code;
     const q=feed.market?.quotes[code];
     $('lastMark').textContent=q?feed.market.day+' 收盘　'+price(q[0]/100)+' 元　'+signed(q[1])+'%':'';
+    $('tearLink').href='../tear/#'+code;
     $('companyStudy').hidden=!feed.market?.names[code];
     $('companyStudy').href='../market/#research/'+code;
     $('runSim').hidden=!filed;

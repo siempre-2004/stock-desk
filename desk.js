@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const groups = ['全部','公司公告','政策监管','数据研究','财经资讯'];
+  const groups = ['全部','公司公告','政策监管','数据研究','财经资讯','国际机构研究'];
   // Each record contains the category, source name, description, URL and an icon.
   const entries = [
     [1,'巨潮资讯网','查公告、年报和季报','https://www.cninfo.com.cn/new/index','pages'],
@@ -19,7 +19,10 @@
     [4,'财联社电报','按时间浏览市场快讯','https://www.cls.cn/telegraph','flash'],
     [4,'证券时报','公司新闻与资本市场动态','https://www.stcn.com/','news'],
     [4,'上海证券报','财经要闻与产业报道','https://www.cnstock.com/','book'],
-    [4,'中国证券报','证券、基金和宏观报道','https://www.cs.com.cn/','globe']
+    [4,'中国证券报','证券、基金和宏观报道','https://www.cs.com.cn/','globe'],
+    [5,'摩根资产管理','Guide to the Markets · 全球市场图表与解读（英文）','https://am.jpmorgan.com/us/en/asset-management/adv/insights/market-insights/guide-to-the-markets/','bars'],
+    [5,'高盛','Insights · 宏观经济、企业与市场专题（英文）','https://www.goldmansachs.com/insights','report'],
+    [5,'摩根士丹利','Insights · 市场研究与投资主题（英文）','https://www.morganstanley.com/insights','globe']
   ];
   const paths = {
     pages:'M8 8h12v13H8z M5 17H3V3h12v2 M11 12h6m-6 4h4',

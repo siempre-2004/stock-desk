@@ -135,7 +135,7 @@
      canvas.replaceChildren(frag);
    }
    left.append(head(title,g?btn('返回全市场',()=>{selected='';mapPage();}):link('#screen','条件选股 ›')),options,canvas,legend,
-    box('line quicklinks',link('#rotation','行业轮动 ›'),link('../tape/','龙虎榜 ›'),link('../radar/','追高对照 ›')),
+    box('line quicklinks',link('../atlas/#sectors','市场图册 ›'),link('#rotation','行业轮动 ›'),link('../tape/','龙虎榜 ›'),link('../radar/','追高对照 ›')),
     note((g?'每格一只股票。':'每格一个行业，颜色取有数据个股涨跌幅的算术平均。')+'面积按有成交且数据齐全的股票'+(weight==='cap'?'总市值':'成交额')+'分配。'+(range==='week'?'近 5 日未复权。':'')+'点击方格可继续查看。'));
    const sort=choose('排行顺序',[['day','涨幅优先'],['loss','跌幅优先'],['amount','成交额'],['cap','总市值']],sortBy,v=>{sortBy=v;mapPage();});
    const key=['day','loss'].includes(sortBy)?range:sortBy;
@@ -321,7 +321,7 @@
    const followButton=btn('',()=>toggle(r,()=>{followButton.textContent=symbols().has(r.code)?'已自选':'＋ 自选';}));
    followButton.textContent=symbols().has(r.code)?'已自选':'＋ 自选';
    left.append(lookup('切换公司、代码或首字母',v=>{location.hash=research(v);}),
-     box('line',link(stock(r),r.name+' ›','companylink'),followButton),node('small','',r.board+' '+r.code+'　'+r.sector),
+     box('line',link(stock(r),r.name+' ›','companylink'),link('../tear/#'+r.code,'公司速览 ›'),followButton),node('small','',r.board+' '+r.code+'　'+r.sector),
      box('headline',node('strong','',fmt(r.close)),node('b',tone(r.day),r.traded?pct(r.day):tape.missing[r.code])));
    const values=box('facts');
    for(const [k,v] of [['总市值',money(r.cap)],['成交额',money(r.amount)],['近 5 日',pct(r.week)],['PE · TTM',fmt(r.pe)],['PB · MRQ',fmt(r.pb)],['行业当日均值',pct(sector.day)]])values.append(box('datum',node('small','',k),node('b','',v)));
@@ -416,6 +416,12 @@
    for(const a of document.querySelectorAll('nav a')){if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
    window.scrollTo(0,0);document.title=({map:'A 股市场',rotation:'行业轮动',watch:'我的自选',screen:'条件选股',research:'公司研究'})[page]+' · Stock Desk';
    try{
+     if(where==='map'&&code){
+       let group;try{group=decodeURIComponent(code);}catch{}
+       selected=groupNames.includes(group)?group:'';
+       range=peer==='week'?'week':'day';
+       if(selected)history.replaceState(history.state,'','#map');
+     }
      if(page==='rotation')DeskRotation.render(view,db,tape,name=>{selected=name;range='week';location.hash='map';});
      else if(page==='watch')watchPage();
      else if(page==='screen'){
