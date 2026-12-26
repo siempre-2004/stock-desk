@@ -49,7 +49,7 @@ def normalize(row, kind, today, days=DAYS):
             item[key]=value
     if not item.get('title') or not item.get('source'):
         return None
-    if not re.fullmatch(r'(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}',item.get('code','')):
+    if not re.fullmatch(r'(?:00[0123]|30[012]|60[0135]|68[89]|920)\d{3}',item.get('code','')):
         item.pop('code',None)
     if kind=='notice' and not item.get('code'):
         return None
@@ -199,7 +199,7 @@ def morning_edition(old, data, now):
 
 def main():
     import indices
-    import equities, company_news, trials
+    import equities, company_news, trials, market_close
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
     with ThreadPoolExecutor(max_workers=1) as pool:
         company_job=pool.submit(company_news.collect)
@@ -226,6 +226,11 @@ def main():
     closes=indices.refresh(old.get('indices'),now)
     if closes:
         data['indices']=closes
+    market=market_close.refresh(old.get('market'),now,closes)
+    if market:
+        data['market']=market
+    if not market or (closes and market['day'] < closes['days'][-1]):
+        print('::warning::Broad market close could not be verified for the latest index session')
     try:
         data['trials']=trials.refresh(old.get('trials',[]),data['equities'],datetime.now(CN))
     except Exception:
@@ -236,6 +241,9 @@ def main():
         if not s['fetched']:
             print('::warning::No new batch for '+kind+', keeping recent previous records')
         lines.append(f"| {kind} | {s['fetched']} | {s['count']} | {s['latest'] or '—'} |")
+    if market:
+        lines.extend(['',f"Market close {market['day']} · {len(market['quotes'])} verified "
+                      f"of {len(market['names'])} listed · {len(market['groups'])} industries"])
     message='\n'.join(lines)
     print(message)
     print(Counter(r['sector'] for r in data['items']))

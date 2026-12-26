@@ -25,7 +25,7 @@ window.historyPanel=(()=>{
   if(!Array.isArray(rows)||rows.length<21||!rows.every(([d,o,h,l,c,v],i)=>days.has(d)&&(!i||d>rows[i-1][0])&&
    [o,h,l,c,v].every(n=>Number.isSafeInteger(n)&&n>0)&&h>=Math.max(o,c)&&l<=Math.min(o,c)))throw Error('日线缺失或无效');
  }
- return async function({code,name,course,host,draw,current,quotes}){
+ return async function({code,name,course,host,draw,current,quotes,day}){
   const index=await local('data/index.json');
   if(!current())return;
   const m=index.stocks[code];
@@ -34,7 +34,7 @@ window.historyPanel=(()=>{
    if(!current())return;
    check(rows,index);
    const q=quotes()[code],last=rows.at(-1);
-   if(last[0]===index.end&&q&&q[0]!==last[4])throw Error('价格和名册不一致');
+   if(last[0]===day&&q&&q[0]!==last[4])throw Error('价格和名册不一致');
    const group=Chase.collect({code,rows},index.days);
    const list=group.list.slice().reverse();
    const start=rows.findIndex(d=>d[0]>='2021-01-01');
@@ -70,11 +70,11 @@ window.historyPanel=(()=>{
   if(m)return read();
   const title=document.createElement('h2');title.textContent='历史日线';
   const q=quotes()[code],msg=document.createElement('p');
-  msg.className='loadTitle';msg.textContent=q?'2026-12-25 收盘　'+(q[0]/100).toFixed(2)+' 元　'+(q[1]>0?'+':'')+q[1].toFixed(2)+'%':'该股没有可核对的当日收盘价。';
+  msg.className='loadTitle';msg.textContent=q?day+' 收盘　'+(q[0]/100).toFixed(2)+' 元　'+(q[1]>0?'+':'')+q[1].toFixed(2)+'%':'该股没有可核对的当日收盘价。';
   const btn=document.createElement('button');btn.className='primary';btn.textContent='读取历史日线并复盘';
   const warning=document.createElement('p');warning.className='note';
-  const supported=/^(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}$/.test(code);
-  warning.textContent=supported?'点击后向腾讯行情发送所选代码，尝试载入 2021 年以来的日线。上市较晚或停牌时区间会缩短。':'这个代码暂不支持在线读取日线，可导入日线表格。';
+  const supported=/^(?:00[0123]|30[012]|60[0135]|68[89]|920)\d{3}$/.test(code);
+  warning.textContent=supported?'点击后向腾讯行情发送所选代码，尝试载入 2021 年至 2026-12-25 的复盘日线。上市较晚或停牌时区间会缩短。':'这个代码暂不支持在线读取日线，可导入日线表格。';
   const link=document.createElement('a');link.href='#import';link.textContent='从文件导入 ›';
   const actions=document.createElement('div');actions.className='actions';
   if(supported)actions.append(btn);actions.append(link);

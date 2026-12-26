@@ -309,7 +309,13 @@
     const filed=historical.has(code);
     $('sixYear').hidden=!filed;
     $('sixYear').href='../lab/#case/'+code;
-    $('chaseLink').hidden=!filed&&!/^(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}$/.test(code);
+    const q=feed.market?.quotes[code];
+    $('lastMark').textContent=q?feed.market.day+' 收盘　'+price(q[0]/100)+' 元　'+signed(q[1])+'%':'';
+    $('companyStudy').hidden=!feed.market?.names[code];
+    $('companyStudy').href='../market/#research/'+code;
+    $('runSim').hidden=!filed;
+    $('runSim').href='../sim/#'+code;
+    $('chaseLink').hidden=!filed&&!/^(?:00[0123]|30[012]|60[0135]|68[89]|920)\d{3}$/.test(code);
     $('chaseLink').href=filed?'../lab/#risk/rows/'+code:'../kit/#stock/'+code;
     $('chaseLink').textContent=filed?'这只股票的追高与回撤记录　›':'用历史日线复盘这只股票的追高信号　›';
     $('noChart').querySelector('h2').textContent=filed?'当前快照没有收录，六年日线可用':'暂无站内日线';
@@ -331,7 +337,7 @@
     $('sourceLink').href='https://finance.sina.com.cn/realstock/company/'+symbol()+'/nc.shtml';
     items=stories();
     const available=feed.equities?.[c];
-    const supported=/^(?:00[0123]|30[01]|60[0135]|68[89]|920)\d{3}$/.test(c);
+    const supported=/^(?:00[0123]|30[012]|60[0135]|68[89]|920)\d{3}$/.test(c);
     $('remote').hidden=$('externalNote').hidden=!supported;
     $('remote').disabled=false;
     $('missing').textContent=supported?'可以临时获取近期未复权日线，或打开行情来源。':'该代码暂不支持站内读取，请核对市场和上市状态。';
@@ -408,7 +414,8 @@
     });
     const issuers=fetchLocal('../kit/issuers.json',{}).then(d=>{catalog=d;if($('finder').open)resultList();});
     const [names,data,lessons]=await Promise.all([fetchLocal('../learn/names.json',{}),fetchLocal('../data/feed.json',{},'no-cache'),fetchLocal('../learn/history.json?v=5',[])]);
-    Object.assign(companies,names);feed=data;cases=lessons;
+    if(!data.market)try{data.market=await readMarket(data);}catch{}
+    Object.assign(companies,names,data.market?.names);feed=data;cases=lessons;
     for(const s of cases)companies[s.symbol.slice(2)]??=s.name;
     for(const row of [...(feed.companyItems||[]),...(feed.items||[])])if(row.company&&/^\d{6}$/.test(row.code))companies[row.code]??=row.company;
     for(const c of Object.keys(feed.equities||{}))companies[c]??=c;

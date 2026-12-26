@@ -332,3 +332,9 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 #chaseLink{display:flex;align-items:center;min-height:43px;border-top:1px solid var(--stroke);font-size:14px;color:var(--accent)}
 @media(max-width:860px){#chaseLink{margin-inline:var(--gutter)}}
 .zoomed #chaseLink{display:none}
+
+#researchStrip{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-top:12px;border-top:1px solid var(--stroke);font-size:14px;color:var(--accent)}
+#researchStrip a{display:grid;align-items:center;min-height:46px}
+#lastMark{font-size:17px;font-weight:650;line-height:2.2}
+.zoomed #researchStrip{display:none}
+@media(max-width:860px){#researchStrip{margin-inline:var(--gutter);gap:4px;font-size:13px}}

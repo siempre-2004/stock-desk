@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Stock Desk · A 股信息台",
+  "short_name": "Stock Desk",
+  "description": "每日速览、市场行情、财经日历和真实历史日线练习",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0c0f15",
+  "background_color": "#0c0f15",
+  "icons": [
+    { "src": "./desk-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "./desk-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "我的自选", "url": "./market/#watch" },
+    { "name": "市场热力图", "url": "./market/" },
+    { "name": "财经日历", "url": "./calendar/" },
+    { "name": "新手学堂", "url": "./learn/" }
+  ]
+}

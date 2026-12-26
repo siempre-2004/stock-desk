@@ -1,0 +1,18 @@
+{
+  "name": "stock-desk-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node prepare.mjs",
+    "sync": "npm run build && cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {"@capacitor/cli": "9.2.1"}
+}

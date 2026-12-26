@@ -13,14 +13,17 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../studio.css?v=2">
   <link rel="stylesheet" href="../saved.css">
-  <link rel="stylesheet" href="./stock.css?v=4">
+  <link rel="stylesheet" href="./stock.css?v=5">
   <script defer src="../learn/indicators.js"></script>
   <script defer src="../learn/sheets.js"></script>
   <script defer src="../library.js?v=3"></script>
   <script defer src="./chart.js"></script>
   <script defer src="../pulse/rules.js?v=1"></script>
   <script defer src="../lab/archive.js?v=1"></script>
-  <script defer src="./main.js?v=4"></script>
+  <script defer src="../market/store.js?v=1"></script>
+  <script defer src="./main.js?v=5"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true">
@@ -98,10 +101,11 @@
           </details>
         </div>
         <div id="noChart" hidden>
-          <h2>暂无站内日线</h2><p id="missing"></p><button id="remote">从腾讯行情读取日线</button>
+          <div id="lastMark"></div><h2>暂无站内日线</h2><p id="missing"></p><button id="remote">从腾讯行情读取日线</button>
           <p id="externalNote">仅在点击后向腾讯发送股票代码。单一来源，可能无法访问。</p>
           <a id="openQuote" target="_blank" rel="noopener noreferrer">东方财富行情 ↗</a>
         </div>
+        <div id="researchStrip"><a id="companyStudy">财务与同行 ›</a><a id="runSim">模拟交易 ›</a><a href="../market/#watch">自选与提醒 ›</a></div>
         <a hidden id="sixYear">六年日线与国际事件 <svg aria-hidden="true"><use href="#go"/></svg></a>
         <a id="chaseLink" hidden>这只股票的追高与回撤记录　›</a>
         <div class="toolbar glass">

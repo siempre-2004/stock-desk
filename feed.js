@@ -265,7 +265,7 @@
   }
   readWatch();
   manage.body.innerHTML=`<p class="fine">输入股票简称、六位代码或关键词。匹配任一项的资讯都会进入「关注」，只保存在本机浏览器。</p>
-    <form id="termForm"><input type="search" aria-label="新增关注" placeholder="名称、代码或关键词" maxlength="30" autocomplete="off" required><button>添加</button></form>
+    <a class="watchJump" href="./market/#watch">打开自选股与收盘提醒　›</a><form id="termForm"><input type="search" aria-label="新增关注" placeholder="名称、代码或关键词" maxlength="30" autocomplete="off" required><button>添加</button></form>
     <div id="termStatus" role="status"></div><div id="termList"></div>
     <h3>按行业关注</h3><div id="followChoices" class="sector-list"></div>`;
   function refreshTerms(){

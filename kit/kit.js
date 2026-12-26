@@ -213,7 +213,7 @@
     paintCourse();paintNews();
     const request=++token;
     if(marketList)window.historyPanel({code,name,course:findCourse(),host:$('practice'),current:()=>request===token&&code===selected,
-      draw:paintCourse,quotes:marketList.quotes}).catch(()=>{if(request===token)notify('日线档案未能载入，请稍后刷新。');});
+      draw:paintCourse,quotes:marketList.quotes,day:marketList.day}).catch(()=>{if(request===token)notify('日线档案未能载入，请稍后刷新。');});
   }
   // Persist only deliberately chosen identifiers for this tab, never typed queries or files.
   const keyName='stockdesk:kit:recent';
@@ -390,11 +390,13 @@
   window.addEventListener('hashchange',()=>route());
   route(true);
   const json=async path=>{const r=await fetch(path);if(!r.ok)throw Error();return r.json();};
-  Promise.allSettled([json('../learn/names.json'),json('issuers.json'),json('../learn/history.json?v=5')]).then(([n,ids,h])=>{
+  const briefing=fetch('../data/feed.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({}));
+  Promise.allSettled([json('../learn/names.json'),json('issuers.json'),json('../learn/history.json?v=5'),briefing.then(readMarket)]).then(([n,ids,h,snap])=>{
     if(n.value?.['000665'])names=n.value;
     if(ids.value?.['000665'])catalog=ids.value;
     if(Array.isArray(h.value))series=h.value;
-    marketList=window.stockBrowser($('universe'),{names,abbr:catalog,open:selectStock,selected:()=>selected,focus:$('ticker')});
+    if(snap.value)Object.assign(names,snap.value.names);
+    marketList=window.stockBrowser($('universe'),{snapshot:snap.value,names,abbr:catalog,open:selectStock,selected:()=>selected,focus:$('ticker')});
     marketList.ready.then(()=>{
       const wanted=location.hash.match(/^#stock\/(\d{6})$/)?.[1];
       const input=$('ticker').value;
@@ -406,5 +408,5 @@
     if(!n.value||!ids.value||!series.length)$('searchStatus').textContent='部分索引或示例未载入，显示可用工具。请刷新重试。';
     all('#sample,[data-download]').forEach(b=>b.disabled=!series.length);
   });
-  json('../data/feed.json').then(data=>{feed=data;paintNews();}).catch(()=>{});
+  briefing.then(data=>{feed=data;paintNews();}).catch(()=>{});
 })();

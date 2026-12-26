@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0f15">
+  <meta name="referrer" content="no-referrer">
+  <title>当前离线 · Stock Desk</title>
+  <style>
+    :root{color-scheme:light dark;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--accent:#0969d2;--text:#585e6c}
+    body{display:grid;place-items:center;margin:0;min-height:95vh}
+    main{width:min(85%,410px)}h1{font-size:25px;letter-spacing:-.04em;margin-bottom:6px}
+    b{color:var(--accent);font-size:19px}p{margin:0;color:var(--text)}
+    a,button{color:var(--accent);cursor:pointer;text-decoration:none;font:inherit;background:none;border:0;padding:12px 0;display:inline-block;margin:12px 24px 0 0}
+    @media(prefers-color-scheme:dark){:root{background:#0c0f15;--accent:#7dbaff;--text:#c7ced9}}
+  </style>
+</head>
+<body>
+  <main>
+    <b>Stock Desk</b>
+    <h1>暂时无法打开这一页</h1>
+    <p>设备上没有保存这页内容。你可以先打开新手学堂，或联网后重试。离线行情可能过期，请核对收盘日期。</p>
+    <a id="study" href="./learn/">去新手学堂 ›</a><a id="home" href="./">首页 ›</a><button type="button">重试</button>
+  </main>
+  <script>
+    const scope=location.pathname.startsWith('/stock-desk/')?'/stock-desk/':'/';
+    document.querySelector('#study').href=scope+'learn/';
+    document.querySelector('#home').href=scope;
+    document.querySelector('button').onclick=()=>location.reload();
+  </script>
+</body>
+</html>

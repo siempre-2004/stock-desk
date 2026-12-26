@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用真实 A 股历史日线，按天模拟买卖、记录理由，比较自己的结果和持有表现。">
+  <title>模拟交易 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="../lab/candles.css?v=1">
+  <link rel="stylesheet" href="./sim.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="./engine.js?v=1"></script>
+  <script defer src="../lab/candles.js?v=1"></script>
+  <script defer src="../lab/chase.js?v=1"></script>
+  <script defer src="./sim.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>模拟交易</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <div class="strip wrap">
+      <a href="../market/">市场</a>
+      <a href="../lab/">历史回测</a>
+      <button id="sessions">交易日记</button>
+      <button id="setup">新练习 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 以载入日线。</noscript>
+    <p id="loading" role="status">正在读取日线…</p>
+    <div id="desk" hidden>
+      <section id="market">
+        <div class="row">
+          <button id="choose" aria-label="切换股票或开始日期"><strong></strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 5 5 5 5-5"/></svg></button>
+          <span class="step" id="day"></span>
+        </div>
+        <div class="row"><small id="symbol"></small><small id="asof"></small></div>
+        <div id="progress"></div>
+        <div id="chart"></div>
+      </section>
+      <section id="account">
+        <div class="row"><small>模拟资产 · 元</small><button id="about">成交规则</button></div>
+        <div class="row"><strong id="net"></strong><b id="gain"></b></div>
+        <div class="row sub"><span>现金 <b id="cash"></b></span><span>持股 <b id="qty"></b></span></div>
+        <p id="status" role="status"></p>
+        <div id="ticket">
+          <div class="row">
+            <label for="pct">买入用现金，卖出按持股</label>
+            <select id="pct" aria-label="买入或卖出比例">
+              <option>25%</option><option>50%</option><option>75%</option><option>100%</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="reason">我的判断</label>
+            <select id="reason"></select>
+          </div>
+          <input id="note" placeholder="写下理由，留给复盘时的自己" aria-label="本次判断的理由，可选" maxlength="180" autocomplete="off">
+          <div class="actions" id="trade"><button id="buy">买入</button><button id="sell">卖出</button><button id="wait">观望一天</button></div>
+          <small id="estimate"></small>
+        </div>
+        <div id="finish" hidden>
+          <h2>练习结束</h2><p id="verdict"></p>
+          <div class="actions"><button id="again">再练一次</button><button id="next">换一段行情</button></div>
+        </div>
+      </section>
+      <section id="context">
+        <h2>收盘后看什么</h2>
+        <p id="signal"></p>
+        <h3>此前已公开</h3>
+        <div id="news"></div>
+        <small>仅收录部分国际事件和定期报告。为避免使用盘后消息，只列出昨日及更早的资料，不代表股价变动原因。</small>
+      </section>
+      <section id="review">
+        <div class="row"><h2>我的表现</h2><span id="relative"></span></div>
+        <div class="row labels"><span id="mine"></span><span id="hold"></span></div>
+        <div id="curve"></div>
+        <div id="stats"></div>
+        <small id="baseline"></small>
+      </section>
+      <section id="ledger">
+        <div class="row"><h2>本次记录</h2><button id="download">导出 CSV ↓</button></div>
+        <div id="entries"></div>
+        <small id="storage"></small>
+      </section>
+    </div>
+    <details id="rules">
+      <summary>成交、费用与资料来源</summary>
+      <p>这是历史练习。初始资金可选 10 万、50 万或 100 万元。每次收盘后选一项操作，推进到下一交易日。按次日开盘价模拟成交，到次日收盘再记净值。一天只有一次成交机会，当天买入的股票最早隔一个交易日卖出。</p>
+      <p>买入按现金预算向下取整到 100 股，含费用。科创板在这里也按 100 股递增，单次至少 200 股。卖出比例按持股数计算，不足最小单位时卖一个单位，剩余不足一个单位时全部卖出。每笔假设收取成交额的 0.05%，最低 5 元，替代实际各项税费和滑点。期末持仓按收盘价计，不强制卖出。</p>
+      <p>开盘较前收高至少 9% 时跳过买入，低至少 9% 时跳过卖出，创业板和科创板取 19%。这是练习里的限制，未逐笔模拟涨跌停、排队、成交量、特殊股票或真实费率。空仓持有现金不计息。</p>
+      <p>持有基准从第一次允许买入的开盘起，用相同初始资金尽量买入，按同一规则扣费，随后持有。最大回撤按每日收盘净值与此前最高值计算，含初始资金。买入前如近 5 日涨幅至少 8% 且收盘达到近 20 日最高价的 97%，记为一次追高买入。</p>
+      <p>60 只手选股票的日线来自新浪财经与腾讯行情，截至 2026-12-25，未复权。只用开始日及此前 42 个交易日到练习结束均连续、有成交且无权益标记的窗口。筛选依赖事后信息，样本存在偏差。只用于练习，不预测涨跌，也不连接券商。</p>
+      <a href="../lab/#risk">核对追高定义与历史检验 ›</a>
+    </details>
+  </main>
+  <footer class="wrap"><span>Stock Desk</span>历史模拟 · 不涉及真实资金</footer>
+  <dialog id="picker" aria-labelledby="newTitle">
+    <div class="row"><h2 id="newTitle">新练习</h2><button data-close>取消</button></div>
+    <div id="shortcuts"></div>
+    <div class="row"><label for="company">选择股票</label><select id="company"></select></div>
+    <div class="row"><label for="date">起始收盘日</label><input id="date" type="date" min="2021-01-01" max="2026-12-25"></div>
+    <div class="row"><label for="term">练习时长</label><select id="term"></select></div>
+    <div class="row"><label for="capital">虚拟资金</label><select id="capital"></select></div>
+    <p id="eligible" role="status"></p>
+    <div class="actions"><button id="random">随机抽取</button><button id="start">开始练习</button></div>
+  </dialog>
+  <dialog id="journal" aria-labelledby="logTitle">
+    <div class="row"><h2 id="logTitle">交易日记</h2><button data-close>完成</button></div>
+    <p>点开记录可继续练习或导出明细。仅保留在当前浏览器，请勿输入个人账户资料。</p>
+    <div id="habits"></div>
+    <div id="games"></div>
+  </dialog>
+</body>
+</html>

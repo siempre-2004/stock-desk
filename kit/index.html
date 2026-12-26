@@ -25,10 +25,13 @@
   <script defer src="./lab.js?v=3"></script>
   <script defer src="../lab/chase.js?v=1"></script>
   <script defer src="../lab/archive.js?v=1"></script>
-  <script defer src="./market-list.js?v=1"></script>
-  <script defer src="./history.js?v=1"></script>
-  <script defer src="./kit.js?v=5"></script>
+  <script defer src="../market/store.js?v=1"></script>
+  <script defer src="./market-list.js?v=2"></script>
+  <script defer src="./history.js?v=2"></script>
+  <script defer src="./kit.js?v=6"></script>
   <script defer src="../scrub.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -75,7 +78,7 @@
           </div>
           <div id="matches" role="listbox" hidden aria-label="匹配股票"></div>
         </form>
-        <div class="jump"><a href="../lab/#risk">追高与回撤 <svg><use href="#arrow"/></svg></a><a href="../lab/#model">跨年验证 <svg><use href="#arrow"/></svg></a><a href="../lab/">六年回测 <svg><use href="#arrow"/></svg></a></div>
+        <div class="jump"><a href="../market/">市场热力图</a><a href="../market/#screen">条件选股</a><a href="../lab/#risk">追高与回撤 <svg><use href="#arrow"/></svg></a><a href="../lab/#model">跨年验证 <svg><use href="#arrow"/></svg></a></div>
       </div>
       <p class="status" id="searchStatus" role="status">正在加载证券简称…</p>
       <div id="universe" aria-label="按市场和行业浏览股票"></div>
@@ -90,7 +93,7 @@
         <div class="paper" id="practice"></div>
       </div>
       <div class="paper" id="recent" hidden></div>
-      <div class="endnote">行业及收盘参考来自 <a href="https://data.eastmoney.com/gzfx/list.html">东方财富</a>。2026 年 12 月 25 日收盘与新浪核对，横线表示当日无成交。小图为近 20 日未复权收盘参考，停牌时可能沿用前值。代码索引取自 <a href="https://www.cninfo.com.cn/new/data/szse_stock.json">巨潮资讯</a>，包含部分历史代码。网站不登录券商账户，也不执行交易。<a href="../learn/#history/lookup">批量查旧代码 →</a></div>
+      <div class="endnote">行业及收盘参考来自 <a href="https://data.eastmoney.com/gzfx/list.html">东方财富</a>。收盘日期见名册，行情与新浪核对，横线表示当日无成交或待核对。小图为近 20 日未复权收盘参考，停牌时可能沿用前值。代码索引取自 <a href="https://www.cninfo.com.cn/new/data/szse_stock.json">巨潮资讯</a>，包含部分历史代码。网站不登录券商账户，也不执行交易。<a href="../learn/#history/lookup">批量查旧代码 →</a></div>
     </section>
     <section id="guide" hidden aria-label="接入工具教程">
       <div class="layout guide">
