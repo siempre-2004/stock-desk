@@ -398,11 +398,13 @@
     $('asof').textContent='资讯 '+shortTime(snapshot.updated)+' 更新';
     $('feedWarn').hidden=!stale&&!missed.length;
     $('feedWarn').textContent=stale?'距上次更新已超过 26 小时，以下为此前收录的资料。':missed.length?missed.join('、')+'本轮未更新，保留上期有效记录。':'';
-    const button=el('button','reload','检查更新');
+    // Keep the action alive when the status rows refresh under a manual check.
+    const button=status.body.querySelector('.reload')||el('button','reload','检查更新');
+    if(!button.disabled)button.textContent='检查更新';
     button.onclick=async()=>{
       button.disabled=true;button.textContent='检查中…';
       const result=await load(true);button.disabled=false;
-      button.textContent=result?'已是最新一期':'暂时无法刷新，点此重试';
+      button.textContent=!status.dialog.open?'检查更新':result?'已是最新一期':'暂时无法刷新，点此重试';
     };
     status.body.replaceChildren(el('p','fine',snapshot.updated.slice(0,16).replace('T',' ')+' 更新 · 北京时间。计划每天 08:17、12:17、16:17 和 22:17 采集，实际完成时间可能稍晚。'),
       button,info,el('p','fine','收录部分近 14 天的资料。要闻轮流展示四类资讯，同一天优先展示有摘录和明确数字的内容。新闻按发布日期，公告按披露日期。行业自动归类，请以来源为准。'),
