@@ -85,5 +85,12 @@ function makeReading(step,mode,series,note){
     boll:['价格相对近期波动有多远？','以 MA20 为中轨，用最近 20 个收盘价的总体标准差衡量波动。中轨加减两倍标准差画出上下轨。',`收盘 ${F(r.c)}，${mark(r.c>r.upper?'在上轨之外':r.c<r.lower?'在下轨之外':'在两轨之间')}。上下轨间距为 ${F(r.upper-r.lower)} 元。轨道越宽，这段窗口里收盘价越分散。`,'价格可以连续多天沿着一侧轨道走。触及上轨或下轨本身不足以判断反转。']
   };
   const [title,intro,result,extra]=defs[mode];
-  return {title,intro,result,extra};
+  const checks={
+    ma:question('哪条均线给今天收盘价的权重更高？',['MA5','MA20','两者相同'],0,'简单均线给每一天同样的权重。今天在 MA5 中占 1/5，在 MA20 中只占 1/20。'),
+    macd:question('只看柱子的正负，能确定什么？',['下一天股价的方向','DIF 与 DEA 谁更高','当天资金的来源'],1,'柱值是两条线差值的两倍。正值对应 DIF 在上方，负值对应 DIF 在下方。'),
+    kdj:question('如果 K 和 D 相等，J 会是多少？',['一定是 0','一定是 100','和 K、D 相同'],2,'将 D 换成 K 后，3K − 2K 刚好等于 K。'),
+    rsi:question('RSI 高于 70 就一定会跌吗？',['一定会','不能确定'],1,'它描述此前的涨跌力度。强势行情中，指标可以连续多天保持高位。'),
+    boll:question('两条外轨间距变大，说明什么？',['窗口内收盘价更分散','下一天一定上涨','公司利润增长'],0,'本图两条外轨相距四倍标准差，宽度增加说明这一窗口的收盘价波动程度在增大。')
+  };
+  return {title,intro,result,extra,quiz:checks[mode]};
 }

@@ -99,3 +99,24 @@ function paintSession(host,bars,mode,anchor){
   host.innerHTML=`<svg role="img" aria-label="截至 ${last.date} 的日 K 线和成交量，最近 ${n} 个交易日" viewBox="0 0 ${w} ${H}">${svg}</svg>`;
   return {x0,step,first,n};
 }
+
+// Zoom to that day's high/low; place the four labels apart even for a doji.
+function candleInset(r){
+  const gap=r.h-r.l,scale=p=>gap>0?16+(r.h-p)*104/gap:68;
+  const ink=r.c>r.o?'#c73d42':r.c<r.o?'#128061':'#75847c';
+  const ticks=[['最高',r.h],['最低',r.l],['开盘',r.o],['收盘',r.c]];
+  const labels=ticks.map(([label,price],j)=>{
+    const left=j<2,top=left?j===0:(j===2?r.o>=r.c:r.c>r.o);
+    const y=left?(top?16:120):(top?39:97),x=left?100:178;
+    const stem=left?139:154;
+    return `<path d="M${stem} ${scale(price)} L${x} ${y} h${left?-9:9}" fill="none" stroke="#90a59c"/>
+      <text x="${left?85:192}" y="${y+4}" text-anchor="${left?'end':'start'}">${label} ${price.toFixed(2)}</text>`;
+  }).join('');
+  return `<div class="hs-inset">
+    <svg viewBox="0 0 280 136" role="img" aria-label="当日 K 线放大图，开盘 ${r.o}，收盘 ${r.c}，最高 ${r.h}，最低 ${r.l}">
+      ${labels}<path d="M139 ${scale(r.h)}V${scale(r.l)}" stroke="${ink}" stroke-width="2"/>
+      <rect x="124" y="${scale(Math.max(r.o,r.c))}" width="30" height="${Math.max(1.4,Math.abs(scale(r.c)-scale(r.o)))}" fill="${ink}"/>
+    </svg>
+    <div>当日放大图 · 股价单位为元</div>
+  </div>`;
+}

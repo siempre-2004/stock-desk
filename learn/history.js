@@ -60,9 +60,11 @@
         history.replaceState(null,'','#history/'+sym);
         choose(sym);return;
       }
+      if(b.classList.contains('hs-open-lesson')){$('#hs-lesson').scrollIntoView();return;}
+      if(b.classList.contains('hs-to-plot')){focusChart();return;}
       if(t.stage!=null){go(+t.stage);return;}
       if(t.indicator){go(3,t.indicator);return;}
-      if(t.answer!=null){answers.set(step,Number(t.answer));lesson();return;}
+      if(t.answer!=null){answers.set(mode,Number(t.answer));lesson();return;}
       if(t.forecast!=null){forecast=Number(t.forecast);lesson();return;}
       if(t.reveal!=null){
         shown=Math.min(stock.rows.length-1,Number(t.reveal)===1?shown+1:start+5);
@@ -109,17 +111,25 @@
     $('#hs-source').innerHTML=`<p>${stock.name} · ${stock.rows[0][0]} 至 ${stock.rows.at(-1)[0]}，共 ${stock.rows.length} 个交易日。以新浪财经日线的股数为准，按万股展示。腾讯逐日核对开、高、低、收和按单位换算后的成交量，按手记录时允许不足一手的取整差异。</p>
       <div class="hs-refs"><a href="https://finance.sina.com.cn/realstock/company/${sym}/nc.shtml">新浪财经 · ${stock.name} ↗</a><a href="${sourceUrl}">腾讯 · 日线数据 ↗</a><a href="https://github.com/siempre-2004/stock-desk/blob/main/tools/verify_history.py">核对脚本 ↗</a><a href="./history.json">课程数据 ↗</a></div>`;
     all('#hs-source a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
-    setDay(origin,true);
+    setDay(origin,true,false);
   }
-  function setDay(i,reset=false){
+  function saveLocation(){
+    if(!root.closest('.lesson').hidden){
+      const suffix=start===origin?'':'/'+stock.rows[start][0];
+      history.replaceState(null,'','#history/'+stock.symbol.slice(2)+'/'+mode+suffix);
+    }
+  }
+  function setDay(i,reset=false,remember=true){
     start=Math.max(20,Math.min(stock.rows.length-1,i));
     shown=start;answers.clear();forecast=undefined;
     if(reset){step=0;mode=modes[0];}
+    if(remember)saveLocation();
     render();
   }
   function go(stage,which){
     step=stage;
     mode=which||modes[step];
+    saveLocation();
     shown=start;forecast=undefined;
     render();
   }
@@ -147,22 +157,24 @@
     if(step===3)legend=indicators[mode].map(([key,title],i)=>`<span class="hs-ink${mode==='rsi'?1:i}">${title} ${F(r[key])}</span>`).join('');
     $('#hs-legend').innerHTML=legend;
     $('#hs-caption').textContent=step===4?'竖虚线标出起点。未揭晓的交易日不会参与绘图或指标计算。':'点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
+    if(step!==4)$('#hs-caption').insertAdjacentHTML('afterbegin','<button class="hs-open-lesson">看讲解与练习 ↓</button>');
     paint();lesson();
   }
   function lesson(){
     const caseDay=start===origin;
     const guide=$('#hs-lesson');
-    const page=`<div class="hs-progress">第 ${step+1} 步 / 5 <span>${caseDay?'案例日':'自由练习'} · ${lessonDay().date}</span></div>`;
+    const page=`<div class="hs-progress">第 ${step+1} 步 / 5 <button class="hs-to-plot">回看图 ↑</button><span>${caseDay?'案例日':'自由练习'} · ${lessonDay().date}</span></div>`;
     if(step===4){guide.innerHTML=page+review(caseDay);return;}
     const g=makeReading(step,mode,series,caseDay?note:null);
-    const q=g.quiz,a=answers.get(step);
+    const q=g.quiz,a=answers.get(mode);
+    const inset=step===0?candleInset(lessonDay()):'';
     const choices=q?`<h4>${q.ask}</h4>
         <div class="hs-answers">${q.choices.map((choice,j)=>`<button data-answer="${j}" aria-pressed="${a===j}" class="${a===j?(j===q.correct?'pass':'attempt'):''}">${choice}</button>`).join('')}</div>
         <div aria-live="polite">${a!=null?`<p class="hs-feedback">${a===q.correct?'对了。':'再核对一下。'}${q.reason}</p>`:''}</div>`:'';
     const extra=`<p>${g.result}</p><p>${g.extra}</p>`;
     const source=caseDay&&stock.symbol==='sz300750'&&step===0?'<a class="hs-jump" href="#fundamentals">对照宁德时代年报 →</a>':'';
-    const body=q&&a==null?`<details><summary>看计算提示</summary>${extra}</details>`:extra;
-    guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${choices}${body}
+    const body=q&&a==null&&step!==3?`<details><summary>看计算提示</summary>${extra}</details>`:extra;
+    guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${inset}${choices}${body}
         ${step===3?'<p class="hs-tip">可以在图上方切换五种指标，日期保持不变。</p>':''}
         <div class="hs-controls">${step?'<button data-backward>上一步</button>':'<a class="hs-jump" href="#chart">先学基础</a>'}
           <button data-forward class="hs-primary">下一步 · ${labels[step+1]} →</button></div>`;
@@ -195,9 +207,17 @@
       <p class="hs-tip">这里只比较收盘价，不假设你能按这个价格成交。看过这段历史之后再选答案，不能用于测试预测能力。</p>`;
     return html;
   }
+  function fromHash(){
+    const [,code,requested,chosenDate]=location.hash.split('/');
+    choose(code);
+    const dateIndex=stock.rows.findIndex(v=>v[0]===chosenDate);
+    if(dateIndex>=20)setDay(dateIndex,false,false);
+    if(Object.hasOwn(tools,requested))go(3,requested);
+    else if(modes.includes(requested))go(modes.indexOf(requested));
+  }
   function sync(){
     if(!samples||(!location.hash.startsWith('#history')&&location.hash))return;
-    choose(location.hash.split('/')[1]);
+    fromHash();
   }
   async function load(){
     try{
@@ -207,7 +227,7 @@
       if(data.length!==4||!data.every(s=>Object.hasOwn(caseNotes,s.symbol)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&
         s.rows.length>25&&s.rows.every(([dt,...vs])=>/^\d{4}-\d\d-\d\d$/.test(dt)&&vs.length===5&&vs.every(v=>Number.isSafeInteger(v)&&v>0))&&
         s.rows.findIndex(r=>r[0]===s.anchor)>=20))throw Error('Invalid history');
-      samples=data;mount();choose(location.hash.split('/')[1]);
+      samples=data;mount();fromHash();
       window.addEventListener('hashchange',sync);
     }catch(error){
       console.error(error);
