@@ -4,6 +4,8 @@ Run from the repo root. Add --write to replace the file after all checks pass.
 from datetime import date
 from decimal import Decimal
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import time
 import json
 from pathlib import Path
 from urllib.request import urlopen, Request
@@ -15,11 +17,29 @@ CASES=[
     ('比亚迪','sz002594','2024-08-01','2025-04-30','2024-09-10','2025-03-05','2025-02-06',113),
     ('宁德时代','sz300750','2024-09-10','2025-04-29','2025-01-24','2025-04-15','2025-03-17',51),
     ('中芯国际','sh688981','2024-07-01','2025-05-30','2024-11-25','2025-04-30','2025-04-07',105),
+    ('湖北广电', 'sz000665', '2021-09-23', '2022-07-25', '2021-09-23', '2022-07-25', '2022-01-21', 201),
+    ('湖北广电', 'sz000665', '2024-08-20', '2025-06-23', '2024-08-20', '2025-06-23', '2024-12-19', 201),
+    ('中国石油', 'sh601857', '2025-01-02', '2025-08-29', '2025-02-05', '2025-06-24', '2025-05-06', 95),
+    ('中国国航', 'sh601111', '2025-01-02', '2025-08-29', '2025-02-05', '2025-06-24', '2025-05-06', 95),
+    ('冰轮环境', 'sz000811', '2024-09-01', '2025-05-30', '2024-09-02', '2024-12-24', '2024-11-12', 75),
+    ('山东药玻', 'sh600529', '2024-09-01', '2025-05-30', '2024-10-14', '2025-02-11', '2024-12-20', 80),
+    ('江山欧派', 'sh603208', '2024-09-01', '2025-05-30', '2024-10-21', '2025-03-05', '2025-01-14', 91),
+    ('伟星股份', 'sz002003', '2024-09-01', '2025-05-30', '2024-11-15', '2025-04-01', '2025-02-18', 91),
+    ('中宠股份', 'sz002891', '2024-09-01', '2025-05-30', '2024-11-26', '2025-04-08', '2025-02-24', 88),
+    ('浙江鼎力', 'sh603338', '2024-09-01', '2025-05-30', '2025-01-02', '2025-05-22', '2025-04-07', 91),
+    ('海汽集团', 'sh603069', '2024-09-01', '2025-05-30', '2025-01-02', '2025-05-22', '2025-04-07', 91),
 ]
 
 def get(url):
-    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=25) as response:
-        return json.load(response)
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=25) as response:
+                result=json.load(response)
+                if not result: raise ValueError('Empty data response')
+                return result
+        except (ValueError,OSError):
+            if attempt==2: raise
+            time.sleep(2**attempt)
 
 def require(condition,message):
     if not condition: raise ValueError(message)
@@ -34,7 +54,7 @@ def check(case):
     url=f'https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param={sym},day,{begin},{end},300,'
     # Sina returns shares. Tencent returns lots on these main/ChiNext tickers,
     # and shares on the selected STAR ticker. Fail if that contract changes.
-    span=max(720,(date.today()-date.fromisoformat(first)).days+30)
+    span=min(1500,max(720,(date.today()-date.fromisoformat(first)).days+30))
     ref=f'https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData?symbol={sym}&scale=240&ma=no&datalen={span}'
     sina=[r for r in get(ref) if first<=r['day']<=last]
     qq=[r for r in get(url)['data'][sym]['day'] if first<=r[0]<=last]
@@ -57,7 +77,8 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--write',action='store_true')
     write=parser.parse_args().write
-    results=[check(case) for case in CASES]
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results=list(pool.map(check,CASES))
     if write:
         OUTPUT.write_text('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in results)+'\n]\n',encoding='utf-8')
     else:

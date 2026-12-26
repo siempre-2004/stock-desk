@@ -29,7 +29,7 @@ function paintSession(host,bars,mode,anchor){
   if(mode==='ma')extent.push(...view.flatMap(v=>[v.ma5,v.ma10,v.ma20]).filter(Number.isFinite));
   const lo=Math.min(...extent),hi=Math.max(...extent),pad=(hi-lo)*.085||1;
   const y=p=>pxBottom-(p-lo+pad)/(hi-lo+2*pad)*height;
-  const narrowLabel=z=>z.toFixed(hi>=1000?0:1);
+  const narrowLabel=z=>z.toFixed(hi>=1000?0:hi<20?2:1);
   for(let k=0;k<=4;k++){
     const p=lo-pad+(hi-lo+2*pad)*k/4;
     line(x0,y(p),x1,y(p),grid);

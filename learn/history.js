@@ -17,9 +17,33 @@
   const names=['看开盘与收盘','对照前 5 日均量','标出前 20 日高低点','学习技术指标','逐日揭晓'];
   let samples,stock,step=0,mode='candle',start,origin,shown,series,geometry,note,answers=new Map(),forecast;
   const lessonDay=()=>series[start];
+  const getNote=s=>caseNotes[s.symbol+'-'+s.anchor]||caseNotes[s.symbol];
+  const group=i=>i<4?0:i<8?1:2;
+  let category=0;
+  let replay;
+  function showCards(){
+    const query=$('#hs-find').value.trim().normalize('NFKC').toLowerCase();
+    let matches=0;
+    all('[data-case]').forEach((el,i)=>{
+      const s=samples[i],g=getNote(s);
+      el.hidden=query?![s.name,s.symbol,g.sector,g.skill,s.anchor].join(' ').toLowerCase().includes(query):group(i)!==category;
+      if(!el.hidden)matches++;
+      el.setAttribute('aria-pressed',String(samples[i]===stock));
+    });
+    all('[data-category]').forEach((b,i)=>b.setAttribute('aria-pressed',String(!query&&category===i)));
+    $('#hs-none').hidden=!!matches;
+  }
   function mount(){
     root.innerHTML=`
-      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${caseNotes[s.symbol].skill} · ${s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
+      <div class="hs-picker">
+        <div class="hs-groups" role="group" aria-label="案例分组">
+          <button data-category="0">入门四课</button><button data-category="1">热点对照</button><button data-category="2">细分行业</button>
+        </div>
+        <div class="hs-find"><input type="search" id="hs-find" maxlength="32" autocomplete="off" placeholder="搜股票、代码、形态" aria-label="在案例中搜索股票、代码和形态"><button id="hs-recall" aria-expanded="false">查旧股票</button></div>
+      </div>
+      <div id="hs-local" hidden></div>
+      <p id="hs-none" hidden>案例库里暂时没有这只股票。<button data-clear>清除搜索</button></p>
+      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${getNote(s).skill} · ${s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
       <div class="hs-bar" role="group" aria-label="看线步骤">${labels.map((s,i)=>`<button data-stage="${i}" title="${names[i]}"><b>${i+1}</b>${s}</button>`).join('')}</div>
       <div class="hs-grid">
         <div class="hs-board">
@@ -35,6 +59,8 @@
           <div class="hs-caption" id="hs-caption"></div>
         </div>
         <div class="hs-panel" id="hs-lesson"></div>
+        <section id="hs-replay" hidden></section>
+        <section id="hs-docs" hidden></section>
       </div>
       <details class="hs-sources">
         <summary>查看数据来源、计算方法与局限</summary>
@@ -51,14 +77,33 @@
         </div>
       </details>`;
     all('.hs-refs a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
+    $('#hs-find').oninput=showCards;
+    replay=makeReplay($('#hs-replay'),$('#hs-docs'));
+    oldStockLookup($('#hs-local'),$('#hs-recall'),samples);
     root.addEventListener('click',event=>{
       const b=event.target.closest('button');
       if(!b||b.disabled)return;
       const t=b.dataset;
+      if(t.category!=null||t.clear!=null){
+        $('#hs-find').value='';
+        if(t.category!=null){
+          const index=samples.findIndex((s,i)=>group(i)===Number(t.category));
+          if(index>=0&&group(samples.indexOf(stock))!==Number(t.category)){choose(samples[index]);saveLocation();return;}
+        }
+        showCards();return;
+      }
       if(t.case!=null){
-        const sym=samples[Number(t.case)].symbol.slice(2);
-        history.replaceState(null,'','#history/'+sym);
-        choose(sym);return;
+        choose(samples[Number(t.case)]);
+        saveLocation();return;
+      }
+      if(t.practice!=null){
+        if(step!==4)go(4);$('#hs-replay').scrollIntoView();return;
+      }
+      if(t.evidence!=null){$('#hs-docs').scrollIntoView();return;}
+      if(t.yesterday!=null){setDay(start-1,true);go(4);focusChart();return;}
+      if(t.move!=null){
+        shown=Math.min(stock.rows.length-1,start+Number(t.move));render();
+        $('#hs-replay').scrollIntoView({block:'nearest'});return;
       }
       if(b.classList.contains('hs-open-lesson')){$('#hs-lesson').scrollIntoView();return;}
       if(b.classList.contains('hs-to-plot')){focusChart();return;}
@@ -75,7 +120,7 @@
       if(t.backward!=null){go(step-1);focusChart();return;}
       if(t.restart!=null){setDay(start,true);focusChart();return;}
       if(t.again!=null){shown=start;forecast=undefined;render();return;}
-      if(t.proceed!=null){all('[data-case]')[(samples.indexOf(stock)+1)%samples.length].click();root.scrollIntoView();return;}
+      if(t.proceed!=null){choose(samples[(samples.indexOf(stock)+1)%samples.length]);saveLocation();root.scrollIntoView();return;}
       if(b.id==='hs-reset')setDay(origin,true);
       if(b.id==='hs-earlier')setDay(start-1);
       if(b.id==='hs-later')setDay(start+1);
@@ -99,12 +144,15 @@
   function focusChart(){
     if(root.querySelector('.hs-bar').getBoundingClientRect().top<0)root.querySelector('.hs-bar').scrollIntoView();
   }
-  function choose(code){
-    stock=samples.find(s=>s.symbol.slice(2)===code)||samples[0];
-    note=caseNotes[stock.symbol];
+  function choose(candidate){
+    stock=candidate||samples[0];
+    note=getNote(stock);
+    category=group(samples.indexOf(stock));
+    $('#hs-find').value='';
+    showCards();
     origin=stock.rows.findIndex(v=>v[0]===stock.anchor);
     const sym=stock.symbol,sourceUrl='https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+sym+',day,'+stock.rows[0][0]+','+stock.rows.at(-1)[0]+',300,';
-    all('[data-case]').forEach((el,i)=>el.setAttribute('aria-pressed',String(samples[i]===stock)));
+
     $('#hs-name').textContent=stock.name;
     $('#hs-code').textContent=sym.slice(2)+' · '+note.sector;
     $('#hs-days').replaceChildren(...stock.rows.slice(20).map(([day],i)=>new Option(day,i+20)));
@@ -115,7 +163,7 @@
   }
   function saveLocation(){
     if(!root.closest('.lesson').hidden){
-      const suffix=start===origin?'':'/'+stock.rows[start][0];
+      const suffix=start===origin&&samples.find(s=>s.symbol===stock.symbol)===stock?'':'/'+stock.rows[start][0];
       history.replaceState(null,'','#history/'+stock.symbol.slice(2)+'/'+mode+suffix);
     }
   }
@@ -135,6 +183,7 @@
   }
   function paint(){
     geometry=paintSession($('#hs-chart'),series,mode,start);
+    if(step===4)$('#hs-caption').textContent=(geometry.first>start?'复盘起点已在画面左侧之外。':'竖虚线标出起点。')+'未揭晓的交易日不会参与绘图或指标计算。';
   }
   function render(){
     series=stockLessonSeries(stock.rows.slice(0,shown+1));
@@ -156,8 +205,9 @@
     }[mode];
     if(step===3)legend=indicators[mode].map(([key,title],i)=>`<span class="hs-ink${mode==='rsi'?1:i}">${title} ${F(r[key])}</span>`).join('');
     $('#hs-legend').innerHTML=legend;
-    $('#hs-caption').textContent=step===4?'竖虚线标出起点。未揭晓的交易日不会参与绘图或指标计算。':'点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
+    if(step!==4)$('#hs-caption').textContent='点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
     if(step!==4)$('#hs-caption').insertAdjacentHTML('afterbegin','<button class="hs-open-lesson">看讲解与练习 ↓</button>');
+    replay.update(stock,samples,start,shown,step);
     paint();lesson();
   }
   function lesson(){
@@ -174,17 +224,20 @@
     const extra=`<p>${g.result}</p><p>${g.extra}</p>`;
     const source=caseDay&&stock.symbol==='sz300750'&&step===0?'<a class="hs-jump" href="#fundamentals">对照宁德时代年报 →</a>':'';
     const body=q&&a==null&&step!==3?`<details><summary>看计算提示</summary>${extra}</details>`:extra;
-    guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${inset}${choices}${body}
+    const jump=step===0?'<div class="hs-actions"><button data-practice>按买入价复盘 ↓</button>'+(!$('#hs-docs').hidden?'<button data-evidence>当时的资料 ↓</button>':'')+(start>20?'<button data-yesterday>退回前一天</button>':'')+'</div>':'';
+    guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${jump}${inset}${choices}${body}
         ${step===3?'<p class="hs-tip">可以在图上方切换五种指标，日期保持不变。</p>':''}
         <div class="hs-controls">${step?'<button data-backward>上一步</button>':'<a class="hs-jump" href="#chart">先学基础</a>'}
           <button data-forward class="hs-primary">下一步 · ${labels[step+1]} →</button></div>`;
   }
   function review(caseDay){
-    const r=lessonDay(),future=series.slice(start+1),n=future.length;
+    const r=lessonDay(),future=series.slice(start+1,start+6),n=future.length;
     const left=stock.rows.length-start-1;
     const change=day=>100*(day.c/r.c-1);
     let html=`<h3>把自己的判断和走势对照</h3><p>以 ${r.date} 收盘的 ${F(r.c)} 元为起点。先猜下一交易日的收盘价会怎样，再揭晓价格。这里检验的是判断依据。</p>`;
+    html+='<button class="hs-linkto" data-practice>比较买入价与盈亏 ↓</button>';
     if(!left)return html+'<p>已到样本最后一天。请选择更早的日期，或切换股票案例。</p><button class="hs-primary" data-proceed>下一个案例 →</button>';
+    if(shown-start>5)html+=`<p>日线图和下方试算已更新到第 ${shown-start} 个交易日。这里保留前 5 天，用来检查最初的判断。</p>`;
     const positions=['低于起点','持平','高于起点','还无法判断'];
     if(!n)html+=`<div class="hs-answers">${positions.map((t,i)=>`<button data-forecast="${i}" aria-pressed="${forecast===i}">${t}</button>`).join('')}</div>`;
     else{
@@ -209,7 +262,14 @@
   }
   function fromHash(){
     const [,code,requested,chosenDate]=location.hash.split('/');
-    choose(code);
+    if(code==='lookup'){
+      choose(samples[0]);
+      if($('#hs-local').hidden)$('#hs-recall').click();
+      $('#hs-local').scrollIntoView({block:'start'});return;
+    }
+    if(code==='sectors'){choose(samples[8]);return;}
+    const match=samples.filter(s=>s.symbol.slice(2)===code);
+    choose(match.find(s=>s.rows.some(r=>r[0]===chosenDate))||match[0]);
     const dateIndex=stock.rows.findIndex(v=>v[0]===chosenDate);
     if(dateIndex>=20)setDay(dateIndex,false,false);
     if(Object.hasOwn(tools,requested))go(3,requested);
@@ -221,10 +281,10 @@
   }
   async function load(){
     try{
-      const response=await fetch('./history.json');
+      const response=await fetch('./history.json?v=4');
       if(!response.ok)throw Error('Missing history');
       const data=await response.json();
-      if(data.length!==4||!data.every(s=>Object.hasOwn(caseNotes,s.symbol)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&
+      if(!Array.isArray(data)||!data.length||!data.every(s=>getNote(s)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&
         s.rows.length>25&&s.rows.every(([dt,...vs])=>/^\d{4}-\d\d-\d\d$/.test(dt)&&vs.length===5&&vs.every(v=>Number.isSafeInteger(v)&&v>0))&&
         s.rows.findIndex(r=>r[0]===s.anchor)>=20))throw Error('Invalid history');
       samples=data;mount();fromHash();
