@@ -1,0 +1,4 @@
+/* Shared by the briefing, courses and toolkit. */
+@media(min-width:981px) and (max-width:1130px){.bar nav{gap:24px;margin-left:32px}}
+@media(min-width:731px) and (max-width:800px){.bar nav{margin-left:19px;gap:14px}.bar .stamp{font-size:11px;gap:4px}.bar .stamp svg{display:none}}
+@media(max-width:365px){.bar nav{gap:4px}.bar nav a{font-size:13px}}

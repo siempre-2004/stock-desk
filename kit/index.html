@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f6">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="选一只 A 股查行情和公告，学习用同花顺、巨潮资讯、东方财富和 Python 取数，在浏览器导入日线练习。">
+  <title>工具区 · Stock Desk</title>
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="preload" as="image" href="../landscape.webp">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../feed.css">
+  <link rel="stylesheet" href="../kit/nav.css">
+  <link rel="stylesheet" href="./kit.css">
+  <script defer src="../learn/indicators.js"></script>
+  <script defer src="../learn/plot.js?v=4"></script>
+  <script defer src="./csv.js"></script>
+  <script defer src="./lab.js"></script>
+  <script defer src="./kit.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13 4h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></symbol>
+    <symbol id="folderIcon" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h5l2.5 2.7h7.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="press" viewBox="0 0 24 24"><path d="M5 20a2 2 0 0 1-2-2V8h4m-2 12h14a2 2 0 0 0 2-2V4H7v14a2 2 0 0 1-2 2ZM11 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../#homePage"><img src="../icon.svg" width="35" height="35" alt="">Stock Desk</a>
+      <nav aria-label="页面导航">
+        <a href="../#homePage" id="toFeed"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
+        <a href="../#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
+        <a href="../learn/" id="toLearn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>新手学堂</a>
+        <a href="./" id="toKit" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18m-11-1v3h4v-3"/></svg>工具区</a>
+        <a href="../#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
+      </nav>
+      <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero digest-hero"><div><h1>工具区</h1><p>查行情、读公告，动手画日线。</p></div></div>
+    <div class="views" role="navigation" aria-label="工具分类">
+      <a href="#stock" aria-current="page">查一只股票</a>
+      <a href="#guide">接入教程</a>
+      <a href="#import">导入日线</a>
+    </div>
+    <noscript>请启用 JavaScript 后查股票和导入日线。也可以直接打开 <a href="https://www.cninfo.com.cn/new/index">巨潮资讯网</a>。</noscript>
+    <section id="stock" aria-label="按股票查资料">
+      <div class="stock-bar">
+        <form id="lookupStock" role="search">
+          <div class="finder"><svg aria-hidden="true"><use href="#search"/></svg>
+            <input id="ticker" type="search" aria-label="输入股票名、拼音首字母或代码" placeholder="名称、拼音首字母或六位代码" autocomplete="off" maxlength="24" spellcheck="false">
+            <button class="primary" type="submit">查询</button>
+          </div>
+          <div id="matches" hidden aria-label="匹配股票"></div>
+        </form>
+        <div class="quick"><span>试一试</span><button data-code="000665">湖北广电</button><button data-code="601857">中国石油</button><button data-code="601111">中国国航</button></div>
+      </div>
+      <p class="status" id="searchStatus" role="status">正在加载证券简称…</p>
+      <div class="layout" id="workbench" hidden>
+        <div class="paper">
+          <div class="title"><h2 id="company"></h2><span id="symbol"></span><button id="copyTicker" class="inline">复制代码</button></div>
+          <div id="sourcesForStock"></div>
+          <p class="note">外部网站会收到所选股票代码或机构编号。打开后请核对简称与市场，旧代码、已退市记录可能没有行情。</p>
+        </div>
+        <div class="paper" id="practice"></div>
+      </div>
+      <div class="paper" id="recent" hidden></div>
+      <div class="endnote">代码索引取自 <a href="https://www.cninfo.com.cn/new/data/szse_stock.json">巨潮资讯</a>，包含部分历史代码。网站不登录券商账户，也不执行交易。<a href="../learn/#history/lookup">批量查旧代码 →</a></div>
+    </section>
+    <section id="guide" hidden aria-label="接入工具教程">
+      <div class="layout guide">
+        <div class="paper">
+          <h2>先选你想做的事</h2>
+          <p class="sub">手机上可以先学前两项。想研究更多股票，再用电脑把日线导进来。</p>
+          <div id="lessons">
+            <a href="#guide/phone"><b>01</b><span>手机查行情与公告<small>同花顺 · 东方财富 · 巨潮资讯</small></span></a>
+            <a href="#guide/read"><b>02</b><span>用 AI 帮忙读公告<small>复制提问模板，核对原文</small></span></a>
+            <a href="#guide/table"><b>03</b><span>从表格导入日线<small>Excel · WPS · CSV</small></span></a>
+            <a href="#guide/python"><b>04</b><span>用 Python 获取历史行情<small>AKShare · 不用密钥</small></span></a>
+            <a href="#guide/token"><b>05</b><span>用自己的数据接口<small>Tushare · 需要账号与权限</small></span></a>
+            <a href="#guide/auto"><b>06</b><span>了解网站如何自动更新<small>GitHub Actions · 采集与发布</small></span></a>
+          </div>
+        </div>
+        <div class="paper how" id="how">
+          <article id="phone">
+            <h2>同一只股票，怎么交叉核对？</h2>
+            <p>先在「查一只股票」选好公司。下面用 <strong class="picked"></strong> 练习，不需要把同花顺账号绑定到这里。</p>
+            <ol>
+              <li><b>用同花顺看公司做什么。</b> 在手机里搜六位代码，核对简称，找到「资料」或「F10」，先读主营业务。也能直接用 <a data-tool="info">同花顺网页版 ↗</a>。</li>
+              <li><b>用东方财富核对价格。</b> 打开 <a data-tool="quote">个股行情 ↗</a>，切到日 K，选不复权。点选一个交易日，记下开、高、低、收和成交量单位。手机端可尝试长按图表。</li>
+              <li><b>用巨潮资讯还原消息。</b> 去 <a data-tool="notice">公司公告 ↗</a> 找观察日前已披露的文件。看业绩时切到 <a data-tool="report">定期报告 ↗</a>。先核对披露日期，当天的公告可能在收盘后才公开。</li>
+            </ol>
+            <div class="hint">练一次 · <a href="../learn/#history/000665/candle/2025-03-13">湖北广电 2025 年 3 月 13 日</a> 盘中最高 7.72 元，收盘 7.54 元。按最高价买入的人和昨天就持有的人，今天看到的涨跌一样吗？</div>
+            <p><a href="#stock">换一只股票 →</a></p>
+          </article>
+          <article id="read" hidden>
+            <h2>让 AI 按原文帮你查数字</h2>
+            <ol><li>打开 <a data-tool="notice">巨潮资讯公告 ↗</a>，核对公司、文件标题和日期，下载公开 PDF。</li>
+            <li>复制下面的问题，和公开文件一起放进你使用的 AI 工具。本站不会自动发送文件。不要附交易截图、账号或密钥。</li></ol>
+            <textarea id="prompt" rows="8" readonly aria-label="公告提问模板"></textarea>
+            <div class="actions"><button class="primary" id="copyPrompt">复制问题</button><a href="https://chatgpt.com/">打开 ChatGPT ↗</a></div>
+            <p>回原文核对页码、单位和正负号。AI 可能引用错误的表格，不能代替公司披露。</p>
+          </article>
+          <article id="table" hidden>
+            <h2>复制六列，直接画日线</h2>
+            <ol><li>下载 <button class="inline" data-download disabled>湖北广电示例 CSV</button>，在 Excel 或 WPS 里打开。第一行是表头，每行一个实际交易日。</li>
+            <li>准备一只股票至少 21 天的不复权行情。价格用元，保留到分。成交量先确认是股还是手。请勿使用交割单或账户流水。</li>
+            <li>选中表头和数据一起复制，切到「导入日线」粘贴。也可以另存为 UTF-8 CSV 文件后选择文件。</li></ol>
+            <pre>日期,开盘,最高,最低,收盘,成交量(股)
+2025-03-13,7.00,7.72,6.77,7.54,399070405</pre>
+            <p>这里仅演示一行。用完整示例试算，3 月 13 日收盘应为 7.54 元。</p>
+            <a class="primary" href="#import">去导入日线 →</a>
+          </article>
+          <article id="python" hidden>
+            <h2>从 AKShare 取一段日线</h2>
+            <p>在自己的电脑运行。示例用新浪行情接口读取湖北广电 2025 年 1 至 4 月的不复权日线，不需要注册或填写密钥。</p>
+            <h3>1　准备 Python</h3>
+            <p>安装 <a href="https://www.python.org/downloads/">Python 3.12 ↗</a>，新建一个空文件夹，用终端进入这个文件夹。选好系统，逐行执行。安装只需一次。</p>
+            <div class="actions"><button data-os="mac" aria-pressed="true">Mac / Linux</button><button data-os="win" aria-pressed="false">Windows</button></div>
+            <pre id="install"></pre><button class="inline" data-copy="install">复制安装命令</button>
+            <h3>2　获取 CSV</h3>
+            <p>把下面的脚本保存为同一文件夹中的 <code>daily.py</code>。以下生成器支持沪深股票。先用固定示例跑通，再换成你选择的公司。</p>
+            <div class="builder">
+              <div class="actions"><button id="preset" class="outline">用湖北广电示例</button><button id="pickedScript" class="outline">用所选股票</button></div>
+              <p id="buildName">湖北广电 · sz000665</p>
+              <div class="dates"><label>开始日期<input id="fromDate" type="date" value="2025-01-01" min="1990-01-01"></label><label>结束日期<input id="toDate" type="date" value="2025-04-30" min="1990-01-01"></label></div>
+              <p id="buildStatus" role="status" class="note"></p>
+            </div>
+            <details><summary>查看脚本</summary><pre id="akCode">import akshare as ak
+
+df = ak.stock_zh_a_hist_sina(
+    symbol="sz000665", period="daily",
+    start_date="20250101", end_date="20250430", adjust=""
+)
+if df is None or len(df) &lt; 21:
+    raise ValueError("不足 21 个交易日，请检查代码或扩大日期范围")
+df = df[["date","open","high","low","close","volume"]].sort_values("date")
+df.to_csv("daily.csv", index=False, encoding="utf-8-sig", mode="x")
+print(len(df), "rows")</pre></details>
+            <div class="actions"><button class="outline" data-script="akCode">下载 daily.py</button><button class="inline" data-copy="akCode">复制脚本</button></div>
+            <pre id="runAk"></pre><button class="inline" data-copy="runAk">复制运行命令</button>
+            <h3>3　导入并核对</h3>
+            <p>执行成功后打开 <a href="#import">导入日线</a>，选择生成的 <code>daily.csv</code>，成交量选「股」。原始湖北广电示例实测得到 78 行，2025 年 3 月 13 日收盘为 7.54 元。</p>
+            <p class="hint">脚本不会覆盖已有的 daily.csv，重新运行前先把旧文件改名。接口依赖第三方数据源，如无法访问可先用本站示例。<a href="https://akshare.akfamily.xyz/data/stock/stock_quote.html">查看 AKShare 文档 ↗</a></p>
+          </article>
+          <article id="token" hidden>
+            <h2>已有 Tushare 权限时怎么接？</h2>
+            <p>如果还没有账号，可先用 <a href="#guide/python">免密钥的 AKShare</a>。以下是本地示例，本站不会要求输入 Token。</p>
+            <ol><li>在 <a href="https://tushare.pro/document/1?doc_id=40">Tushare 官方说明 ↗</a> 确认账号和权限。脚本优先读取本机环境变量 <code>TUSHARE_TOKEN</code>，未设置时只在本机终端提示输入。不要填进网页、分享链接或公开仓库。</li>
+            <li>在本机已启用的 Python 环境运行 <code>python -m pip install tushare</code>，把下方内容保存为 <code>daily_pro.py</code> 后执行 <code>python daily_pro.py</code>。</li></ol>
+            <pre id="tsCode">import os
+from getpass import getpass
+import tushare as ts
+
+token = os.getenv("TUSHARE_TOKEN") or getpass("Tushare Token: ")
+pro = ts.pro_api(token)
+df = pro.daily(ts_code="000665.SZ",
+    start_date="20250101", end_date="20250430")
+if df is None or df.empty:
+    raise ValueError("请检查日期、股票代码和接口权限")
+df = df[["trade_date","open","high","low","close","vol"]].sort_values("trade_date")
+df.to_csv("daily_pro.csv", index=False, encoding="utf-8-sig", mode="x")</pre>
+            <div class="actions"><button class="outline" data-script="tsCode">下载 daily_pro.py</button><button class="inline" data-copy="tsCode">复制脚本</button></div>
+            <p><a href="https://tushare.pro/document/2?doc_id=27">daily 接口 ↗</a> 返回不复权日线，<code>vol</code> 按手计。保留这个列名，<a href="#import">导入时</a>会自动按每手 100 股换算。访问限制以账号权限为准。</p>
+          </article>
+          <article id="auto" hidden>
+            <h2>每日速览是怎么更新的？</h2>
+            <p>网站已经接入 GitHub Actions。你不必安装软件，也不用让电脑一直开着。</p>
+            <ol><li>采集任务计划在北京时间每天 08:17、12:17、16:17 和 22:17 运行。实际时间可能延迟，可查 <a href="https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml">运行记录 ↗</a>。</li>
+            <li>程序提取标题和部分摘要，去重并按行业归类。<a href="../#homePage">每日速览</a> 的「采集详情」能看到各类信息的更新时间。</li>
+            <li>如果准备新增数据源，先核对其使用与再发布权限。在 <a href="https://github.com/siempre-2004/stock-desk/tree/main/collector">采集程序 ↗</a> 增加解析和测试，确认日期、链接、来源及空结果的处理，再调整工作流。</li></ol>
+            <p class="hint">GitHub Pages 提供静态文件。需要密钥的任务放在受控的服务端或工作流，通过 <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets">Actions secrets ↗</a> 读取，避免写入公开文件或日志。只发布允许公开的结果。</p>
+            <p>资讯定时更新，教学用日线保留固定样本。你导入的 CSV 只在本页处理。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="import" hidden aria-label="本地日线练习">
+      <div class="layout import">
+        <div class="paper entry">
+          <h2>把行情带进来</h2>
+          <p>首次使用可先试湖北广电的 78 根真实日线。选择其他文件会替换当前练习。</p>
+          <div class="actions">
+            <button class="primary" id="sample" disabled>载入示例</button>
+            <button class="inline" data-download disabled>下载示例 CSV ↓</button>
+          </div>
+          <hr>
+          <label for="unit">成交量单位</label>
+          <select id="unit"><option value="shares">股（AKShare 示例）</option><option value="lots">手（1 手按 100 股）</option></select>
+          <p class="note">适用于 volume 或「成交量」。表头写明单位时以表头为准，vol 固定按手。</p>
+          <label id="drop" for="fileInput">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M3 15v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4"/></svg>
+            <b>选择或拖入 CSV 文件</b><span>单只股票 · 21 至 3,000 行 · 最大 4 MB</span>
+            <input id="fileInput" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+          </label>
+          <details id="pasteBox">
+            <summary>从 Excel 或 WPS 粘贴</summary>
+            <textarea rows="5" autocomplete="off" spellcheck="false" id="paste" maxlength="4194304" aria-label="带表头的日线数据" placeholder="日期,开盘,最高,最低,收盘,成交量(股)"></textarea>
+            <button class="outline" id="apply">读取粘贴内容</button>
+          </details>
+          <p class="status" id="importMsg" role="status"></p>
+          <p class="note">只选公开日线行情，价格用元、不复权。请勿导入交割单或账号。文件在当前页面处理，不上传、不保存。</p>
+          <div class="actions"><a href="#guide/table">看表格格式 →</a><a href="#guide/python">用 Python 取数 →</a></div>
+        </div>
+        <div class="paper viewer">
+          <div class="title"><h2 id="chartName">日线练习</h2><button class="inline" id="forget" hidden>清除数据</button></div>
+          <div id="empty">
+            <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 140 70"><path d="M5 22h130M5 50h130" stroke="#d4e4dc" stroke-dasharray="3,4"/><g stroke="#c75a53" fill="#c75a53"><path d="M20 33v30m40-46v34m40-45v36"/><rect x="15" y="39" width="10" height="14"/><rect x="55" y="25" width="10" height="18"/><rect x="95" y="14" width="10" height="19"/></g><g stroke="#238568" fill="#238568"><path d="M40 35v30m40-32v22m40-42v38"/><rect x="35" y="43" width="10" height="15"/><rect x="75" y="36" width="10" height="13"/><rect x="115" y="19" width="10" height="22"/></g></svg></div>
+            <h3>先载入一段行情</h3><p>从当天开始，逐日查看后来的变化。可以切换均线、成交量、前高前低、MACD 和 RSI。</p>
+          </div>
+          <div id="loaded" hidden>
+            <p id="span" class="note"></p>
+            <div class="stepper">
+              <button class="outline" id="prev" aria-label="前一交易日">‹</button>
+              <select id="days" aria-label="当前交易日"></select>
+              <button class="outline" id="next">下一天 →</button><button class="inline" id="last">最后一天</button>
+            </div>
+            <input id="scrub" aria-label="按交易日回放" type="range" min="20" step="1">
+            <div class="figures" id="figures"></div>
+            <div id="modes" class="actions">
+              <button data-mode="ma">均线</button><button data-mode="volume">成交量</button>
+              <button data-mode="levels">前高前低</button><button data-mode="macd">MACD</button><button data-mode="rsi">RSI</button>
+            </div>
+            <div id="chartKey" class="chart-key"></div>
+            <div id="chart" class="plot"></div>
+            <div class="hint" id="comment" aria-live="polite"></div>
+            <p class="note">前 20 行用于计算。图上只画到所选日，红色表示收高于开盘，绿色表示收低于开盘。相邻收盘价比较未处理分红送转，数据缺失、复权或起算日差异都会影响结果。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <footer class="wrap"><span>Stock Desk</span><p>仅供学习与资料核对。历史案例不代表未来收益。</p></footer>
+</body>
+</html>

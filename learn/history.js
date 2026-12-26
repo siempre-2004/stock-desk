@@ -166,6 +166,8 @@
     const spans=stock.rows.length>300?[['2024-08-20','2024-12-31'],['2025-01-02','2025-12-31'],['2026-01-05','2026-12-25']]:[[stock.rows[0][0],stock.rows.at(-1)[0]]];
     const refs=spans.map(([first,last])=>`<a href="https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=${sym},day,${first},${last},300,">腾讯 · ${spans.length>1?first.slice(0,4):'日线数据'} ↗</a>`).join('');
 
+    const kit=document.getElementById('toKit');
+    if(kit)kit.href='../kit/#stock/'+sym.slice(2);
     $('#hs-name').textContent=stock.name;
     $('#hs-code').textContent=sym.slice(2)+' · '+note.sector;
     $('#hs-days').replaceChildren(...stock.rows.slice(20).map(([day],i)=>new Option(day,i+20)));

@@ -1,6 +1,6 @@
 # Stock Desk · A 股信息台
 
-[每日速览](https://siempre-2004.github.io/stock-desk/) ｜ [新手学堂](https://siempre-2004.github.io/stock-desk/learn/) ｜ [采集运行记录](https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml)
+[每日速览](https://siempre-2004.github.io/stock-desk/) ｜ [新手学堂](https://siempre-2004.github.io/stock-desk/learn/) ｜ [工具区](https://siempre-2004.github.io/stock-desk/kit/) ｜ [采集运行记录](https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml)
 
 ## 如何使用
 
@@ -8,6 +8,13 @@
 - 按行业阅读时，每组先展示至多三条，点击组标题旁的数量查看全部。支持按代码、公司、来源和多个关键词筛选。勾选「只看有摘要」可过滤纯标题、英文原题和只有索引的公告。
 - 信息导航保留常用信息源，支持查询公告、个股数据和研究报告。资料夹可收藏资讯和添加笔记。
 - 新手学堂收录 14 只 A 股的 15 段历史行情，共 1,921 条日线。K 线入门保留原来的 50 日模拟数据，量价、回本、仓位与下跌情景使用假设数字。阅读清单列出教材、交易规则和投教资料的出处。
+
+## 工具区
+
+- [查一只股票](https://siempre-2004.github.io/stock-desk/kit/) 支持按代码、简称、拼音首字母查找。同花顺 F10、东方财富和巨潮资讯使用外部链接，点击后会向对应网站传递所选公开证券代码或机构 ID。切换新手学堂的个股后，可从顶部进入对应股票的工具页。
+- [接入教程](https://siempre-2004.github.io/stock-desk/kit/#guide) 演示如何核对行情和原始公告、用 AI 辅助阅读、从表格导入、使用 AKShare 或 Tushare 获取历史行情以及了解站点定时采集。AI 只提供提问模板。Python 脚本在本机运行，Tushare 需要自备凭证和权限，网页不接收密钥。
+- [导入日线](https://siempre-2004.github.io/stock-desk/kit/#import) 可以直接练习或导入 21 至 3000 条单只股票不复权日线。支持 UTF-8 及常见 GB18030 CSV 文件和表格粘贴。日期、开盘、最高、最低、收盘和成交量为必填列。默认成交量按股，可切换为手，vol 列固定按手处理。导入内容只在当前页面内存中处理，刷新页面会清空。
+- 巨潮证券简称和机构 ID 的静态索引由 `python3 tools/names.py --write` 共同生成。索引可能包含更名前的简称、历史代码或退市记录。外部网站可能调整入口、授权或数据口径，请以原站为准。
 
 ## 跟着真实日线练习
 
@@ -44,6 +51,7 @@
     python3 tools/verify_history.py
     python3 tools/names.py
     node tools/test_history.js
+    node tools/test_csv.js
 
 ## 自动更新
 

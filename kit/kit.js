@@ -1,0 +1,241 @@
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const all=q=>[...document.querySelectorAll(q)];
+  const day=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  const today=()=>$('today').textContent=day.format(new Date()).replace('日','日  ');
+  today();setInterval(today,60000);
+  const lab=dailyLab();
+  let selected='000665',catalog={},names={},series=[],feed,timeout;
+  const demo={
+    '000665':['湖北广电','gssz0000665','hbgd'],
+    '601111':['中国国航','9900000441','zggh'],
+    '601857':['中国石油','9900003825','zgsy']
+  };
+  for(const [code,[name,id,abbr]] of Object.entries(demo)){names[code]=name;catalog[code]=[id,abbr];}
+  const actions=[
+    ['quote','看日 K 线','东方财富','M5 4v15m-2-9h4v6H3zM12 2v17m-2-13h4v7h-4zM19 6v16m-2-11h4v7h-4z','在日 K 图上选一天，先对比开盘与收盘，再对比收盘与昨收。核对历史成交价时选择不复权。'],
+    ['info','了解主营业务','同花顺 F10','M3 20h18M5 20V7l9-4v17m0-11h5v11M8 9v1m3-2v1m-3 4v1m3-2v1','先找「主营业务」，写出公司卖什么、主要客户是谁。再看业务构成，核对收入主要来自哪一块。'],
+    ['notice','查公司公告','巨潮资讯','M6 3h9l4 4v14H5V3h1m8 0v5h5m-10 4h6m-6 4h5','在「最新公告」里找到关注日期附近的文件，先读公告标题和披露日，再看正文。历史复盘时留意盘后才公开的信息。'],
+    ['report','读年报与季报','巨潮资讯','M3 4h18v16H3zM7 16v-3m5 3V8m5 8v-6','选「定期报告」，先找最近一期报告和上年同期，核对营业收入、归母净利润和经营活动现金流。注意金额单位和报告期。'],
+    ['finance','对照财务指标','东方财富','M3 3v17h18M6 15l4-5 4 2 6-7m-5 0h5v5','用财务分析页比较相同报告期，避免把单季度和年初至今的累计数放在一起。回定期报告确认统计口径。']
+  ];
+  function external(a,url){a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
+  function notify(s){
+    $('toast').textContent=s;$('toast').hidden=false;
+    clearTimeout(timeout);timeout=setTimeout(()=>$('toast').hidden=true,2600);
+  }
+  async function copy(s){
+    try{await navigator.clipboard.writeText(s);notify('已复制');}
+    catch{
+      const input=document.createElement('textarea');
+      input.value=s;input.style.position='fixed';input.style.left='-9999px';document.body.append(input);input.select();
+      let success=false;
+      try{success=document.execCommand('copy');}catch{}
+      input.remove();
+      if(success)notify('已复制');
+      else window.prompt('请手动复制下面的内容',s);
+    }
+  }
+  function save(name,text,type){
+    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));
+    link.href=url;link.download=name;
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+  }
+  function exportRows(rows){
+    return '\uFEFF日期,开盘,最高,最低,收盘,成交量(股)\r\n'+rows.map(([d,o,h,l,c,v])=>[d,...[o,h,l,c].map(n=>(n/100).toFixed(2)),v].join(',')).join('\r\n')+'\r\n';
+  }
+  function sampleData(){
+    const stock=series.find(s=>s.anchor==='2025-03-13'&&s.symbol==='sz000665');
+    return stock?.rows.filter(r=>r[0]>='2025-01-01'&&r[0]<='2025-04-30');
+  }
+  function practice(stock){
+    const rows=stock?stock.rows:sampleData();
+    if(!rows){notify('暂时无法读取示例，请刷新后重试。');return;}
+    lab.useSample(exportRows(rows),stock?.name||'湖北广电',stock?.anchor||'2025-03-13');
+    if(location.hash!=='#import')location.hash='import';
+    requestAnimationFrame(()=>{
+      lab.paint();
+      if(innerWidth<801)document.querySelector('.viewer').scrollIntoView({block:'start'});
+    });
+  }
+  function urls(code){
+    const isSH=code.startsWith('6'),isSZ=/^[03]/.test(code);
+    const market=isSH?'SH':isSZ?'SZ':'BJ';
+    const org=catalog[code]?.[0];
+    const cn='https://www.cninfo.com.cn/new/';
+    const filings=page=>/^[a-z0-9]+$/i.test(org||'')?cn+'disclosure/stock?stockCode='+code+'&orgId='+org+'#'+page:cn+'fulltextSearch?notautosubmit=&keyWord='+code;
+    const id=(isSH?1:0)+'.'+code;
+    return {
+      market,
+      quote:innerWidth<=700?'https://wap.eastmoney.com/quote/stock/'+id+'.html':'https://quote.eastmoney.com/unify/r/'+id,
+      info:'https://basic.10jqka.com.cn/'+code+'/',
+      notice:filings('latestAnnouncement'),report:filings('periodicReports'),
+      finance:'https://emweb.eastmoney.com/PC_HSF10/FinanceAnalysis/Index?type=web&code='+market+code
+    };
+  }
+  function paintPreview(){
+    const host=$('smallChart');
+    if(!host?.clientWidth)return;
+    const item=findCourse();
+    if(!item)return;
+    const bars=stockLessonSeries(item.rows.slice(0,item.rows.findIndex(r=>r[0]===item.anchor)+1));
+    paintSession(host,bars,'ma',bars.length-1);
+  }
+  const findCourse=()=>series.find(s=>s.symbol.slice(2)===selected);
+  const observer=window.ResizeObserver?new ResizeObserver(paintPreview):null;
+  if(!observer)window.addEventListener('resize',paintPreview);
+  function paintCourse(){
+    const stock=findCourse(),box=$('practice');
+    observer?.disconnect();
+    if(!stock){
+      box.innerHTML=`<h2>用这只股票练看线</h2><p class="sub">这只股票暂时没有站内分步课。如果已有日线表格，可以直接在浏览器里画图。</p>
+        <ol><li>选择一段连续的历史日线，至少 21 个交易日。</li><li>把日期、开盘、最高、最低、收盘和成交量整理在同一张表上。</li><li>导入后逐日回放，观察前高和均线的位置。</li></ol>
+        <div class="actions"><a class="primary" href="#import">导入日线</a><a href="#guide/table">看表格教程 →</a></div>
+        <div class="hint">还没有数据？<a href="#guide/python">学习用 Python 获取行情</a>，或 <a href="../learn/#history/sectors">浏览细分行业案例</a>。</div>`;
+      return;
+    }
+    const r=stock.rows.find(row=>row[0]===stock.anchor);
+    box.innerHTML=`<div class="title"><h2>跟着日线练一次</h2><span class="tag">历史样本</span></div>
+      <p class="sub">${stock.name} · ${r[0]} · 收盘 ${(r[4]/100).toFixed(2)} 元</p>
+      <div class="chart-key"><span>MA5</span><span>MA10</span><span>MA20</span></div><div id="smallChart" class="plot"></div>
+      <div class="actions"><a class="primary" href="../learn/#history/${selected}/candle/${stock.anchor}">分步看线 →</a><button class="inline" id="useChart">导入这段行情</button><button class="inline" id="exportChart">导出 CSV ↓</button></div>
+      <p class="note">未复权，非实时。图中只画到案例日，完整文件含后续交易日。</p>`;
+    $('useChart').onclick=()=>practice(stock);
+    $('exportChart').onclick=()=>save(selected+'-'+r[0]+'.csv',exportRows(stock.rows),'text/csv;charset=utf-8');
+    observer?.observe($('smallChart'));paintPreview();
+  }
+  function paintNews(){
+    const el=$('recent');
+    el.replaceChildren();el.hidden=true;
+    if(!feed?.items)return;
+    const name=names[selected];
+    const found=feed.items.filter(r=>(r.code===selected||r.company===name||r.title?.includes(name))&&/^https?:\/\//i.test(r.url)).slice(0,4);
+    if(!found.length)return;
+    el.hidden=false;
+    const heading=document.createElement('h2');heading.textContent='近期收录 · '+name;el.append(heading);
+    for(const row of found){
+      const a=document.createElement('a');external(a,row.url);
+      a.textContent=row.date+'　'+row.title+' ↗';el.append(a);
+    }
+  }
+  function pick(code){
+    if(!/^\d{6}$/.test(code)||!Object.hasOwn(names,code))return;
+    selected=code;
+    $('ticker').value='';$('matches').hidden=true;
+    $('searchStatus').textContent='';
+    $('workbench').hidden=false;
+    const name=names[code],links=urls(code);
+    $('pickedScript').disabled=links.market==='BJ';
+    $('pickedScript').textContent=links.market==='BJ'?'北交所请用表格导入':'用所选股票 · '+name;
+    $('company').textContent=name;$('symbol').textContent=links.market+' '+code;
+    all('.quick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===code)));
+    all('.picked').forEach(b=>b.textContent=name+'（'+code+'）');
+    all('[data-tool]').forEach(a=>external(a,links[a.dataset.tool]));
+    $('prompt').value=`请只根据我提供的${name}（${code}）公开公告，先列公告标题、披露日和报告期。用新手听得懂的话解释发生了什么，拆开已确认的事实、管理层的判断和尚未确定的条件。涉及数字时列原值、单位、比较期和 PDF 页码，注明是单季度还是累计数。没有写明的就说未披露。最后列两个需要我回原文核实的问题。不要预测价格或给买卖指令。`;
+    $('sourcesForStock').replaceChildren();
+    for(const [key,title,source,path,guide] of actions){
+      const row=document.createElement('div');row.className='resource';
+      row.innerHTML=`<div class="resource-top"><div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></div>
+        <div><h3>${title}</h3><span>${source}</span></div>
+        <button aria-expanded="false" aria-controls="help-${key}">怎么用</button><a class="outline" aria-label="在${source}${title}">打开 <svg aria-hidden="true"><use href="#link"/></svg></a></div>
+        <p id="help-${key}" hidden>${guide}</p>`;
+      external(row.querySelector('a'),links[key]);
+      const trigger=row.querySelector('button'),p=row.querySelector('p');
+      trigger.onclick=()=>{p.hidden=!p.hidden;trigger.setAttribute('aria-expanded',String(!p.hidden));trigger.textContent=p.hidden?'怎么用':'收起';};
+      $('sourcesForStock').append(row);
+    }
+    paintCourse();paintNews();
+  }
+  function search(){
+    const key=$('ticker').value.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+    const list=$('matches');list.replaceChildren();list.hidden=true;
+    $('searchStatus').textContent='';
+    if(!key)return [];
+    const items=Object.keys(names).filter(k=>k.startsWith(key)||names[k].toLowerCase().includes(key)||catalog[k]?.[1]?.startsWith(key));
+    const rank=k=>k===key||names[k].toLowerCase()===key?0:catalog[k]?.[1]===key?1:2;
+    items.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
+    if(!items.length){$('searchStatus').textContent='索引未匹配，试试简称、完整代码或拼音首字母。下方仍是之前选择的股票。';return [];}
+    for(const code of items.slice(0,8)){
+      const b=document.createElement('button');b.type='button';
+      b.textContent=code+'　'+names[code];b.onclick=()=>pick(code);list.append(b);
+    }
+    list.hidden=false;return items;
+  }
+  $('ticker').oninput=search;
+  $('lookupStock').onsubmit=e=>{
+    e.preventDefault();const hits=search();
+    if(hits.length)pick(hits[0]);
+    else if(!$('ticker').value.trim())$('ticker').focus();
+  };
+  $('lookupStock').onkeydown=e=>{if(e.key==='Escape')$('matches').hidden=true;};
+  document.addEventListener('click',e=>{if(!$('lookupStock').contains(e.target))$('matches').hidden=true;});
+  document.addEventListener('focusin',e=>{if(!$('lookupStock').contains(e.target))$('matches').hidden=true;});
+  all('.quick button').forEach(b=>b.onclick=()=>pick(b.dataset.code));
+  $('copyTicker').onclick=()=>copy(selected);
+  $('copyPrompt').onclick=()=>copy($('prompt').value);
+  all('[data-copy]').forEach(b=>b.onclick=()=>copy($(b.dataset.copy).textContent));
+  all('[data-script]').forEach(b=>b.onclick=()=>save(b.dataset.script==='akCode'?'daily.py':'daily_pro.py',$(b.dataset.script).textContent+'\n','text/plain;charset=utf-8'));
+  all('[data-download]').forEach(b=>b.onclick=()=>{
+    const rows=sampleData();
+    if(rows)save('000665-2025.csv',exportRows(rows),'text/csv;charset=utf-8');
+    else notify('暂时无法读取示例，请刷新后重试。');
+  });
+  $('sample').onclick=()=>practice(null);
+  const os=value=>{
+    const win=value==='win',cmd=win?'.\\.venv\\Scripts\\python.exe':'.venv/bin/python';
+    $('install').textContent=(win?'py -3.12':'python3.12')+' -m venv .venv\n'+cmd+' -m pip install akshare==1.20.97';
+    $('runAk').textContent=cmd+' daily.py';
+    all('[data-os]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.os===value)));
+  };
+  all('[data-os]').forEach(b=>b.onclick=()=>os(b.dataset.os));
+  os('mac');
+  const template=$('akCode').textContent;
+  let scriptCode='000665';
+  function build(){
+    const a=$('fromDate'),b=$('toDate');
+    const invalid=!a.value||!b.value||!a.validity.valid||!b.validity.valid||a.value>=b.value;
+    const sym=urls(scriptCode).market.toLowerCase()+scriptCode;
+    $('buildName').textContent=names[scriptCode]+' · '+sym;
+    $('buildStatus').textContent=invalid?'请填入有效的起止日期，结束日期须晚于开始日期。':'需至少 21 个交易日，建议先取连续 3 至 6 个月。';
+    $('buildStatus').classList.toggle('error',invalid);
+    $('akCode').textContent=invalid?'日期填写完整后生成脚本。':template.replace('sz000665',sym).replace('20250101',a.value.replaceAll('-','')).replace('20250430',b.value.replaceAll('-',''));
+    all('[data-copy=akCode],[data-script=akCode]').forEach(el=>el.disabled=invalid);
+  }
+  $('fromDate').oninput=$('toDate').oninput=build;
+  $('preset').onclick=()=>{scriptCode='000665';$('fromDate').value='2025-01-01';$('toDate').value='2025-04-30';build();};
+  $('pickedScript').onclick=()=>{scriptCode=selected;build();};
+  build();
+  function route(initial=false){
+    const [page,topic]=location.hash.slice(1).split('/');
+    const key=['guide','stock','import'].includes(page)?page:'stock';
+    all('main>section').forEach(s=>s.hidden=s.id!==key);
+    all('.views a').forEach(a=>a.hash==='#'+key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+    const chapter=all('#how article').find(a=>a.id===topic)?.id||'phone';
+    all('#how article').forEach(a=>a.hidden=a.id!==chapter);
+    all('#lessons a').forEach(a=>a.hash==='#guide/'+chapter?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
+    $('matches').hidden=true;
+    if(key==='stock')paintPreview();
+    if(key==='import')lab.paint();
+    if(!initial||topic){
+      const target=key==='guide'&&topic&&innerWidth<=800?$('how'):document.querySelector('.views');
+      requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+    }
+  }
+  all('a[href^="https://"]').forEach(a=>external(a,a.href));
+  window.addEventListener('hashchange',()=>route());
+  route(true);
+  const json=async path=>{const r=await fetch(path);if(!r.ok)throw Error();return r.json();};
+  Promise.allSettled([json('../learn/names.json'),json('issuers.json'),json('../learn/history.json?v=5')]).then(([n,ids,h])=>{
+    if(n.value?.['000665'])names=n.value;
+    if(ids.value?.['000665'])catalog=ids.value;
+    if(Array.isArray(h.value))series=h.value;
+    const wanted=location.hash.match(/^#stock\/(\d{6})$/)?.[1];
+    const input=$('ticker').value;
+    pick(wanted&&Object.hasOwn(names,wanted)?wanted:selected);
+    if(input){$('ticker').value=input;search();}
+    if(!n.value||!ids.value||!series.length)$('searchStatus').textContent='部分索引或示例未载入，显示可用工具。请刷新重试。';
+    all('#sample,[data-download]').forEach(b=>b.disabled=!series.length);
+  });
+  json('../data/feed.json').then(data=>{feed=data;paintNews();}).catch(()=>{});
+})();
