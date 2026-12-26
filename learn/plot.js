@@ -57,6 +57,7 @@ function paintSession(host,bars,mode,anchor){
   });
   if(mode==='ma'){path('ma5',y,ochre);path('ma10',y,purple);path('ma20',y,blue);}
   if(bands){path('upper',y,ochre);path('ma20',y,purple);path('lower',y,blue);}
+  if(level||mode==='volume')svg+='<g class="day-overlay">';
   if(level){
     for(const [p,caption,ink] of [[last.top,'前高',ochre],[last.bottom,'前低',blue]]){
       line(x0,y(p),x1,y(p),ink,dash);tag(0,y(p)+3,caption+' '+p.toFixed(2),ink);
@@ -68,6 +69,7 @@ function paintSession(host,bars,mode,anchor){
     text(at(n-6)-step/2-4,base+3,'前 5 日均量','end',ochre);
     rect(at(n-6)-step/2,volBase-volHeight,5*step,volHeight,ochre,'opacity=".08"');
   }
+  if(level||mode==='volume')svg+='</g>';
   if(osc){
     const type=mode==='macd',kdj=mode==='kdj';
     const vals=view.flatMap(v=>type?[v.hist,v.dif,v.dea]:kdj?[v.k,v.d,v.j]:[v.rsi]).filter(Number.isFinite);
@@ -95,11 +97,13 @@ function paintSession(host,bars,mode,anchor){
   // A small end marker locates the last disclosed close without hiding the wick.
   svg+=`<circle cx="${at(n-1)}" cy="${y(last.c)}" r="3" stroke="var(--card)" stroke-width="1.4" fill="${color(last.c-last.o)}"/>`;
   const day=d=>d.slice(5).replace('-','/');
+  svg+='<g class="date-axis">';
   for (const i of (compact?[0,Math.floor(n/3),Math.floor(2*n/3),n-1]:[0,.2,.4,.6,.8,1].map(f=>Math.floor(f*(n-1))))){
     text(i===n-1?x1:i===0?x0:at(i),H-7,day(view[i].date),i===n-1?'end':i===0?'start':'middle');
   }
+  svg+='</g>';
   host.innerHTML=`<svg role="img" aria-label="截至 ${last.date} 的日 K 线和成交量，最近 ${n} 个交易日" viewBox="0 0 ${w} ${H}">${svg}</svg>`;
-  return {x0,step,first,n};
+  return {x0,x1,step,first,n,y,pxBottom,w,H,mode,vy,volBase,volHeight};
 }
 
 // Zoom to that day's high/low; place the four labels apart even for a doji.

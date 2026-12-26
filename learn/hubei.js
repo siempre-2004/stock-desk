@@ -18,7 +18,7 @@ function hubeiSessions(host,samples){
       ${['2025','2026'].map(y=>`<b>${y} 年</b><div class="hb-months">
         ${[...months].filter(([m])=>m.startsWith(y)).flatMap(([,rows])=>rows).map(r=>`<button data-day="${r[0]}"><small>${r[0].slice(5)}</small>${(r[2]/100).toFixed(2)} 元</button>`).join('')}
       </div>`).join('')}
-      <p>2026 年 12 月仅统计到 25 日。如果买在月内其他交易日，可用下方日期框切换。</p>
+      <p>2026 年 12 月仅统计到 25 日。如果买在月内其他交易日，可关闭此页后在图下方切换日期。</p>
     </details>`;
   return (stock,day)=>{
     host.hidden=stock.symbol!=='sz000665';

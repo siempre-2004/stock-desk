@@ -1,20 +1,30 @@
 (() => {
   'use strict';
-  const date = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  const renderDate=()=>{document.getElementById('today').textContent=date.format(new Date()).replace('日','日  ')};
-  renderDate();
-  setInterval(renderDate,30000);
+  const directory=document.getElementById('course-sheet');
+  const currentLabel=document.getElementById('current-course');
+  attachSheet(directory,document.getElementById('course-open'));
+  directory.addEventListener('click',event=>{
+    const link=event.target.closest('.lessons a');
+    if(!link)return;
+    directory.close();
+    if(link.hasAttribute('aria-current')){
+      event.preventDefault();
+      window.scrollTo(0,0);
+    }
+  });
   const links=[...document.querySelectorAll('.lessons a')];
   const lessons=[...document.querySelectorAll('.lesson')];
-  function route(initial=false){
+  function route(){
     const active=links.find(a=>a.hash===location.hash.split("/")[0])||links[0];
     const current=active.hash.slice(1);
     links.forEach(a=>a===active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
     lessons.forEach(el=>{el.hidden=el.id!==current;});
-    if(initial)window.scrollTo(0,0);
-    else document.querySelector('.lessons').scrollIntoView({block:'start'});
+    currentLabel.textContent=active.dataset.label;
+    document.title=active.dataset.label+' · 新手学堂 · Stock Desk';
+    document.querySelectorAll('dialog[open].sheet-modal').forEach(el=>el.close());
+    window.scrollTo(0,0);
   }
-  route(true);
+  route();
   window.addEventListener('hashchange',()=>route());
   const feedback=document.querySelector('.quiz p');
   const choose=(buttons,b)=>buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));

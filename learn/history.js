@@ -20,7 +20,7 @@
   const getNote=s=>caseNotes[s.symbol+'-'+s.anchor]||caseNotes[s.symbol];
   const group=i=>i<4?0:i<8?1:2;
   let category=0;
-  let replay,markHubei;
+  let replay,markHubei,openCases,inspect;
   function showCards(){
     const query=$('#hs-find').value.trim().normalize('NFKC').toLowerCase();
     let matches=0;
@@ -35,29 +35,49 @@
   }
   function mount(){
     root.innerHTML=`
-      <div class="hs-picker">
-        <div class="hs-groups" role="group" aria-label="案例分组">
-          <button data-category="0">入门四课</button><button data-category="1">热点对照</button><button data-category="2">细分行业</button>
+      <dialog id="case-sheet" class="sheet-modal" aria-labelledby="case-title">
+        <div class="sheet-head"><h2 id="case-title">选择股票案例</h2><button class="sheet-close" aria-label="关闭股票案例" autofocus></button></div>
+        <div class="sheet-body">
+          <div class="hs-find"><label><svg aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="hs-find" maxlength="32" autocomplete="off" placeholder="名称、代码或形态" aria-label="在案例中搜索股票、代码和形态"></label>
+            <button id="hs-recall" aria-expanded="false">查旧股票</button>
+          </div>
+          <div id="hs-local" hidden></div>
+          <div class="hs-groups" role="group" aria-label="案例分组">
+            <button data-category="0">入门四课</button><button data-category="1">热点对照</button><button data-category="2">细分行业</button>
+          </div>
+          <p id="hs-none" hidden>案例库里没有匹配项。<button data-clear>清除搜索</button></p>
+          <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}">
+            <span class="case-info"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span>
+              <small>${s.rows.length>300?'四段走势 · 2025 至 2026':getNote(s).skill+' · '+s.anchor.replaceAll('-','.')}</small></span>
+            ${caseLine(s)}
+            <svg class="case-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+          </button>`).join('')}</div>
+          <small class="sheet-note">小图为截至案例日的历史收盘走势，最多展示 30 个交易日。</small>
         </div>
-        <div class="hs-find"><input type="search" id="hs-find" maxlength="32" autocomplete="off" placeholder="搜股票、代码、形态" aria-label="在案例中搜索股票、代码和形态"><button id="hs-recall" aria-expanded="false">查旧股票</button></div>
-      </div>
-      <div id="hs-local" hidden></div>
-      <p id="hs-none" hidden>案例库里暂时没有这只股票。<button data-clear>清除搜索</button></p>
-      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${s.rows.length>300?'四段走势 · 2025 至 2026':getNote(s).skill+' · '+s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
-      <div id="hb-days" hidden></div>
-      <div class="hs-bar" role="group" aria-label="看线步骤">${labels.map((s,i)=>`<button data-stage="${i}" title="${names[i]}"><b>${i+1}</b>${s}</button>`).join('')}</div>
+      </dialog>
+      <dialog id="day-sheet" class="sheet-modal" aria-labelledby="day-title">
+        <div class="sheet-head"><h2 id="day-title">湖北广电 · 历史片段</h2><button class="sheet-close" aria-label="关闭历史片段" autofocus></button></div>
+        <div class="sheet-body"><div id="hb-days" hidden></div></div>
+      </dialog>
       <div class="hs-grid">
         <div class="hs-board">
-          <div class="hs-cap"><div><h2 id="hs-name"></h2><span id="hs-code"></span></div><span class="hs-historic">历史日线 · 不复权</span></div>
-          <div class="hs-time">
-            <button id="hs-earlier" aria-label="前一交易日">‹</button><select id="hs-days" aria-label="选择复盘起点"></select><button id="hs-later" aria-label="后一交易日">›</button>
-            <button id="hs-reset">回到案例日</button>
+          <div class="hs-cap"><div><h2 id="hs-name"></h2><span id="hs-code"></span></div>
+            <button id="case-open" aria-haspopup="dialog" aria-controls="case-sheet"><svg aria-hidden="true"><use href="#search"/></svg>换股票</button>
           </div>
           <div id="hs-values"></div>
+          <div class="hs-bar" role="group" aria-label="看线步骤">${labels.map((s,i)=>`<button data-stage="${i}" title="${names[i]}">${s}</button>`).join('')}</div>
           <div id="hs-tabs" role="group" aria-label="在本段行情切换指标">${Object.entries(tools).map(([v,n])=>`<button data-indicator="${v}">${n}</button>`).join('')}</div>
           <div id="hs-legend"></div>
-          <div id="hs-chart" tabindex="0" role="group" aria-label="日线图，按左右键切换复盘起点"></div>
+          <div id="hs-chart" tabindex="0" role="group" aria-label="历史日线图，按住横移查看行情，按左右键切换复盘起点"></div>
+          <div class="hs-time">
+            <button id="hs-earlier" aria-label="前一交易日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <label class="hs-date"><svg aria-hidden="true"><use href="#calendar"/></svg><span id="hs-day-label"></span><select id="hs-days" aria-label="选择复盘起点"></select></label>
+            <button id="hs-later" aria-label="后一交易日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button id="hs-reset">回到案例日</button>
+          </div>
           <div class="hs-caption" id="hs-caption"></div>
+          <button id="day-open" aria-haspopup="dialog" aria-controls="hb-days" hidden>四段历史走势与每月高点 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
         <div class="hs-panel" id="hs-lesson"></div>
         <section id="hs-replay" hidden></section>
@@ -78,10 +98,25 @@
         </div>
       </details>`;
     all('.hs-refs a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
-    $('#hs-find').oninput=showCards;
+    $('#hs-find').oninput=()=>{
+      if(!$('#hs-local').hidden)$('#hs-recall').click();
+      showCards();
+    };
     markHubei=hubeiSessions($('#hb-days'),samples);
     replay=makeReplay($('#hs-replay'),$('#hs-docs'));
     oldStockLookup($('#hs-local'),$('#hs-recall'),samples);
+    const library=$('#case-sheet');
+    openCases=attachSheet(library,$('#case-open'),()=>{
+      category=group(samples.indexOf(stock));
+      $('#hs-find').value='';
+      showCards();
+    });
+    attachSheet($('#day-sheet'),$('#day-open'));
+    library.addEventListener('close',()=>{
+      if(!$('#hs-local').hidden)$('#ls-close').click();
+      if(location.hash==='#history/lookup')saveLocation();
+    });
+    library.addEventListener('click',e=>{if(e.target.closest('#ls-list a'))library.close();});
     root.addEventListener('click',event=>{
       const b=event.target.closest('button');
       if(!b||b.disabled)return;
@@ -92,20 +127,18 @@
         if(stock!==target)choose(target);
         setDay(stock.rows.findIndex(r=>r[0]===t.day),true);
         $('#hb-days details').open=false;
-        $('#hb-days').scrollIntoView({block:'start'});
+        $('#day-sheet').close();focusChart();
         return;
       }
       if(t.category!=null||t.clear!=null){
         $('#hs-find').value='';
-        if(t.category!=null){
-          const index=samples.findIndex((s,i)=>group(i)===Number(t.category));
-          if(index>=0&&group(samples.indexOf(stock))!==Number(t.category)){choose(samples[index]);saveLocation();return;}
-        }
+        if(t.category!=null)category=Number(t.category);
         showCards();return;
       }
       if(t.case!=null){
+        library.close();
         choose(samples[Number(t.case)]);
-        saveLocation();return;
+        saveLocation();focusChart();return;
       }
       if(t.practice!=null){
         if(step!==4)go(4);$('#hs-replay').scrollIntoView();return;
@@ -138,11 +171,7 @@
     });
     $('#hs-days').onchange=e=>setDay(Number(e.target.value));
     const host=$('#hs-chart');
-    host.onclick=e=>{
-      if(!geometry||step===4)return;
-      const i=Math.floor((e.clientX-host.getBoundingClientRect().left-geometry.x0)/geometry.step);
-      if(i>=0&&i<geometry.n&&geometry.first+i>=20)setDay(geometry.first+i);
-    };
+    inspect=chartReader(host,()=>({geometry,series,step}),showQuote,setDay);
     host.onkeydown=e=>{
       if(step===4)return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
@@ -153,7 +182,7 @@
     else window.addEventListener('resize',()=>{if(series)paint();});
   }
   function focusChart(){
-    if(root.querySelector('.hs-bar').getBoundingClientRect().top<0)root.querySelector('.hs-bar').scrollIntoView();
+    if($('.hs-board').getBoundingClientRect().top<0)window.scrollTo(0,0);
   }
   function choose(candidate){
     stock=candidate||samples[0];
@@ -198,8 +227,24 @@
     render();
   }
   function paint(){
+    inspect.reset();
     geometry=paintSession($('#hs-chart'),series,mode,start);
     if(step===4)$('#hs-caption').textContent=(geometry.first>start?'复盘起点已在画面左侧之外。':'竖虚线标出起点。')+'未揭晓的交易日不会参与绘图或指标计算。';
+  }
+  function showQuote(r,preview=false){
+    const cls=r.change>0?'hs-red':r.change<0?'hs-green':'';
+    const stats=[['开盘',r.o],['最高',r.h],['最低',r.l],['昨收',r.prev],['量 / 万股',r.v]];
+    $('#hs-values').innerHTML=`<div class="hs-price"><strong class="${cls}">${F(r.c)}</strong><b class="${cls}">${r.change==null?'—':pct(r.change)}</b>
+      <span>${r.date} 收盘<small>${preview?'查阅中':'历史日线'} · 不复权</small></span></div>
+      <div class="hs-stats">${stats.map(([k,v])=>`<span>${k}<b>${v==null?'—':F(v)}</b></span>`).join('')}</div>`;
+    const amount=v=>Number.isFinite(v)?F(v):'—';
+    let legend='';
+    if(mode==='volume')legend=r.base?'前 5 日均量 '+F(r.base)+' 万股　当日为均量的 '+F(r.v/r.base)+' 倍':'此前交易日不足 5 天';
+    if(mode==='levels')legend='前 20 日　前高 '+amount(r.top)+'　前低 '+amount(r.bottom);
+    if(step===4)legend='复盘起点 '+lessonDay().date+'　已揭晓 '+(shown-start)+' 个交易日';
+    if(step===3)legend=indicators[mode].map(([key,title],i)=>`<span class="hs-ink${mode==='rsi'?1:i}">${title} ${amount(r[key])}</span>`).join('');
+    $('#hs-legend').innerHTML=legend;
+    $('#hs-legend').hidden=!legend;
   }
   function render(){
     series=stockLessonSeries(stock.rows.slice(0,shown+1));
@@ -210,19 +255,11 @@
     $('#hs-earlier').disabled=start===20;
     $('#hs-later').disabled=start===stock.rows.length-1;
     $('#hs-days').value=start;
-    const cls=r.change>0?'hs-red':r.change<0?'hs-green':'';
-    $('#hs-values').innerHTML=`<div class="hs-price"><strong class="${cls}">${F(r.c)}</strong><b class="${cls}">${pct(r.change)}</b><span>${r.date} 收盘</span></div>
-      <div class="hs-stats">${[['开盘',r.o],['最高',r.h],['最低',r.l],['昨收',r.prev],['量 / 万股',r.v]].map(([k,v])=>`<span>${k}<b>${F(v)}</b></span>`).join('')}</div>`;
-    let legend={
-      candle:'实体看开收，影线看高低。红色为阳线，绿色为阴线。',
-      volume:'前 5 日均量 '+F(r.base)+' 万股　今天是均量的 '+F(r.v/r.base)+' 倍',
-      levels:'前 20 日　前高 '+F(r.top)+'　前低 '+F(r.bottom),
-      review:'复盘起点 '+lessonDay().date+'　已揭晓 '+(shown-start)+' 个交易日'
-    }[mode];
-    if(step===3)legend=indicators[mode].map(([key,title],i)=>`<span class="hs-ink${mode==='rsi'?1:i}">${title} ${F(r[key])}</span>`).join('');
-    $('#hs-legend').innerHTML=legend;
-    if(step!==4)$('#hs-caption').textContent='点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
-    if(step!==4)$('#hs-caption').insertAdjacentHTML('afterbegin','<button class="hs-open-lesson">看讲解与练习 ↓</button>');
+    $('#hs-day-label').textContent=lessonDay().date.replaceAll('-','.');
+    $('#hs-reset').hidden=start===origin&&step===0;
+    showQuote(r);
+    if(step!==4)$('#hs-caption').innerHTML='<span>长按滑动查价，轻点切换日期。</span><button class="hs-open-lesson">看讲解 ↓</button>';
+    $('#day-open').hidden=stock.symbol!=='sz000665';
     markHubei(stock,lessonDay().date);
     replay.update(stock,samples,start,shown,step);
     paint();lesson();
@@ -245,7 +282,7 @@
     const body=q&&a==null&&step!==3?`<details><summary>看计算提示</summary>${extra}</details>`:extra;
     const jump=step===0?'<div class="hs-actions"><button data-practice>按买入价复盘 ↓</button>'+(!$('#hs-docs').hidden?'<button data-evidence>当时的资料 ↓</button>':'')+(start>20?'<button data-yesterday>退回前一天</button>':'')+'</div>':'';
     guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${jump}${inset}${choices}${body}
-        ${step===3?'<p class="hs-tip">可以在图上方切换五种指标，日期保持不变。</p>':''}
+        ${step===3?'<p class="hs-tip">在图上方切换指标，日期保持不变。</p>':''}
         <div class="hs-controls">${step?'<button data-backward>上一步</button>':'<a class="hs-jump" href="#chart">先学基础</a>'}
           <button data-forward class="hs-primary">下一步 · ${labels[step+1]} →</button></div>`;
   }
@@ -283,10 +320,11 @@
     const [,code,requested,chosenDate]=location.hash.split('/');
     if(code==='lookup'){
       choose(samples[0]);
+      openCases();
       if($('#hs-local').hidden)$('#hs-recall').click();
       $('#hs-local').scrollIntoView({block:'start'});return;
     }
-    if(code==='sectors'){choose(samples[8]);return;}
+    if(code==='sectors'){choose(samples[8]);openCases();return;}
     const match=samples.filter(s=>s.symbol.slice(2)===code);
     choose(match.find(s=>s.rows.some(r=>r[0]===chosenDate))||match[0]);
     const dateIndex=stock.rows.findIndex(v=>v[0]===chosenDate);
@@ -306,7 +344,8 @@
       if(!Array.isArray(data)||!data.length||!data.every(s=>getNote(s)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&
         s.rows.length>25&&s.rows.every(([dt,...vs])=>/^\d{4}-\d\d-\d\d$/.test(dt)&&vs.length===5&&vs.every(v=>Number.isSafeInteger(v)&&v>0))&&
         s.rows.findIndex(r=>r[0]===s.anchor)>=20))throw Error('Invalid history');
-      samples=data;mount();fromHash();
+      samples=data;mount();
+      if(root.closest('.lesson').hidden)choose(samples[0]);else fromHash();
       window.addEventListener('hashchange',sync);
     }catch(error){
       console.error(error);

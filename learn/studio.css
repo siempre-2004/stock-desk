@@ -19,37 +19,6 @@ html[data-theme=dark] :is(.lesson,.lessons){
   --segment-on:color-mix(in srgb,var(--ink) 17%,var(--card));
   --field-shadow:0 1px 5px #0003,inset 0 0 0 .6px #ffffff18;
 }
-.lessons{
-  display:flex;
-  flex-wrap:nowrap;
-  gap:clamp(20px,3.8vw,56px);
-  padding:0;
-  margin-bottom:22px;
-  border-bottom:1px solid var(--line);
-  overflow-x:auto;
-  scrollbar-width:none;
-  scroll-margin-top:74px;
-  overscroll-behavior-inline:contain;
-}
-.lessons::-webkit-scrollbar{display:none}
-.lessons a,.lessons a:hover,.lessons a[aria-current]{
-  position:relative;
-  border-radius:0;
-  padding:11px 1px 15px;
-  flex-shrink:0;
-  background:none;
-  color:var(--muted);
-  font-size:15px;
-  letter-spacing:-.015em;
-  font-weight:520;
-}
-.lessons a:hover,.lessons a[aria-current]{color:var(--ink)}
-.lessons a[aria-current]{font-weight:680}
-.lessons a[aria-current]::after{
-  position:absolute;bottom:0;left:1px;right:1px;content:"";
-  height:2px;border-radius:4px;background:currentColor;
-}
-.lessons a:focus-visible{outline-offset:-3px}
 .lesson{gap:18px;scroll-margin-top:78px}
 .lesson :is(button,input,select,textarea){accent-color:var(--brand);-webkit-tap-highlight-color:transparent}
 .lesson button,.lessons a{transition:background .15s,color .15s,box-shadow .15s,opacity .15s}
@@ -128,55 +97,9 @@ html[data-theme=dark] :is(.lesson,.lessons){
 }
 .lesson #realLab :is(input,textarea):focus{outline:2px solid var(--brand);outline-offset:1px}
 .lesson #realLab :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
-.lesson #realLab .hs-find input{
-  background:var(--silver);padding:9px 13px;border-radius:12px;width:clamp(248px,26vw,360px)
-}
-#realLab .hs-picker{margin-bottom:16px}
-#realLab .hs-groups{border-radius:13px;background:var(--silver);padding:3px;gap:2px}
-.lesson #realLab .hs-groups button,.lesson #realLab .hs-groups button:hover:not(:disabled){
-  min-height:34px;background:none;border:none;color:var(--prose);padding:6px 17px;border-radius:10px;font-weight:530;
-}
-.lesson #realLab .hs-groups button[aria-pressed=true],
-.lesson #realLab .hs-groups button[aria-pressed=true]:hover{
-  background:var(--segment-on);color:var(--ink);font-weight:640;box-shadow:var(--field-shadow);
-}
 .lesson #realLab #hs-recall,.lesson #realLab #hs-reset,.lesson #realLab .hs-to-plot,
 .lesson #realLab .hs-open-lesson,.lesson #realLab .rp-head button{
   color:var(--brand);padding-inline:6px;background:none;border-color:transparent;font-weight:550;
-}
-.lesson #realLab #hs-recall[aria-expanded=true]{background:var(--tint)}
-#realLab .hs-cases{gap:10px}
-.lesson #realLab .hs-cases button{
-  background:var(--card);padding:17px 19px;border:0;border-radius:16px;
-  color:var(--ink);box-shadow:none;
-}
-.lesson #realLab .hs-cases button:hover:not(:disabled){box-shadow:0 0 0 1px var(--brand) inset}
-.lesson #realLab .hs-cases button[aria-pressed=true]{
-  background:var(--action);color:var(--on-action);box-shadow:none;
-}
-.lesson #realLab .hs-cases button strong{font-size:17px;font-weight:630;letter-spacing:-.02em;color:inherit}
-.lesson #realLab .hs-cases button span{font-size:12px;letter-spacing:.015em}
-.lesson #realLab .hs-cases button small{text-wrap:balance;font-variant-numeric:proportional-nums}
-.lesson #realLab .hs-cases button :is(span,small){color:var(--muted)}
-.lesson #realLab .hs-cases button[aria-pressed=true] :is(span,small){color:var(--on-action);opacity:.84}
-#realLab .hs-bar{
-  gap:0;margin:23px auto 13px;
-  background:none;scroll-margin-top:74px;max-width:980px;
-}
-#realLab .hs-bar:before{display:none}
-.lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),
-.lesson #realLab .hs-bar button[aria-pressed=true]{
-  background:none;color:var(--muted);padding:7px;justify-self:stretch;
-  font-size:15px;font-weight:550;position:relative;gap:8px;
-  border:0;border-radius:0;
-}
-.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{color:var(--brand)}
-.lesson #realLab .hs-bar button[aria-pressed=true]{font-weight:650}
-.lesson .hs-bar button b{background:var(--silver);color:var(--muted);font-size:12px;font-weight:550;width:23px;height:23px}
-.lesson .hs-bar button[aria-pressed=true] b{color:#fff;background:#0763ee}
-.lesson #realLab .hs-bar button+button:before{
-  content:"";position:absolute;left:0;top:50%;width:6px;height:6px;
-  border:solid var(--muted);border-width:1px 1px 0 0;transform:translate(-50%,-50%) rotate(45deg);opacity:.5;
 }
 
 /* Historical chart and explanation */
@@ -237,9 +160,9 @@ html[data-theme=dark] :is(.lesson,.lessons){
 .lesson #fundLab .fl-next,.lesson #fundLab .fl-next:hover{
   background:var(--action);color:var(--on-action);border:0;border-radius:99px;
 }
-.lesson #fundLab :is(.fl-steps,.fl-options){background:var(--secondary)}
-.lesson #fundLab :is(.fl-steps,.fl-options) button{color:var(--muted)}
-.lesson #fundLab :is(.fl-steps,.fl-options) button[aria-pressed=true]{background:var(--segment-on);color:var(--ink);box-shadow:var(--field-shadow)}
+.lesson #fundLab :is(.fl-steps,.fl-options){background:none;border-radius:0;padding:0}
+.lesson #fundLab :is(.fl-steps,.fl-options) button{color:var(--muted);background:none;min-height:40px;border-radius:0}
+.lesson #fundLab :is(.fl-steps,.fl-options) button[aria-pressed=true]{background:none;color:var(--brand);box-shadow:none}
 .lesson #fundLab .fl-track{background:var(--line)}
 .lesson #fundLab .fl-track i{background:color-mix(in srgb,var(--brand) 40%,var(--line))}
 .lesson #fundLab .fl-track:last-of-type i{background:var(--brand)}
@@ -254,8 +177,14 @@ html[data-theme=dark] :is(.lesson,.lessons){
 .lesson #riskLab .rk-dot{background:var(--card);border-color:var(--brand)}
 .lesson #riskLab .rk-dot[style*="#985510"]{border-color:var(--warning)}
 .lesson #chainLab{--cl-soft:var(--muted);--cl-accent:var(--brand)}
-.lesson #chainLab .cl-tabs{background:var(--secondary)}
-.lesson #chainLab .cl-tabs button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+.lesson #chainLab .cl-tabs{background:none;padding:0;border-radius:0}
+.lesson #chainLab .cl-tabs button{min-height:44px;background:none;color:var(--muted)}
+.lesson #chainLab .cl-tabs button[aria-pressed=true]{background:none;color:var(--ink);box-shadow:none}
+.lesson :is(#chainLab .cl-tabs,#fundLab .fl-steps){border-bottom:1px solid var(--line)}
+.lesson :is(#chainLab .cl-tabs,#fundLab .fl-steps) button[aria-pressed=true]{position:relative;font-weight:650;color:var(--ink)}
+.lesson :is(#chainLab .cl-tabs,#fundLab .fl-steps) button[aria-pressed=true]:after{
+  content:"";position:absolute;bottom:-1px;left:calc(50% - 11px);width:22px;height:3px;border-radius:2px;background:var(--brand)
+}
 .lesson #chainLab .cl-node{background:var(--secondary);border-color:transparent}
 .lesson #chainLab .cl-node.cl-active{background:var(--tint);border-color:transparent;box-shadow:none}
 .lesson #chainLab .cl-node:hover{border-color:var(--brand)}
@@ -275,30 +204,13 @@ html[data-theme=dark] #lessonChart .kc-plot :is(polyline,rect:not([fill^="var("]
 html[data-theme=dark] #lessonChart .kc-plot rect[rx="5"]{fill:#065eea}
 
 @media(max-width:1060px){
-  .lessons{justify-content:space-between;gap:12px}
-  .lessons a,.lessons a[aria-current],.lessons a:hover{font-size:14px}
-  .lesson #realLab .hs-cases button{padding:14px}
   #realLab .hs-stats b{font-size:15px}
   #realLab .hs-grid{gap:12px}
 }
 @media(max-width:800px){
   .lesson,.lessons{--sheet-radius:19px}
-  .lessons{
-    display:grid;grid-template-columns:repeat(4,1fr);
-    gap:2px 6px;padding:0 0 10px;margin-bottom:16px;
-  }
-  .lessons a,.lessons a:hover,.lessons a[aria-current]{padding:10px 0;border-radius:10px;line-height:1.55}
-  .lessons a[aria-current]{color:var(--brand);background:var(--tint)}
-  .lessons a[aria-current]::after{display:none}
-  #realLab .hs-picker{margin-bottom:11px}
-  #realLab .hs-cases{gap:7px}
-  #realLab .hs-bar{margin:11px 0 7px}
-  .lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{min-height:44px;font-size:14px;padding-inline:0;gap:4px}
-  .lesson #realLab .hs-bar button+button:before{width:5px;height:5px}
   #realLab .hs-grid{display:grid;grid-template-columns:minmax(0,1fr)}
   .lesson #realLab .hs-panel{margin-top:0}
-  .lesson #realLab .hs-groups button,.lesson #realLab .hs-groups button:hover:not(:disabled){padding:7px 8px}
-  .lesson #realLab .hs-find input{width:auto}
   #realLab .hs-cap{flex-wrap:wrap;gap:4px 8px}
   #realLab .hs-price{margin-bottom:13px;gap:9px;flex-wrap:wrap}
   #realLab .hs-price span{font-size:12px}
@@ -312,17 +224,6 @@ html[data-theme=dark] #lessonChart .kc-plot rect[rx="5"]{fill:#065eea}
 }
 @media(max-width:555px){
   .lesson,.lessons{--gutter:16px}
-  .lessons{margin-bottom:12px;gap:1px 3px}
-  .lesson #realLab .hs-cases button{padding:11px 12px;border-radius:13px}
-  .lesson #realLab .hs-cases button strong{font-size:15px}
-  .lesson #realLab .hs-cases button :is(small,span){font-size:11.5px}
-  .lesson #realLab .hs-cases button span{margin-left:2px;letter-spacing:0}
-  .lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{font-size:13px}
-  .lesson #realLab .hs-bar button:first-child{text-indent:-4px}
-  .lesson #realLab .hs-bar button[aria-pressed=true]::after{
-    content:"";position:absolute;inset:auto 25% 0;height:2px;
-    background:currentColor;border-radius:3px;
-  }
   #realLab .hs-stats b{font-size:14px}
   #realLab .hs-stats span{font-size:12px}
   #realLab .hs-historic,#realLab #hs-code{font-size:12px}
@@ -335,10 +236,6 @@ html[data-theme=dark] #lessonChart .kc-plot rect[rx="5"]{fill:#065eea}
 }
 @media(max-width:380px){
   .lesson,.lessons{--gutter:13px}
-  .lessons a,.lessons a[aria-current],.lessons a:hover{font-size:13px}
-  .lesson #realLab .hs-cases button{padding:10px 8px}
-  .lesson #realLab .hs-cases button strong{font-size:14px}
-  .lesson #realLab .hs-cases button :is(small,span){font-size:10.5px}
   #realLab .hs-stats b{font-size:12px}
   #realLab .hs-historic,#realLab #hs-code{font-size:11px}
   #realLab .hs-price strong{font-size:26px}

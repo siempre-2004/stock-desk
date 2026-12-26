@@ -7,7 +7,9 @@
 .kinds{gap:1px}
 .kinds button,#filters button{letter-spacing:0;border-radius:22px;font-weight:540;color:var(--muted);justify-content:center;min-height:40px}
 .kinds button:hover,#filters button:hover{background:var(--tray);color:var(--ink)}
-.kinds button[aria-pressed=true],#filters button[aria-pressed=true]{background:var(--action);color:var(--on-action);font-weight:550}
+.kinds button[aria-pressed=true],#filters button[aria-pressed=true]{background:none;color:var(--ink);font-weight:660;position:relative}
+.kinds button[aria-pressed=true]::after,#filters button[aria-pressed=true]::after{position:absolute;content:"";bottom:0;left:calc(50% - 12px);width:24px;height:3px;background:var(--brand);border-radius:2px}
+.kinds button:hover,#filters button:hover{background:none;color:var(--brand)}
 .feed-filter .feed-search{border-radius:15px;box-shadow:0 0 0 1px var(--edge);background:var(--card);border:0}
 .feed-search:focus-within{box-shadow:0 0 0 2px var(--brand)}
 .feed-search input{height:44px;background:transparent}
