@@ -71,9 +71,14 @@
         <h3>先看开盘和收盘</h3>
         <p>粗的部分叫实体。本图里收盘高于开盘画红色，低于开盘画绿色。上下两根细线的端点是当天的最高价和最低价。</p>
         <h3>再和昨天收盘比</h3>
-        <p>试着点第 42 天。股价从开盘的 14.28 元跌到 14.02 元，却仍比昨天收盘的 13.78 元高。所以收了阴线，当天还涨了 1.74%。</p>
+        <p class="full-only">试着点第 42 天。股价从开盘的 14.28 元跌到 14.02 元，却仍比昨天收盘的 13.78 元高。所以收了阴线，当天还涨了 1.74%。</p>
+        <p class="replay-only">如果收盘低于开盘，却高于昨天收盘，就会出现阴线和正涨幅同时出现的情况。回放时可以试着找一天这样的例子。</p>
         <h3>最后看一段时间</h3>
         <p>打开 MA5 和 MA10，比较最近 5 天和 10 天的平均收盘价。短均线反应更快，两条线都只能描述已经发生的变化。</p>
+        <div class="replay-only">
+          <h3>留一句能验证的判断</h3>
+          <p>比如“下一天收盘仍会高于今天的 5 日均线”。先记下今天的均线数值，揭晓后用新收盘价比较。多试几次，看看相同形态会不会给出不同结果。</p>
+        </div>
         <a class="next" href="#practice">试试量价练习 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </aside>
     </section>
@@ -119,7 +124,25 @@
       </aside>
     </section>
     <section class="lesson" id="cost" aria-label="被套与回本">
-      <div class="sheet" id="costLab"></div>
+      <div>
+        <div class="sheet" id="costLab"></div>
+        <div class="sheet case-study">
+          <h2>先遮住盈亏，再看两家公司</h2>
+          <p>假设你买入两家公司的理由，都是它们拿到了一笔大订单。几个月后，出现了两份新公告。</p>
+          <div class="compare">
+            <div><h3>甲公司</h3><p>客户取消了订单，合同已经解除。公司暂时没有披露替代订单。</p><strong hidden>你的持仓亏损 20%</strong></div>
+            <div><h3>乙公司</h3><p>第一批产品已经交付，客户按合同付了款。第二批仍在排产。</p><strong hidden>你的持仓盈利 8%</strong></div>
+          </div>
+          <h3>哪家公司的原买入理由已经失效？</h3>
+          <div class="case-buttons"><button>甲公司</button><button>乙公司</button><button>两家都失效</button></div>
+          <div id="caseResult" role="status" hidden>
+            <p></p>
+            <p>揭开盈亏后，你会改变答案吗？如果很想把赚钱的那只卖了，留着亏钱的那只等回本，试着写出支持这一选择的新证据。投资者倾向于过早兑现盈利、很久不愿面对亏损的现象，叫作<strong>处置效应</strong>。</p>
+            <p>这道题只判断一条理由是否成立。要比较两家公司的价值，还缺少利润率、现金流、负债和当前估值等信息。</p>
+            <button type="button" id="resetCase">重新遮住盈亏</button>
+          </div>
+        </div>
+      </div>
       <aside class="guide">
         <h2>跌了 20%，要涨多少才能回本？</h2>
         <p>从 12.50 元跌到 10 元，亏了 2.50 元。现在要从 10 元涨回去，分母变小了，得涨 2.50 ÷ 10 = <strong>25%</strong>。如果一度跌去一半，就得翻倍才能回到原价。</p>
@@ -140,6 +163,8 @@
         <p>先读深交所《股市入门 300 问》之十三的第 3 问。试着只用四个价格画一根 K 线。再读 Fidelity 的两个指标说明，回到图上手算一天的 MA5。</p>
         <div><a href="https://investor.szse.cn/index/update/t20190613_567791.html" target="_blank" rel="noopener noreferrer">深交所 · 多与空的战争 ↗</a> <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/sma" target="_blank" rel="noopener noreferrer">简单移动平均线（英文） ↗</a> <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/average-volume" target="_blank" rel="noopener noreferrer">平均成交量（英文） ↗</a></div>
         <h3>02　被套后，补仓改变了什么？</h3>
+        <p>先读中国投资者网《投资者权益知识（2021 年）》第二章第一节，重点看第 63 至 64 页的“处置效应”。再到“被套与回本”做两家公司订单变化的练习，看看盈亏数字会不会影响判断。</p>
+        <div><a href="https://www.investor.org.cn/xxzx/yjycb/cbw/xlcs/tzzqyzs2021n/202411/P020250430540655669961.pdf#page=3" target="_blank" rel="noopener noreferrer">中国投资者网 · 个人投资者常犯错误（PDF） ↗</a></div>
         <p>施海燕《散户操盘制胜秘籍》（清华大学出版社，2011）第 12 章涉及解套和止损。这里只参考出版社公开的前言和目录选题，书中的交易方法没有经过本站验证。</p>
         <p>再读 Schwab 关于亏损时加仓的讨论。试算时同时记下追加的现金和下一次下跌的损失，看看均价降低后，风险变大了还是变小了。</p>
         <div><a href="https://www.tup.com.cn/booksCenter/book_04160801.html" target="_blank" rel="noopener noreferrer">出版社书页与前言 ↗</a> <a href="https://www.tup.com.cn/booksCenter/bookcatalog?id=04160801" target="_blank" rel="noopener noreferrer">章节目录 ↗</a> <a href="https://www.schwab.com/learn/story/pyramiding-how-to-scale-and-out-trade" target="_blank" rel="noopener noreferrer">加仓与减仓（英文） ↗</a></div>

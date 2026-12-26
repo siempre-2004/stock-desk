@@ -29,6 +29,7 @@
   const lineColor = {5:'#ae680c', 10:'#6351bf'};
   const visible = {5:true,10:true};
   let index = rows.length - 1;
+  let replay=false, limit=rows.length;
 
   root.innerHTML = `
   <style>
@@ -41,6 +42,12 @@
     #lessonChart button:hover:not(:disabled){background:var(--bg);border-color:#aebab4}
     #lessonChart button:disabled{opacity:.42;cursor:default}
     #lessonChart button.kc-example{color:var(--brand);background:var(--tint);border-color:transparent}
+    #lessonChart .kc-replay{padding:10px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #lessonChart .kc-replay .kc-start{background:var(--brand);border-color:var(--brand);color:white}
+    #lessonChart .kc-replay .kc-start:hover{background:#154c40}
+    #lessonChart .kc-replay small{flex:1;min-width:145px;line-height:1.55}
+    #lessonChart .kc-compare{color:var(--brand);background:#eff6f0;padding:12px 14px;border-radius:10px;display:block;font-size:14px;line-height:1.75;margin:10px 0 14px}
+    #lessonChart .kc-compare span{display:block;color:#385349}
     #lessonChart .kc-head{margin:16px 0 12px}
     #lessonChart .kc-days b{min-width:65px;text-align:center;font-size:15px}
     #lessonChart .kc-days button{min-width:36px;font-size:16px;padding:3px 6px}
@@ -89,6 +96,11 @@
       <span class="kc-label">虚构行情 · 50 个交易日</span>
       <button type="button" class="kc-example">收了阴线，怎么还涨了？ ↗</button>
     </div>
+    <div class="kc-replay">
+      <button class="kc-start" type="button" aria-pressed="false">逐日回放</button>
+      <button class="kc-next" type="button" hidden>揭晓下一天 →</button>
+      <small class="kc-prompt">从第 20 天开始，先盖住后面的走势。</small>
+    </div>
     <div class="kc-row kc-head">
       <div class="kc-days">
         <button type="button" aria-label="上一个交易日" data-step="-1">←</button>
@@ -104,6 +116,7 @@
       <small>点选或悬停看某一天，也可用 ← → 键</small>
     </div>
     <div class="kc-plot" role="slider" aria-label="选择交易日，价格单位为元" aria-valuemin="1" aria-valuemax="50" tabindex="0"></div>
+    <div class="kc-compare" hidden></div>
     <div class="kc-notes"><div class="kc-body"></div><div class="kc-delta"></div></div>
     <details>
       <summary>均线怎么算？展开看这一天的算式</summary>
@@ -120,12 +133,13 @@
     const w = Math.max(180, Math.round(plot.getBoundingClientRect().width));
     const h = w<450 ? 280 : 324;
     const left = 43, right = w-5, top = 14, floor = h-108, base = h-29, barH = 48;
-    const step = (right-left)/rows.length;
+    const history=rows.slice(0,limit);
+    const step = (right-left)/limit;
     const x = i => left+(i+.5)*step;
     const width = Math.max(1.7, Math.min(20, step*.68));
     geometry = {left, step, w};
-    const bottom = Math.floor(Math.min(...rows.map(r=>r.low))/50)*50;
-    const upper = Math.ceil(Math.max(...rows.map(r=>r.high))/50)*50;
+    const bottom = Math.floor(Math.min(...history.map(r=>r.low))/50)*50;
+    const upper = Math.ceil(Math.max(...history.map(r=>r.high))/50)*50;
     const y = p => floor-(p-bottom)/(upper-bottom)*(floor-top);
     const line = (x1,y1,x2,y2,stroke,more='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" ${more}/>`;
     const text = (x,y,label,anchor='end') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
@@ -137,7 +151,7 @@
     html += text(left-7,base-barH+5,'100')+text(left-7,base+3,'0');
     html += line(left,base,right,base,'var(--line)')+line(left,base-barH,right,base-barH,'var(--line)');
     html += `<rect x="${x(index)-step/2}" y="${top}" width="${step}" height="${base-top}" fill="var(--brand)" opacity=".08"/>`;
-    for (const [i,r] of rows.entries()) {
+    for (const [i,r] of history.entries()) {
       const c = color(r.close-r.open);
       const body = Math.max(1.5,Math.abs(y(r.close)-y(r.open)));
       const v = barH*r.vol/100;
@@ -146,13 +160,14 @@
         <rect x="${x(i)-width/2}" width="${width}" y="${base-v}" height="${v}" fill="${c}" opacity="${i===index?1:.72}"/>`;
     }
     for (const n of times) if (visible[n]) {
-      const points = rows.slice(n-1).map((_,j)=>`${x(j+n-1)},${y(average(j+n-1,n))}`).join(' ');
+      const points = history.slice(n-1).map((_,j)=>`${x(j+n-1)},${y(average(j+n-1,n))}`).join(' ');
       html += `<polyline points="${points}" stroke="${lineColor[n]}" stroke-width="${w<450?1.5:1.9}" fill="none"/>`;
     }
     html += line(x(index),top,x(index),base,'var(--brand)','stroke-dasharray="3,4"');
     html += `<circle cx="${x(index)}" cy="${y(rows[index].close)}" r="3.6" stroke="white" stroke-width="1.5" fill="${color(rows[index].close-rows[index].open)}"/>`;
     const mark = Math.min(right-21,Math.max(left+12,x(index)));
     for (const d of [1,10,20,30,40,50]) {
+      if(d>limit)continue;
       const tx = Math.min(right-7,x(d-1));
       if (Math.abs(tx-mark)>32) html += text(tx,base+20,d,'middle');
     }
@@ -162,7 +177,7 @@
   }
 
   function show(next) {
-    index = Math.max(0,Math.min(rows.length-1,next));
+    index = Math.max(0,Math.min(limit-1,next));
     const {open,close,high,low,vol} = rows[index];
     const diff = close-open, prior = closes[index-1], delta = close-prior;
     const sign = delta>0?'+':(delta<0?'−':'');
@@ -170,7 +185,22 @@
     const day = `第 ${index+1} 天`;
     $('#kc-day').textContent = day;
     $('[data-step="-1"]').disabled = index===0;
-    $('[data-step="1"]').disabled = index===rows.length-1;
+    $('[data-step="1"]').disabled = index===limit-1;
+    plot.setAttribute('aria-valuemax',limit);
+    $('.kc-compare').hidden=!replay;
+    if(replay){
+      const history=rows.slice(Math.max(index-5,0),index);
+      const panel=$('.kc-compare');
+      if(history.length<5)panel.textContent='到第 6 天，就可以和前 5 个交易日做比较。';
+      else{
+        const high5=Math.max(...history.map(r=>r.high));
+        const avg=history.reduce((sum,r)=>sum+r.vol,0)/5;
+        const ratio=(vol/avg).toFixed(2);
+        panel.innerHTML='<b>第 '+(index+1)+' 天收盘'+(close>high5?'超过':close===high5?'等于':'低于')+
+          '前 5 天的最高价 '+price(high5)+' 元</b><span>前 5 天日均成交 '+avg.toFixed(1)+' 万股，今天成交 '+
+          vol+' 万股，约为均量的 '+ratio+' 倍。</span>';
+      }
+    }
     $('.kc-change').textContent = daily;
     $('.kc-change').style.color = color(delta);
     const fields = [['开盘',price(open)],['最高',price(high)],['最低',price(low)],['收盘',price(close)],['成交量',vol+'万股']];
@@ -195,6 +225,22 @@
     draw();
   }
   root.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>show(index+Number(b.dataset.step)));
+  function review(active,end,selected=end-1){
+    replay=active;
+    root.closest('#chart')?.classList.toggle('replaying',active);
+    limit=end;
+    $('.kc-start').textContent=active?'退出回放':'逐日回放';
+    $('.kc-start').setAttribute('aria-pressed',String(active));
+    $('.kc-example').hidden=active;
+    $('.kc-label').textContent=active?'虚构行情 · 已揭晓 '+end+' 天':'虚构行情 · 50 个交易日';
+    $('.kc-next').hidden=!active;
+    $('.kc-next').textContent=end===rows.length?'从第 20 天重来':'揭晓下一天 →';
+    $('.kc-prompt').textContent=active?(end===rows.length?'已看到最后一天。回头看，哪些判断有数据支持？':
+      '先描述第 '+end+' 天收盘价和成交量的变化，再揭晓下一天。'):'从第 20 天开始，先盖住后面的走势。';
+    show(selected);
+  }
+  $('.kc-start').onclick=()=>review(!replay,replay?rows.length:20);
+  $('.kc-next').onclick=()=>review(true,limit===rows.length?20:limit+1);
   $('.kc-example').onclick=()=>show(special);
   for (const n of times) button(n).onclick=()=>{
     visible[n] = !visible[n];
@@ -202,13 +248,13 @@
     draw();
   };
   plot.addEventListener('keydown',e=>{
-    const moves = {ArrowLeft:index-1,ArrowRight:index+1,ArrowDown:index-1,ArrowUp:index+1,Home:0,End:rows.length-1};
+    const moves = {ArrowLeft:index-1,ArrowRight:index+1,ArrowDown:index-1,ArrowUp:index+1,Home:0,End:limit-1};
     if (Object.hasOwn(moves,e.key)) { e.preventDefault(); show(moves[e.key]); }
   });
   function point(e) {
     const rect = plot.getBoundingClientRect();
     const pos = (e.clientX-rect.left)*geometry.w/rect.width-geometry.left;
-    if (pos<0 || pos>=geometry.step*rows.length) return;
+    if (pos<0 || pos>=geometry.step*limit) return;
     const i = Math.floor(pos/geometry.step);
     if (i!==index) show(i);
   }

@@ -48,3 +48,20 @@ figcaption{font-size:13px;color:var(--muted)}
   .reading a{font-size:13px}
   figure{padding:12px 6px}
 }
+.case-study{margin-top:16px}
+.compare,.case-buttons{display:flex;gap:10px;margin-top:12px}
+.compare>div{flex:1;border:1px solid var(--line);border-radius:11px;padding:14px}
+.compare h3{margin:0}.compare p{font-size:14px}
+.compare strong{display:block;font-size:14px;color:#206c55;margin-top:10px}
+.compare>div+div strong{color:#b43e37}
+.case-buttons button,#resetCase{border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:14px}
+.case-buttons button{flex:1}
+.case-buttons button:hover,.case-buttons button[aria-pressed=true],#resetCase:hover{background:var(--tint);color:var(--brand);border-color:#468f78}
+#caseResult{margin-top:15px}
+#resetCase{margin-top:10px}
+@media(max-width:555px){
+  .compare{flex-direction:column}
+  .case-buttons{gap:4px}.case-buttons button{font-size:13px;padding:10px 2px}
+}
+#chart .replay-only,#chart.replaying .full-only{display:none}
+#chart.replaying .replay-only{display:block}
