@@ -14,11 +14,11 @@
   };
   for(const [code,[name,id,abbr]] of Object.entries(demo)){names[code]=name;catalog[code]=[id,abbr];}
   const actions=[
-    ['quote','看日 K 线','东方财富','M5 4v15m-2-9h4v6H3zM12 2v17m-2-13h4v7h-4zM19 6v16m-2-11h4v7h-4z','在日 K 图上选一天，先对比开盘与收盘，再对比收盘与昨收。核对历史成交价时选择不复权。'],
-    ['info','了解主营业务','同花顺 F10','M3 20h18M5 20V7l9-4v17m0-11h5v11M8 9v1m3-2v1m-3 4v1m3-2v1','先找「主营业务」，写出公司卖什么、主要客户是谁。再看业务构成，核对收入主要来自哪一块。'],
-    ['notice','查公司公告','巨潮资讯','M6 3h9l4 4v14H5V3h1m8 0v5h5m-10 4h6m-6 4h5','在「最新公告」里找到关注日期附近的文件，先读公告标题和披露日，再看正文。历史复盘时留意盘后才公开的信息。'],
-    ['report','读年报与季报','巨潮资讯','M3 4h18v16H3zM7 16v-3m5 3V8m5 8v-6','选「定期报告」，先找最近一期报告和上年同期，核对营业收入、归母净利润和经营活动现金流。注意金额单位和报告期。'],
-    ['finance','对照财务指标','东方财富','M3 3v17h18M6 15l4-5 4 2 6-7m-5 0h5v5','用财务分析页比较相同报告期，避免把单季度和年初至今的累计数放在一起。回定期报告确认统计口径。']
+    ['quote','日 K 线','东方财富','M5 4v15m-2-9h4v6H3zM12 2v17m-2-13h4v7h-4zM19 6v16m-2-11h4v7h-4z','在日 K 图上选一天，先对比开盘与收盘，再对比收盘与昨收。核对历史成交价时选择不复权。'],
+    ['info','主营业务','同花顺 F10','M3 20h18M5 20V7l9-4v17m0-11h5v11M8 9v1m3-2v1m-3 4v1m3-2v1','先找「主营业务」，写出公司卖什么、主要客户是谁。再看业务构成，核对收入主要来自哪一块。'],
+    ['notice','公司公告','巨潮资讯','M6 3h9l4 4v14H5V3h1m8 0v5h5m-10 4h6m-6 4h5','在「最新公告」里找到关注日期附近的文件，先读公告标题和披露日，再看正文。历史复盘时留意盘后才公开的信息。'],
+    ['report','年报与季报','巨潮资讯','M3 4h18v16H3zM7 16v-3m5 3V8m5 8v-6','选「定期报告」，先找最近一期报告和上年同期，核对营业收入、归母净利润和经营活动现金流。注意金额单位和报告期。'],
+    ['finance','财务指标','东方财富','M3 3v17h18M6 15l4-5 4 2 6-7m-5 0h5v5','用财务分析页比较相同报告期，避免把单季度和年初至今的累计数放在一起。回定期报告确认统计口径。']
   ];
   function external(a,url){a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
   function notify(s){
@@ -85,9 +85,27 @@
   const findCourse=()=>series.find(s=>s.symbol.slice(2)===selected);
   const observer=window.ResizeObserver?new ResizeObserver(paintPreview):null;
   if(!observer)window.addEventListener('resize',paintPreview);
+  function showTrend(stock) {
+    const host=$('trend');
+    host.hidden=true;
+    if(!stock)return;
+    const end=stock.rows.findIndex(row=>row[0]===stock.anchor);
+    const closes=stock.rows.slice(Math.max(0,end-29),end+1).map(row=>row[4]);
+    if(closes.length<2)return;
+    const high=Math.max(...closes), low=Math.min(...closes);
+    const points=closes.map((v,i)=>[+(2+110*i/(closes.length-1)).toFixed(2),high===low?16:+(3+26*(high-v)/(high-low)).toFixed(2)]);
+    const line=points.join(' ');
+    host.innerHTML=`<svg viewBox="0 0 114 36" role="img" aria-label="截至${stock.anchor}的${closes.length}个交易日历史收盘价走势，未复权">
+      <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="2,36 ${line} 112,36" fill="url(#wash)" stroke="none"/>
+      <polyline points="${line}" stroke-width="2"/><circle cx="112" cy="${points.at(-1)[1]}" r="2" fill="currentColor"/>
+    </svg><small>历史 · ${stock.anchor.replaceAll('-','.')}</small>`;
+    host.hidden=false;
+  }
   function paintCourse(){
     const stock=findCourse(),box=$('practice');
     observer?.disconnect();
+    showTrend(stock);
     if(!stock){
       box.innerHTML=`<h2>用这只股票练看线</h2><p class="sub">这只股票暂时没有站内分步课。如果已有日线表格，可以直接在浏览器里画图。</p>
         <ol><li>选择一段连续的历史日线，至少 21 个交易日。</li><li>把日期、开盘、最高、最低、收盘和成交量整理在同一张表上。</li><li>导入后逐日回放，观察前高和均线的位置。</li></ol>
@@ -96,7 +114,7 @@
       return;
     }
     const r=stock.rows.find(row=>row[0]===stock.anchor);
-    box.innerHTML=`<div class="title"><h2>跟着日线练一次</h2><span class="tag">历史样本</span></div>
+    box.innerHTML=`<div class="title"><h2>日线练习</h2><span class="tag">历史样本</span></div>
       <p class="sub">${stock.name} · ${r[0]} · 收盘 ${(r[4]/100).toFixed(2)} 元</p>
       <div class="chart-key"><span>MA5</span><span>MA10</span><span>MA20</span></div><div id="smallChart" class="plot"></div>
       <div class="actions"><a class="primary" href="../learn/#history/${selected}/candle/${stock.anchor}">分步看线 →</a><button class="inline" id="useChart">导入这段行情</button><button class="inline" id="exportChart">导出 CSV ↓</button></div>
@@ -136,13 +154,16 @@
     $('sourcesForStock').replaceChildren();
     for(const [key,title,source,path,guide] of actions){
       const row=document.createElement('div');row.className='resource';
-      row.innerHTML=`<div class="resource-top"><div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></div>
-        <div><h3>${title}</h3><span>${source}</span></div>
-        <button aria-expanded="false" aria-controls="help-${key}">怎么用</button><a class="outline" aria-label="在${source}${title}">打开 <svg aria-hidden="true"><use href="#link"/></svg></a></div>
+      row.innerHTML=`<div class="resource-top">
+        <a aria-label="在${source}查看${title}（新窗口）">
+          <div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></div>
+          <div><h3>${title}<svg aria-hidden="true"><use href="#link"/></svg></h3><span>${source}</span></div>
+        </a>
+        <button aria-expanded="false" aria-label="${title}的使用说明" title="使用说明" aria-controls="help-${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1M11.9 7.6h.2"/></svg></button></div>
         <p id="help-${key}" hidden>${guide}</p>`;
       external(row.querySelector('a'),links[key]);
       const trigger=row.querySelector('button'),p=row.querySelector('p');
-      trigger.onclick=()=>{p.hidden=!p.hidden;trigger.setAttribute('aria-expanded',String(!p.hidden));trigger.textContent=p.hidden?'怎么用':'收起';};
+      trigger.onclick=()=>{p.hidden=!p.hidden;trigger.setAttribute('aria-expanded',String(!p.hidden));};
       $('sourcesForStock').append(row);
     }
     paintCourse();paintNews();

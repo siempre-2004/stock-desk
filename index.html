@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f8f9f6">
+  <meta name="theme-color" content="#f5f5f7">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="按行业阅读 A 股新闻、监管政策、公司公告和海外动态，并可收藏原文和笔记。">
   <title>Stock Desk · A 股信息台</title>
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="preload" as="image" href="./landscape.webp">
+  <script src="./appearance.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./feed.css">
-  <link rel="stylesheet" href="./kit/nav.css">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./brief.css">
   <script defer src="./library.js"></script>
-  <script defer src="./desk.js"></script>
+  <script defer src="./desk.js?v=2"></script>
   <script defer src="./feed.js"></script>
 </head>
 <body>
@@ -30,7 +31,7 @@
   </svg>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#homePage"><img src="icon.svg" width="35" height="35" alt="">Stock Desk</a>
+      <a class="brand" href="#homePage"><img src="mark.svg" width="35" height="35" alt="">Stock Desk</a>
       <nav aria-label="页面导航">
         <a href="#homePage" id="toFeed" aria-current="page"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
         <a href="#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
@@ -39,6 +40,9 @@
         <a href="#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
       </nav>
       <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+      <button id="appearance" type="button" aria-label="切换深浅色">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>
+      </button>
     </div>
   </header>
   <main class="wrap">
@@ -49,7 +53,7 @@
           <div class="digest-meta"><span id="asof">正在读取最新一期…</span>
             <button id="showStatus" aria-haspopup="dialog" hidden>采集详情</button>
           </div>
-        </div>
+        </div><img class="object" src="./optics/feed.webp" width="620" height="459" alt="" decoding="async">
       </div>
       <p class="feed-warning" id="feedWarn" hidden role="status"></p>
       <div id="digestBody" hidden>
@@ -93,7 +97,7 @@
     <section id="desk" aria-label="A 股信息导航" hidden>
       <div class="hero">
         <div class="search-panel">
-          <h1>A 股信息台</h1>
+          <div class="dir-title"><h1>信息导航</h1><img class="object" src="./optics/directory.webp" width="620" height="459" alt="" decoding="async"></div>
           <div class="modes" role="group" aria-label="选择查询内容">
             <button type="button" data-mode="notice" aria-pressed="true">公司公告</button>
             <button type="button" data-mode="data" aria-pressed="false">个股资料</button>
@@ -101,8 +105,8 @@
           </div>
           <form id="lookup" class="lookup" role="search" action="https://www.cninfo.com.cn/new/fulltextSearch" method="get" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true"><use href="#search"/></svg>
-            <input id="query" type="search" name="keyWord" required maxlength="80" autocomplete="off" placeholder="输入公司简称、代码或公告关键词" aria-label="检索公司公告" aria-describedby="hint">
-            <button class="go" type="submit">查询<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <input id="query" type="search" name="keyWord" required maxlength="80" autocomplete="off" placeholder="公司、代码或公告关键词" aria-label="检索公司公告" aria-describedby="hint">
+            <button class="go" type="submit" aria-label="查询"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </form>
           <p id="hint" aria-live="polite">在巨潮资讯网打开检索结果</p>
         </div>

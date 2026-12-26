@@ -1,0 +1,351 @@
+/* The course nav, exercises and their embedded charts share the site palette. */
+.lesson,.lessons{
+  --sheet-radius:22px;
+  --gutter:clamp(17px,2.1vw,30px);
+  --prose:color-mix(in srgb,var(--ink) 80%,var(--muted));
+  --silver:color-mix(in srgb,var(--ink) 8%,var(--bg));
+  --secondary:color-mix(in srgb,var(--ink) 5%,var(--card));
+  --segment-on:var(--card);
+  --warning:#925111;
+  --notice:#fff0d6;
+  --field-shadow:0 1px 5px #00000014,0 0 0 .5px #00000009;
+  --up:var(--rise,#ce3341);
+  --down:var(--fall,#008364);
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme=dark] :is(.lesson,.lessons){
+  --warning:#ffbe72;
+  --notice:#392919;
+  --segment-on:color-mix(in srgb,var(--ink) 17%,var(--card));
+  --field-shadow:0 1px 5px #0003,inset 0 0 0 .6px #ffffff18;
+}
+.lessons{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:clamp(20px,3.8vw,56px);
+  padding:0;
+  margin-bottom:22px;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  scrollbar-width:none;
+  scroll-margin-top:74px;
+  overscroll-behavior-inline:contain;
+}
+.lessons::-webkit-scrollbar{display:none}
+.lessons a,.lessons a:hover,.lessons a[aria-current]{
+  position:relative;
+  border-radius:0;
+  padding:11px 1px 15px;
+  flex-shrink:0;
+  background:none;
+  color:var(--muted);
+  font-size:15px;
+  letter-spacing:-.015em;
+  font-weight:520;
+}
+.lessons a:hover,.lessons a[aria-current]{color:var(--ink)}
+.lessons a[aria-current]{font-weight:680}
+.lessons a[aria-current]::after{
+  position:absolute;bottom:0;left:1px;right:1px;content:"";
+  height:2px;border-radius:4px;background:currentColor;
+}
+.lessons a:focus-visible{outline-offset:-3px}
+.lesson{gap:18px;scroll-margin-top:78px}
+.lesson :is(button,input,select,textarea){accent-color:var(--brand);-webkit-tap-highlight-color:transparent}
+.lesson button,.lessons a{transition:background .15s,color .15s,box-shadow .15s,opacity .15s}
+.lesson button:active:not(:disabled){opacity:.7}
+.lesson :is(.guide,.sheet,.hs-board,.hs-panel,.hs-sources),
+.lesson #realLab :is(#hs-replay,#hs-docs,#hs-local,#hb-days),
+.lesson #lessonChart .kc-board,.lesson #costLab,
+.lesson #riskLab .rk-pane,.lesson #chainLab .cl-panel,.lesson #fundLab .fl-panel{
+  border:none;
+  border-radius:var(--sheet-radius);
+  background:var(--card);
+  padding:var(--gutter);
+}
+.lesson :is(.guide,.sheet,.hs-cap) h2,.lesson .hs-panel h3,
+.lesson #realLab :is(#hs-replay,#hs-docs,#hs-local) h3{
+  color:var(--ink);font-size:clamp(20px,2vw,24px);line-height:1.36;letter-spacing:-.035em;font-weight:650;
+}
+.lesson :is(.guide,.sheet) h3,.lesson .hs-panel h4{font-size:17px;letter-spacing:-.02em;color:var(--ink)}
+.lesson :is(.guide,.sheet) p,.lesson .guide li,
+.lesson .hs-panel p,.lesson .hs-sources p,
+.lesson #realLab :is(#hs-replay,#hs-docs,#hs-local) p{
+  color:var(--prose);
+  line-height:1.8;
+}
+.lesson :is(.guide,.sheet) p,.lesson .guide li{font-size:15px}
+.lesson :is(.hs-refs a,.hs-jump,.reading a,.guide a,a.next),
+.lesson #hs-docs a,.lesson #hs-local a,.lesson #riskLab a,.lesson #fundLab :is(.fl-reset,a){
+  text-decoration-color:color-mix(in srgb,var(--brand) 35%,transparent);
+  text-underline-offset:.25em;
+}
+.lesson :is(.hs-refs a,.hs-jump,.reading a,.guide a):hover{ text-decoration-color:currentColor }
+.lesson figure,.lesson .pairs,.lesson .quiz p,.lesson #outcome:not(:empty),.lesson .hs-inset{background:var(--secondary);border-radius:16px}
+.lesson .volumes i{background:color-mix(in srgb,var(--ink) 28%,var(--card));border-radius:6px 6px 0 0}
+.lesson .volumes>div:last-child i{background:var(--brand)}
+.lesson .pairs svg text:not([fill]){fill:var(--prose)}
+.lesson .pairs svg text[fill="#b63634"]{fill:var(--up)}
+.lesson .pairs svg text[fill="#117151"]{fill:var(--down)}
+.lesson .pairs svg g[stroke="#c54441"]{stroke:var(--up)}
+.lesson .pairs svg g[stroke="#118061"]{stroke:var(--down)}
+.lesson .pairs svg rect[fill="#c54441"]{fill:var(--up)}
+.lesson .pairs svg rect[fill="#118061"]{fill:var(--down)}
+.lesson .pairs svg>path{stroke:var(--muted)}
+.lesson .compare strong{color:var(--down)}
+.lesson .compare>div+div strong{color:var(--up)}
+.lesson .reading h3{margin-top:29px;padding-top:23px}
+.lesson .reading h3:first-of-type{margin-top:19px}
+
+/* Stock selector and numbered reading sequence */
+.lesson #realLab button,.lesson :is(.quiz,.routes,.case-buttons) button,.lesson #resetCase,
+.lesson #realLab :is(.hs-actions,.rp-head) button,.lesson #realLab .hs-linkto{
+  border-color:transparent;
+  border-radius:12px;
+  color:var(--ink);
+  background:var(--secondary);
+  font-weight:520;
+  min-height:38px;
+}
+.lesson #realLab button:hover:not(:disabled),.lesson :is(.quiz,.routes,.case-buttons) button:hover,
+.lesson #realLab button[aria-pressed=true],.lesson :is(.quiz,.routes,.case-buttons) button[aria-pressed=true],
+.lesson #realLab .hs-actions button[aria-pressed=true],.lesson #resetCase:hover{
+  color:var(--brand);background:var(--tint);border-color:transparent;
+}
+.lesson #realLab button.hs-primary,.lesson #realLab button.hs-primary:hover:not(:disabled){
+  color:var(--on-action);background:var(--action);border-color:transparent;border-radius:99px;
+}
+.lesson #realLab .hs-answers .attempt[aria-pressed=true],
+.lesson .quiz button[aria-pressed=true]:not([data-right]),
+.lesson #fundLab .fl-choice[aria-pressed=true][data-miss]{
+  color:var(--warning);background:var(--notice);border-color:transparent;
+}
+.lesson #realLab :is(.hs-find,.rp-inputs) input,.lesson #realLab textarea{
+  border:1px solid transparent;
+  background:var(--secondary);
+  color:var(--ink);
+  border-radius:12px;
+}
+.lesson #realLab :is(input,textarea):focus{outline:2px solid var(--brand);outline-offset:1px}
+.lesson #realLab :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+.lesson #realLab .hs-find input{
+  background:var(--silver);padding:9px 13px;border-radius:12px;width:clamp(248px,26vw,360px)
+}
+#realLab .hs-picker{margin-bottom:16px}
+#realLab .hs-groups{border-radius:13px;background:var(--silver);padding:3px;gap:2px}
+.lesson #realLab .hs-groups button,.lesson #realLab .hs-groups button:hover:not(:disabled){
+  min-height:34px;background:none;border:none;color:var(--prose);padding:6px 17px;border-radius:10px;font-weight:530;
+}
+.lesson #realLab .hs-groups button[aria-pressed=true],
+.lesson #realLab .hs-groups button[aria-pressed=true]:hover{
+  background:var(--segment-on);color:var(--ink);font-weight:640;box-shadow:var(--field-shadow);
+}
+.lesson #realLab #hs-recall,.lesson #realLab #hs-reset,.lesson #realLab .hs-to-plot,
+.lesson #realLab .hs-open-lesson,.lesson #realLab .rp-head button{
+  color:var(--brand);padding-inline:6px;background:none;border-color:transparent;font-weight:550;
+}
+.lesson #realLab #hs-recall[aria-expanded=true]{background:var(--tint)}
+#realLab .hs-cases{gap:10px}
+.lesson #realLab .hs-cases button{
+  background:var(--card);padding:17px 19px;border:0;border-radius:16px;
+  color:var(--ink);box-shadow:none;
+}
+.lesson #realLab .hs-cases button:hover:not(:disabled){box-shadow:0 0 0 1px var(--brand) inset}
+.lesson #realLab .hs-cases button[aria-pressed=true]{
+  background:var(--action);color:var(--on-action);box-shadow:none;
+}
+.lesson #realLab .hs-cases button strong{font-size:17px;font-weight:630;letter-spacing:-.02em;color:inherit}
+.lesson #realLab .hs-cases button span{font-size:12px;letter-spacing:.015em}
+.lesson #realLab .hs-cases button small{text-wrap:balance;font-variant-numeric:proportional-nums}
+.lesson #realLab .hs-cases button :is(span,small){color:var(--muted)}
+.lesson #realLab .hs-cases button[aria-pressed=true] :is(span,small){color:var(--on-action);opacity:.84}
+#realLab .hs-bar{
+  gap:0;margin:23px auto 13px;
+  background:none;scroll-margin-top:74px;max-width:980px;
+}
+#realLab .hs-bar:before{display:none}
+.lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),
+.lesson #realLab .hs-bar button[aria-pressed=true]{
+  background:none;color:var(--muted);padding:7px;justify-self:stretch;
+  font-size:15px;font-weight:550;position:relative;gap:8px;
+  border:0;border-radius:0;
+}
+.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{color:var(--brand)}
+.lesson #realLab .hs-bar button[aria-pressed=true]{font-weight:650}
+.lesson .hs-bar button b{background:var(--silver);color:var(--muted);font-size:12px;font-weight:550;width:23px;height:23px}
+.lesson .hs-bar button[aria-pressed=true] b{color:#fff;background:#0763ee}
+.lesson #realLab .hs-bar button+button:before{
+  content:"";position:absolute;left:0;top:50%;width:6px;height:6px;
+  border:solid var(--muted);border-width:1px 1px 0 0;transform:translate(-50%,-50%) rotate(45deg);opacity:.5;
+}
+
+/* Historical chart and explanation */
+#realLab .hs-grid{gap:16px}
+#realLab .hs-board{gap:15px}
+#realLab :is(#hs-code,.hs-historic,#hs-legend,.hs-caption,.hs-progress span,.hs-panel .hs-tip,.hs-results>div:first-child,.hs-inset){
+  color:var(--muted);
+}
+#realLab .hs-time select{border:0;background:var(--secondary);color:var(--ink);border-radius:10px;min-height:36px;font-size:14px}
+.lesson #realLab .hs-time :is(#hs-earlier,#hs-later){width:35px;min-height:35px;border-radius:50%}
+#realLab .hs-price{align-items:baseline;margin:3px 0 17px;gap:12px}
+#realLab .hs-price strong{font:650 clamp(32px,3vw,40px)/1.1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.045em}
+#realLab .hs-price b{font-size:17px;font-weight:560}
+#realLab .hs-stats{padding:0 0 15px;border-bottom:1px solid var(--line);border-radius:0;background:none;grid-template-columns:repeat(4,1fr) 1.15fr}
+#realLab .hs-stats span{color:var(--muted)}
+#realLab .hs-stats b{color:var(--ink);font-size:17px;margin-top:3px;font-weight:600;letter-spacing:-.015em}
+#realLab .hs-red,#realLab .hs-price .hs-red{color:var(--up)}
+#realLab .hs-green,#realLab .hs-price .hs-green{color:var(--down)}
+#realLab #hs-legend span:before{display:inline-block;content:"";width:12px;height:2px;border-radius:2px;vertical-align:middle;background:currentColor;margin-right:5px}
+#realLab .hs-ink0{color:var(--ma5,#a36513)}
+#realLab .hs-ink1{color:var(--ma10,#7c54cb)}
+#realLab .hs-ink2{color:var(--ma20,#1e73bc)}
+#realLab .hs-progress{font-size:13px}
+#realLab .hs-panel h3{margin:17px 0 9px}
+#realLab .hs-inset svg{fill:var(--prose)}
+#realLab .hs-feedback{background:var(--tint)}
+#realLab .hs-results>div{border-color:var(--line)}
+#realLab .hs-panel,#realLab #hs-replay,#hs-docs,#hs-local,#hb-days{scroll-margin-top:76px}
+#realLab .hs-actions{gap:7px}
+.lesson #realLab .hs-actions [data-practice],.lesson #realLab .hs-linkto{color:var(--brand);background:var(--tint);margin:0}
+#realLab .hs-answers button{font-size:14px}
+.lesson #realLab .hs-sources{padding:17px var(--gutter)}
+.lesson #realLab :is(.hb-head span,#hb-days p,.hb-months small,#hs-local small,#hs-replay .rp-disclaimer,#rp-days small,.rp-inputs label,.rp-stats>div,.rp-event time,.rp-trend small){color:var(--muted)}
+.lesson #realLab :is(.rp-pair,.rp-stats,#ls-list>div){background:var(--secondary)}
+#realLab .rp-event{color:var(--prose)}
+#realLab .rp-stats b:not(.hs-red,.hs-green){color:var(--ink)}
+#realLab .rp-trend svg{fill:var(--muted)}
+#realLab .rp-trend polyline{stroke:var(--brand)}
+#realLab .rp-trend circle{fill:var(--brand)}
+#realLab .rp-trend circle[r="4"]{fill:var(--warning)}
+#realLab .rp-trend path{stroke:var(--muted)}
+#realLab .rp-trend{border-color:var(--line)}
+
+/* Per-course styles are generated after the linked CSS. Scope overrides to
+   the containing lesson so the theme also applies to newly mounted views. */
+.lesson #lessonChart :is(p,.kc-compare span),.lesson #fundLab p,.lesson #riskLab p,
+.lesson #chainLab p{color:var(--prose)}
+.lesson #lessonChart .kc-label{color:var(--warning);background:var(--notice)}
+.lesson #lessonChart .kc-compare{color:var(--brand);background:var(--tint)}
+.lesson #lessonChart button,.lesson #fundLab .fl-choice,.lesson #riskLab button{
+  background:var(--secondary);border-color:transparent;border-radius:11px;
+}
+.lesson #lessonChart button:hover:not(:disabled),.lesson #riskLab button:is(:hover,[aria-pressed=true]),
+.lesson #fundLab .fl-choice[aria-pressed=true]{
+  background:var(--tint);color:var(--brand);border-color:transparent;
+}
+.lesson #lessonChart .kc-replay .kc-start,.lesson #lessonChart .kc-replay .kc-start:hover:not(:disabled),
+.lesson #fundLab .fl-next,.lesson #fundLab .fl-next:hover{
+  background:var(--action);color:var(--on-action);border:0;border-radius:99px;
+}
+.lesson #fundLab :is(.fl-steps,.fl-options){background:var(--secondary)}
+.lesson #fundLab :is(.fl-steps,.fl-options) button{color:var(--muted)}
+.lesson #fundLab :is(.fl-steps,.fl-options) button[aria-pressed=true]{background:var(--segment-on);color:var(--ink);box-shadow:var(--field-shadow)}
+.lesson #fundLab .fl-track{background:var(--line)}
+.lesson #fundLab .fl-track i{background:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.lesson #fundLab .fl-track:last-of-type i{background:var(--brand)}
+.lesson #fundLab .fl-results small{color:var(--muted)}
+.lesson #riskLab{--rk-warm:var(--warning);--rk-light:var(--notice)}
+.lesson #riskLab .rk-over{color:var(--warning)}
+.lesson #riskLab .rk-meter i{background:var(--line)}
+.lesson #riskLab .rk-meter .rk-budget-bar{background:repeating-linear-gradient(130deg,var(--muted) 0 3px,var(--line) 3px 6px)}
+.lesson #riskLab :is(.rk-axis,.rk-trough){border-color:var(--line)}
+.lesson #riskLab .rk-plot polyline:first-child{stroke:var(--brand)}
+.lesson #riskLab .rk-plot polyline:last-child{stroke:var(--warning)}
+.lesson #riskLab .rk-dot{background:var(--card);border-color:var(--brand)}
+.lesson #riskLab .rk-dot[style*="#985510"]{border-color:var(--warning)}
+.lesson #chainLab{--cl-soft:var(--muted);--cl-accent:var(--brand)}
+.lesson #chainLab .cl-tabs{background:var(--secondary)}
+.lesson #chainLab .cl-tabs button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+.lesson #chainLab .cl-node{background:var(--secondary);border-color:transparent}
+.lesson #chainLab .cl-node.cl-active{background:var(--tint);border-color:transparent;box-shadow:none}
+.lesson #chainLab .cl-node:hover{border-color:var(--brand)}
+.lesson #chainLab .cl-node:not(:last-child):after{border-color:var(--muted)}
+.lesson #chainLab .cl-panel .cl-node .cl-mark{background:none;color:var(--muted)}
+.lesson #chainLab .cl-panel .cl-node.cl-active .cl-mark{color:var(--brand)}
+.lesson #chainLab .cl-note:last-child b{color:var(--warning);background:var(--notice)}
+.lesson #chainLab .cl-options [aria-pressed=true]{border-color:transparent;background:var(--tint)}
+.lesson #chainLab .cl-badge[data-channel]{color:var(--prose);background:var(--secondary)}
+.lesson #costLab .cl-up{color:var(--up)}
+.lesson #costLab .cl-down{color:var(--down)}
+.lesson #costLab #cl-error{color:var(--up)}
+.lesson #costLab .cl-input:has([aria-invalid=true]){border-color:var(--up)}
+html[data-theme=dark] #lessonChart :is(.kc-change,span,strong)[style*="color"]{filter:brightness(1.7)}
+html[data-theme=dark] #lessonChart button[data-ma]::before{filter:brightness(1.5)}
+html[data-theme=dark] #lessonChart .kc-plot :is(polyline,rect:not([fill^="var("]),line:not([stroke^="var("])){filter:brightness(1.5)}
+html[data-theme=dark] #lessonChart .kc-plot rect[rx="5"]{fill:#065eea}
+
+@media(max-width:1060px){
+  .lessons{justify-content:space-between;gap:12px}
+  .lessons a,.lessons a[aria-current],.lessons a:hover{font-size:14px}
+  .lesson #realLab .hs-cases button{padding:14px}
+  #realLab .hs-stats b{font-size:15px}
+  #realLab .hs-grid{gap:12px}
+}
+@media(max-width:800px){
+  .lesson,.lessons{--sheet-radius:19px}
+  .lessons{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:2px 6px;padding:0 0 10px;margin-bottom:16px;
+  }
+  .lessons a,.lessons a:hover,.lessons a[aria-current]{padding:10px 0;border-radius:10px;line-height:1.55}
+  .lessons a[aria-current]{color:var(--brand);background:var(--tint)}
+  .lessons a[aria-current]::after{display:none}
+  #realLab .hs-picker{margin-bottom:11px}
+  #realLab .hs-cases{gap:7px}
+  #realLab .hs-bar{margin:11px 0 7px}
+  .lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{min-height:44px;font-size:14px;padding-inline:0;gap:4px}
+  .lesson #realLab .hs-bar button+button:before{width:5px;height:5px}
+  #realLab .hs-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+  .lesson #realLab .hs-panel{margin-top:0}
+  .lesson #realLab .hs-groups button,.lesson #realLab .hs-groups button:hover:not(:disabled){padding:7px 8px}
+  .lesson #realLab .hs-find input{width:auto}
+  #realLab .hs-cap{flex-wrap:wrap;gap:4px 8px}
+  #realLab .hs-price{margin-bottom:13px;gap:9px;flex-wrap:wrap}
+  #realLab .hs-price span{font-size:12px}
+  #realLab .hs-board>div+div{margin-top:14px}
+  #realLab .hs-panel h3{margin-top:12px}
+  .lesson #realLab .hs-time select{font-size:16px;min-height:40px}
+  .lesson #realLab .hs-time :is(#hs-earlier,#hs-later){width:40px;min-height:40px}
+  .lesson #realLab :is(.hs-actions,.hs-answers) button{min-height:42px}
+  .lesson #realLab :is(.hs-open-lesson,.hs-to-plot){padding-inline:0}
+  .lesson #chainLab :is(input,select){font-size:16px}
+}
+@media(max-width:555px){
+  .lesson,.lessons{--gutter:16px}
+  .lessons{margin-bottom:12px;gap:1px 3px}
+  .lesson #realLab .hs-cases button{padding:11px 12px;border-radius:13px}
+  .lesson #realLab .hs-cases button strong{font-size:15px}
+  .lesson #realLab .hs-cases button :is(small,span){font-size:11.5px}
+  .lesson #realLab .hs-cases button span{margin-left:2px;letter-spacing:0}
+  .lesson #realLab .hs-bar button,.lesson #realLab .hs-bar button:hover:not(:disabled),.lesson #realLab .hs-bar button[aria-pressed=true]{font-size:13px}
+  .lesson #realLab .hs-bar button:first-child{text-indent:-4px}
+  .lesson #realLab .hs-bar button[aria-pressed=true]::after{
+    content:"";position:absolute;inset:auto 25% 0;height:2px;
+    background:currentColor;border-radius:3px;
+  }
+  #realLab .hs-stats b{font-size:14px}
+  #realLab .hs-stats span{font-size:12px}
+  #realLab .hs-historic,#realLab #hs-code{font-size:12px}
+  #realLab .hs-cap h2{font-size:20px}
+  #realLab .hs-price strong{font-size:30px}
+  #realLab .hs-price b{font-size:16px}
+  #realLab #hs-legend{font-size:13px}
+  .lesson #realLab .hs-time #hs-reset{font-size:13px}
+  #realLab #hs-chart text{font-size:11px}
+}
+@media(max-width:380px){
+  .lesson,.lessons{--gutter:13px}
+  .lessons a,.lessons a[aria-current],.lessons a:hover{font-size:13px}
+  .lesson #realLab .hs-cases button{padding:10px 8px}
+  .lesson #realLab .hs-cases button strong{font-size:14px}
+  .lesson #realLab .hs-cases button :is(small,span){font-size:10.5px}
+  #realLab .hs-stats b{font-size:12px}
+  #realLab .hs-historic,#realLab #hs-code{font-size:11px}
+  #realLab .hs-price strong{font-size:26px}
+  #realLab .hs-price span{font-size:11px}
+  #realLab .hs-price b{font-size:14px}
+  .lesson #realLab .hs-time #hs-reset{font-size:12px;padding-inline:0}
+  .lesson #realLab .hs-time :is(#hs-earlier,#hs-later){width:34px;min-height:36px}
+  #realLab .hs-price{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.lesson button,.lessons a{transition:none}}

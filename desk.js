@@ -76,7 +76,7 @@
       mode=button.dataset.mode;
       document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       search.setAttribute('aria-label','检索'+button.textContent);
-      search.placeholder=mode==='notice'?'输入公司简称、代码或公告关键词':'输入 6 位 A 股代码';
+      search.placeholder=mode==='notice'?'公司、代码或公告关键词':'输入 6 位 A 股代码';
       search.inputMode=mode==='notice'?'search':'numeric';
       hint();
       search.focus();
