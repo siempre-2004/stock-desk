@@ -15,6 +15,7 @@
   ],
   "shortcuts": [
     { "name": "我的自选", "url": "./market/#watch" },
+    { "name": "异动扫描", "url": "./scan/" },
     { "name": "市场热力图", "url": "./market/" },
     { "name": "财经日历", "url": "./calendar/" },
     { "name": "组合练习", "url": "./book/" }

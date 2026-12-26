@@ -22,7 +22,10 @@
   <script defer src="./heat.js"></script>
   <script defer src="./market/core.js?v=1"></script>
   <script defer src="./pocket/alerts.js?v=1"></script>
-  <script defer src="./feed.js?v=9"></script>
+  <link rel="stylesheet" href="./home.css?v=1">
+  <script defer src="./scan/engine.js?v=1"></script>
+  <script defer src="./home.js?v=1"></script>
+  <script defer src="./feed.js?v=10"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <script defer src="./pwa.js?v=1"></script>
 </head>
@@ -76,15 +79,10 @@
           <button id="showStatus" aria-haspopup="dialog" aria-controls="statusBox" title="更新详情"><span id="asof">加载中…</span><svg aria-hidden="true"><use href="#next"/></svg></button>
         </div>
         <div id="quotes" hidden></div>
-        <div class="desk-jumps">
-          <a href="./market/"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM13 3v18M13 11h8M3 15h10"/></svg>热力图</a>
-          <a href="./market/#watch"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.4 1-4.6 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.4 6.4-1Z"/></svg>自选</a>
-          <a href="./market/#screen"><svg><use href="#sliders"/></svg>选股</a>
-          <a href="./calendar/"><svg><use href="#calendar"/></svg>日历</a>
-          <a href="./sim/"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 6v6h6M11 8l5 4-5 4z"/></svg>模拟</a>
-        </div>
-        <div class="extra-jumps" aria-label="市场与复盘">
-          <a href="./tape/">龙虎榜</a><a href="./market/#rotation">行业轮动</a><a href="./radar/">追高对照</a><a href="./book/">组合练习</a>
+        <div id="closingLine" hidden></div>
+        <div class="desk-jumps" id="homeBar" aria-label="常用功能">
+          <div id="shortcuts"><a href="./market/#watch">自选</a><a href="./scan/">异动</a><a href="./capital/">资金</a><a href="./chains/">产业链</a></div>
+          <button id="allApps" aria-haspopup="dialog" aria-controls="launchpad"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 17.5h7 M17.5 14v7"/></svg>全部</button>
         </div>
         <div class="research-links"><a id="openPulse" href="./pulse/">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19M5 6q7 4 14 0M5 18q7-4 14 0"/></svg>

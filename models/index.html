@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="复盘追高后 20 个交易日的下跌风险，对照四种算法和逐年选用规则。">
+  <title>模型检验 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="./models.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="../lab/engine.js?v=1"></script>
+  <script defer src="../lab/chase.js?v=1"></script>
+  <script defer src="../radar/neighbors.js?v=1"></script>
+  <script defer src="./validation.js?v=1"></script>
+  <script defer src="./models.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>模型检验</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <nav class="wrap" aria-label="研究与练习">
+      <a href="../scan/">异动</a>
+      <a href="../lab/#risk">回撤研究</a>
+      <a id="radar" href="../radar/">追高对照</a>
+      <a href="./" aria-current="page">模型检验</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 加载本地历史模型。</noscript>
+    <p id="load" role="status">正在逐年读取历史样本并计算模型…</p>
+    <div id="layout" hidden>
+      <section>
+        <div class="row inputs">
+          <select id="code" aria-label="选择股票"></select>
+          <select id="date" aria-label="选择起点日期"></select>
+        </div>
+        <div class="row context"><small id="price"></small><button id="random">随机换一例 ↻</button></div>
+        <p id="extra" hidden></p>
+        <h2>追高后，跌满 10% 的可能性？</h2>
+        <p>从起点收盘算起，接下来 20 个交易日里，是否至少有一天的收盘价低了 10% 或更多？下文称为“触线”。</p>
+        <div class="compare">
+          <div class="row"><b id="focus"></b><small>历史估计</small></div>
+          <div id="estimates" role="group" aria-label="选择方法查看计算依据"></div>
+          <p id="reason"></p>
+        </div>
+        <p class="note" id="summary"></p>
+        <p class="note" id="clue"></p>
+        <div class="row actions">
+          <button id="reveal" aria-controls="actual" aria-expanded="false">揭晓 20 日结果 ↓</button>
+          <a id="practice">逐日看走势 ›</a>
+        </div>
+        <div id="actual" role="status" hidden></div>
+        <div class="row links"><a id="candles">起点 K 线 ›</a><a href="#000665/2025-03-13">湖北广电 3 月案例 ›</a></div>
+        <div class="block">
+          <h2 id="picked"></h2>
+          <p id="why"></p>
+          <table id="prior"><caption>年初已知的概率误差，越低越好</caption><thead></thead><tbody></tbody></table>
+          <p class="note">候选方法须连续两年误差都低于基准。如有多个合格，选前两年合并误差最低的。没有合格者就用基准。停用的方法仍会记录成绩，往后可重新入选。</p>
+        </div>
+      </section>
+      <section>
+        <div class="row"><h2>跨年检验</h2>
+          <select id="period" aria-label="检验区间"><option value="all">三年合计</option><option>2024</option><option>2025</option><option>2026</option></select>
+        </div>
+        <p id="observation"></p>
+        <div id="ranking"></div>
+        <p id="takeaway"></p>
+        <div id="misses"></div>
+        <p class="note">每次实际触线记 1，未触线记 0。将估计值与结果之差平方，再求平均，得到 Brier 分数。误差越小越好，分数并非猜对率。三年合计按案例数量加权。</p>
+        <div class="block">
+          <h2>每年用哪一种？</h2>
+          <table id="annual"><thead><tr><th>年份</th><th>年初选用</th><th>触线 / 总数</th><th>误差</th></tr></thead><tbody></tbody></table>
+          <p class="note">通过此前两年的成绩定下当年使用的方法，年内不改。每年的结果只能影响之后的选择。单个年份领先可能出于偶然。</p>
+        </div>
+        <details>
+          <summary>四种方法怎么算？</summary>
+          <p>往年基准取过去完整年份全部可用案例的触线比例。放量分组按当天成交量是否达到前 5 日平均成交量的 1.5 倍分两组，按所在组取比例，若该组为空则回退到基准。</p>
+          <p>相似走势与逻辑回归共同使用 5 日涨幅、距 20 日高点的百分比、成交量倍数的以 2 为底对数、同组其他股票 5 日平均涨幅。同行至少 3 只。相似走势按这四项分别除以 10、3、1 和 5 后的欧氏距离取最近 20 例。</p>
+          <p>逻辑回归将每个特征减训练均值再除以训练标准差，四个加权特征与截距相加，经 S 形函数转换为估计值。零初始化，平均交叉熵损失加 L2 正则，非截距权重的惩罚梯度为 0.05 倍权重。全量梯度下降 320 次，步长 0.2。每年只重训一次。</p>
+        </details>
+        <details>
+          <summary>哪些样本没算进去？</summary>
+          <p>固定档案从 2021 年至 2026 年 12 月 25 日，含人工选取的 60 只股票。触发条件为 5 日涨幅至少 8%，且收盘达到近 20 个交易日最高价的 97%。同股两次入样至少相隔 20 个交易日。</p>
+          <p>起点和结束日在同一公历年，要求前 19 日至后 20 日连续、有成交且无权益变动标记。入选样本依赖事后完整性检查，存在选样偏差。同一时期多股可能同步波动。分组为教学主题，未复权日线来自新浪和腾讯核对的历史档案。</p>
+          <p>2021 年用作起始训练集。2022、2023 年用于积累选用依据。2024 至 2026 年逐年检验，训练包含从 2021 年至上年底已结束的合格记录。987 段历史记录有 1 段缺少同行，统一剔除。全部结果均为历史重算，未做前瞻实盘验证。</p>
+          <a href="../lab/#risk/rows">打开逐笔样本 ›</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><a href="../">每日速览</a><a href="../scan/">异动扫描</a><p>用于学习和方法检验，不提供买卖建议。</p></footer>
+</body></html>

@@ -338,7 +338,9 @@ details[open]>summary .twist{transform:rotate(-90deg)}
 #lastMark{font-size:17px;font-weight:650;line-height:2.2}
 .zoomed #researchStrip{display:none}
 @media(max-width:860px){#researchStrip{margin-inline:var(--gutter);gap:4px;font-size:13px}}
-#moreResearch{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--stroke);gap:6px;color:var(--accent);font-size:14px}
+#moreResearch{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid var(--stroke);column-gap:6px;color:var(--accent);font-size:14px}
+#moreResearch a:nth-child(3n){justify-self:end}
+#moreResearch:has(#modelLink:not([hidden])){background:linear-gradient(var(--stroke),var(--stroke)) center / 100% 1px no-repeat}
 #moreResearch a{display:flex;align-items:center;min-height:44px}
 .zoomed #moreResearch{display:none}
 @media(max-width:860px){#moreResearch{margin-inline:var(--gutter);font-size:13px}}

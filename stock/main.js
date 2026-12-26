@@ -314,7 +314,10 @@
     $('companyStudy').hidden=!feed.market?.names[code];
     $('companyStudy').href='../market/#research/'+code;
     $('runSim').hidden=!filed;
-    $('bookLink').hidden=$('radarLink').hidden=!filed;
+    $('bookLink').hidden=$('radarLink').hidden=$('modelLink').hidden=!filed;
+    $('scanLink').href='../scan/#'+code;
+    $('fundLink').href='../capital/#'+code;
+    $('modelLink').href='../models/#'+code;
     $('bookLink').href='../book/#'+code;
     $('radarLink').href='../radar/#'+code;
     $('tapeLink').href='../tape/#'+code;

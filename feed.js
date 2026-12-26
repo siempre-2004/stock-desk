@@ -291,7 +291,7 @@
       if(detail.dialog.open)detail.body.querySelector('.fine:last-child').textContent='已达 40 项上限，请先在「关注」里移除一项。';
       return;
     }else watch.push(v);
-    try{localStorage.setItem(watchKey,JSON.stringify(watch));if(snapshot?.market)window.DeskAlerts?.update(snapshot.market);}
+    try{localStorage.setItem(watchKey,JSON.stringify(watch));if(snapshot?.market){window.DeskAlerts?.update(snapshot.market);window.DeskHome?.update(snapshot.market);}}
     catch{
       $('termStatus').textContent='本机存储不可用，关注内容仅在本次打开时有效。';
       if(detail.dialog.open)detail.body.querySelector('.fine:last-child').textContent=$('termStatus').textContent;
@@ -491,6 +491,7 @@
     $('digestBody').hidden=false;
     $('showStatus').disabled=$('filterNews').disabled=false;
     window.drawMarket(snapshot.indices,snapshot.updated);
+    window.DeskHome?.update(snapshot.market);
     const world=snapshot.status.world;
     $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条动态';
     window.updateHeat({items:snapshot.items,updated:snapshot.updated,

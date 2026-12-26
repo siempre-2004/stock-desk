@@ -75,6 +75,7 @@
   $('load').hidden=true;$('layout').hidden=false;
   $('kind').textContent=r.code+' · '+r.sector+' · 历史日线';
   $('close').textContent=money(r.base);
+  $('modelLink').href='../models/#'+key+'/'+r.date;
   $('chartLink').href='../lab/#case/'+key+'/day-'+r.date+'/practice';
   // A simulation needs 43 clean warm-up bars including the start, longer than this study.
   const rows=db.stocks.find(s=>s.code===key).rows;

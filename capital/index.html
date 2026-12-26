@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="按股票和行业查看融资买入、偿还、融券余量及大宗交易折溢价。">
+  <title>两融与大宗 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="../pulse/pulse.css?v=2">
+  <link rel="stylesheet" href="./capital.css?v=1">
+  <script defer src="../lab/archive.js?v=1"></script>
+  <script defer src="./capital.js?v=1"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <script defer src="../pwa.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>两融与大宗</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <nav class="wrap" aria-label="资金与异动">
+      <a href="../market/">市场</a><a id="fin" href="#margin">融资融券</a><a id="bulk" href="#blocks">大宗交易</a><a href="../tape/">龙虎榜</a><a href="../scan/">异动</a>
+    </nav>
+  </header>
+  <main class="wrap">
+   <p id="status" role="status">正在核对披露日期…</p>
+   <div class="split" id="body" hidden>
+    <section class="side">
+      <div class="heading"><h2 id="title"></h2><small id="date"></small></div>
+      <div id="overview"></div>
+      <p class="note" id="hint"></p>
+      <details id="help"><summary>如何看这些数字？</summary>
+       <p>融资买入额减去融资偿还额，得到当日融资净买入额。偿还额包含直接还款、卖券还款及其他调整。融资余额是尚未归还的融资金额。</p>
+       <p>融券余量用股数表示，融券余额按金额列示。融券卖出和偿还也按股数列示。余额还会受价格影响，不宜直接视作买卖资金。</p>
+       <p>大宗交易按同一只股票、同一天汇总。折溢价率取成交均价相对当天收盘价的变化。低于收盘价叫折价，高于叫溢价。未列出的股票可能没有记录或资料不全。</p>
+       <p>两个栏目更新节奏不同，分别标明日期。只计入匹配的 A 股记录，剔除基金等其他品种。合计和折溢价都不能直接预测涨跌。</p>
+      </details>
+    </section>
+    <section class="maincol">
+     <div class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="q" type="search" placeholder="股票、代码或行业" maxlength="40" aria-label="搜索股票或行业"><button id="reset">重置</button></div>
+     <div class="filters"><select id="sector" aria-label="行业"></select><select id="scope" aria-label="统计范围"></select><select id="sort" aria-label="排序"></select></div>
+     <div class="heading"><small id="number" aria-live="polite"></small><small id="field"></small></div>
+     <div id="list"></div><button class="more" id="more">再看 15 条 ↓</button>
+    </section>
+   </div>
+  </main>
+  <footer class="wrap">
+   <p>来源为东方财富。行业按本站收盘名册划分。两融按沪深京均达到覆盖要求的最近一期展示，部分交易所尚未发布时保留此前数据。资料可能延迟或修订。</p>
+   <a href="https://data.eastmoney.com/rzrq/detail/all.html" target="_blank" rel="noopener noreferrer">两融明细 ↗</a>
+   <a href="https://data.eastmoney.com/dzjy/dzjy_mrtj.html" target="_blank" rel="noopener noreferrer">大宗交易 ↗</a>
+   <a href="https://www.sse.com.cn/market/othersdata/margin/detail/" target="_blank" rel="noopener noreferrer">上交所口径 ↗</a>
+  </footer>
+</body></html>

@@ -18,7 +18,7 @@
   <script defer src="../lab/engine.js?v=1"></script>
   <script defer src="../lab/chase.js?v=1"></script>
   <script defer src="./neighbors.js?v=1"></script>
-  <script defer src="./radar.js?v=1"></script>
+  <script defer src="./radar.js?v=2"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <script defer src="../pwa.js?v=1"></script>
 </head>
@@ -83,6 +83,7 @@
           <tbody></tbody>
         </table>
         <p class="note">最后两列是概率误差（Brier 分数），越小越好。把触线记为 1、没触线记为 0，计算估计概率与实际结果之差的平方，再取平均。表中含事后结果。</p>
+        <p><a id="modelLink" href="../models/">用四种方法对比这次追高风险 ›</a></p>
         <details>
           <summary>匹配算法与样本限制</summary>
           <p>起点收盘较 5 个交易日前上涨至少 8%，且达到近 20 个交易日最高价的 97%。每只股票按时间顺序取首次触发，下一段最早从第 20 日开始。起点和第 20 日须在同一年，前 19 日至后 20 日须有连续日线且无权益变动标记。</p>

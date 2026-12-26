@@ -1,0 +1,46 @@
+/* Daily desk. Keep the news stream close to the first screen. */
+#market-area{min-width:0}
+#homeBar,.appGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 0;gap:0}
+#shortcuts{display:contents}
+#homeBar :is(a,button),.appGrid :is(a,button){display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:13px;font-weight:520;line-height:1.3;height:56px;min-width:0;color:var(--ink);border-radius:11px;position:relative}
+#homeBar svg,.appGrid svg{width:22px;height:22px;stroke-width:1.7;color:var(--brand)}
+#homeBar :is(a,button):hover,.appGrid :is(a,button):hover{background:var(--soft)}
+#closingLine{border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+#closingLine .rise{color:var(--rise)}
+#closingLine .fall{color:var(--fall)}
+.breadth{display:block;padding:9px 0 11px;color:inherit}
+.miniSummary{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:20px}
+.miniSummary b{font-weight:560}
+.breadthRule{display:flex;height:4px;gap:2px;margin-top:7px;overflow:hidden;border-radius:4px}
+.breadthRule i{background:currentColor;min-width:2px;transform:skewX(-20deg)}
+.miniSummary a{display:flex;align-items:center;height:34px;color:var(--brand)}
+.miniSummary .watchHead{color:var(--copy);font-weight:560}
+.watchStrip{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;padding-bottom:9px}
+.watchCell{display:grid;flex-shrink:0;grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:4px 8px;scroll-snap-align:start;white-space:nowrap;font-size:14px;padding-right:15px;color:var(--ink)}
+.watchCell+.watchCell{padding-left:15px;border-left:1px solid var(--rule)}
+.watchCell b,.watchCell strong{font-weight:560}
+.watchCell small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.watchCell small.triggered{color:var(--warn)}
+.appGrid{grid-template-columns:repeat(4,minmax(0,1fr));padding:2px 0;gap:4px}
+.appGrid :is(a,button){height:60px;gap:6px;font-size:14px}
+.appGrid svg{width:24px;height:24px}
+#launchpad .sheet-head{padding-bottom:0}
+#launchpad .sheet-body{padding-bottom:8px}
+#launchpad h3{color:var(--muted);font-size:14px;font-weight:540;border-top:1px solid var(--rule);margin:8px 0 2px;padding-top:10px}
+.pinHead,.pinTools{display:flex;justify-content:space-between;align-items:center;padding:0 var(--pad);font-size:15px}
+.pinHead button,.pinTools button{color:var(--brand);min-height:40px;font-weight:580;flex-shrink:0}
+.pinTools,.pinNote{font-size:13px;color:var(--muted);gap:6px}
+.pinNote{margin:0 var(--pad);border-top:1px solid var(--rule);padding:11px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.pins{margin:0 var(--pad)}
+.pins button{height:55px;background:var(--soft);font-size:13px}
+.pins svg{width:20px;height:20px}
+.pins button[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--brand) inset;background:var(--tint);color:var(--brand)}
+#launchpad .sheet-body [aria-pressed=true]::after{content:attr(data-place);position:absolute;top:1px;right:2px;width:16px;height:16px;line-height:16px;border-radius:50%;background:var(--brand);color:var(--surface);font-size:11px}
+@media(max-width:370px),(min-width:861px) and (max-width:1060px){#closingLine,.pinNote,.pinTools{font-size:12px}.appGrid :is(button,a){font-size:13px}}
+@media(max-height:600px){.pinNote{display:none}#launchpad .sheet-head{padding-top:5px}.pins button{height:40px}.pins svg{display:none}}
+
+.watchCell.solo{grid-template-columns:auto auto 1fr;flex:1;padding:0}
+.watchCell.solo>small{grid-column:1/3}
+.watchTrend{grid-column:3;grid-row:1/3;justify-self:end;display:flex;flex-direction:column;align-items:center;gap:3px}
+.watchTrend svg{width:74px;height:24px}
+.watchTrend small{font-size:11px}
