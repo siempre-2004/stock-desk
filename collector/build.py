@@ -116,9 +116,9 @@ def merge(old, fetched, now):
     return {'version':1,'updated':stamp,'days':DAYS,'status':status,'items':combined}
 
 
-def collect():
+def collect(previous=()):
     import announcements, domestic, global_news
-    jobs={'notice':announcements.collect,'policy':domestic.policies,
+    jobs={'notice':lambda:announcements.collect(previous),'policy':domestic.policies,
           'news':domestic.news,'world':global_news.collect}
     result={}
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -153,7 +153,7 @@ def write(data,output=FILE):
 
 def main():
     old=json.loads(FILE.read_text(encoding='utf-8')) if FILE.is_file() else {}
-    result=collect()
+    result=collect(old.get('items',[]))
     data=merge(old,result,datetime.now(CN))
     lines=['### Stock Desk · '+data['updated'],'','| Channel | Fetched | Stored | Latest |', '|---|---:|---:|---|']
     for kind,s in data['status'].items():

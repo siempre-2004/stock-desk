@@ -42,3 +42,13 @@ class FeedTest(unittest.TestCase):
         snap=merge(old,dict(notice=[notice|dict(summary='公告索引',industry='')]),self.now)
         self.assertEqual(snap['items'][0]['summary'],notice['summary'])
         self.assertEqual(snap['items'][0]['sector'],'金融地产')
+
+    def test_skip_notices_already_summarized(self):
+        import announcements as ann
+        from unittest.mock import patch
+        notice=self.base|dict(code='000001',industry='银行Ⅱ',summary='正文摘录 · 示意',source='东方财富',kind='notice')
+        with patch.object(ann,'_index',return_value=[notice]),patch.object(ann,'_industries'),patch.object(ann,'_details') as details:
+            ann.collect([notice])
+            details.assert_not_called()
+            ann.collect([])
+            details.assert_called_once()

@@ -105,7 +105,8 @@ def _index(session, end, primary=True):
         if primary:
             data = _get(session, end, EM, sr=-1, page_size=100, page_index=page,
                         ann_type="SHA,SZA,BJA", client_source="web", f_node=0, s_node=0)
-            records = ((data or {}).get("data") or {}).get("list")
+            listing = (data or {}).get("data")
+            records = listing.get("list") if isinstance(listing, dict) else None
         else:
             data = _get(session, end, CN, data=dict(
                 pageNum=page, pageSize=30, column="szse", tabName="fulltext", plate="", stock="",
@@ -134,21 +135,24 @@ def _index(session, end, primary=True):
 def _industries(session, end, items):
     """Use the latest reported industry field, never infer it from a name."""
     by_code = {}
-    codes = sorted({item["code"] for item in items if CODES.fullmatch(str(item.get("code"))) and not item.get("industry")})
+    codes = sorted({item["code"] for item in items
+                    if isinstance(item.get("code"), str) and CODES.fullmatch(item["code"])
+                    and not item.get("industry")})
     for start in range(0, len(codes), 80):
         batch = ",".join(f'"{c}"' for c in codes[start:start + 80])
         payload = _get(session, end, SECTORS, reportName="RPT_LICO_FN_CPD",
                        columns="SECURITY_CODE,BOARD_NAME", pageSize=100, source="WEB", client="WEB",
                        filter=f'(ISNEW="1")(SECURITY_CODE in ({batch}))')
-        records = ((payload or {}).get("result") or {}).get("data")
+        result = (payload or {}).get("result")
+        records = result.get("data") if isinstance(result, dict) else None
         if not isinstance(records, list):
             break
         for row in records:
             if isinstance(row, dict) and row.get("BOARD_NAME"):
                 by_code[row.get("SECURITY_CODE")] = _clean(row["BOARD_NAME"])
     for item in items:
-        if sector := by_code.get(item.get("code")):
-            item["industry"] = sector
+        if not item.get("industry") and item.get("code") in by_code:
+            item["industry"] = by_code[item["code"]]
 
 
 def enrich_industries(items: list[dict], timeout=20):
@@ -169,7 +173,7 @@ BOILERPLATE = re.compile(
     r"本公告内容|信息披露内容|虚假记载|误导性陈述|不构成投资建议|准确性和完整性|"
     r"证券代码|证券简称|公告编号|特此公告|详见|具体内容|指定信息披露|"
     r"投资者注意投资风险|如下[：:]|公告如下|保证|www\.|http:|https:|"
-    r"比例增加|比例减少|[_□√☑☐]|余股|三方监管协议|履行信息披露|是否披露|是否违反|^根据《|^按照《|^上述|^该事项|^其[中余]|^具体|^详情|^对此|^附件|^同日"
+    r"^基于《|相关业务收入|比例增加|比例减少|[_□√☑☐]|余股|三方监管协议|履行信息披露|是否披露|是否违反|^根据《|^按照《|^上述|^该事项|^其[中余]|^具体|^详情|^对此|^附件|^同日"
 )
 
 
@@ -187,10 +191,12 @@ def _fact(body):
         if len(sentence) > 79:
             # Very long risks often put the company name immediately before 股票.
             # Keep the complete subject and all the conditions in a short excerpt.
-            sentence = re.sub(r"^.{2,20}股份有限公司(?=股票)", "公司", sentence)
+            sentence = re.sub(r"^[\u4e00-\u9fff（）A-Za-z0-9]{2,20}股份(?:有限)?公司(?=股票)", "公司", sentence)
         if len(sentence) > 79 and not re.search(r"如果|[若如]|一旦|假设|[或且]者|但[是因]", sentence):
             tail = re.search(r"(?:同意公司|本次交易金额|交易金额分别为|同意对本期债券|增持股份金额不低于|增持金额不低于|实际募集资金净额为).{9,67}$", sentence)
-            if tail and sentence[tail.start()-1:tail.start()] in ("，","；"):
+            if "，根据" in sentence and "偏离值" in sentence:
+                sentence = sentence.split("，根据")[0]
+            elif tail and sentence[tail.start()-1:tail.start()] in ("，","；"):
                 sentence = tail.group()
             elif "，占公司" in sentence:
                 sentence = sentence.split("，占公司")[0]
@@ -209,7 +215,7 @@ def _fact(body):
         score -= 8 if re.search(r"曾于|已于.+披露|已披露|披露了|前次|前述|未发现|本次交易不构成", sentence) else 0
         if re.search(r"签署《|过去12个月|前期|相关业务收入|收购人从|减持主体", sentence):
             score -= 7
-        if re.search(r"累计增持|本次增持|交易金额分别为|已依法解除|万元的价格|已实施完毕|同意对本期债券", sentence):
+        if re.search(r"偏离值|累计增持|本次增持|交易金额分别为|已依法解除|万元的价格|已实施完毕|同意对本期债券", sentence):
             score += 12
         if score >= 8:
             choices.append((score, -pos, sentence))
@@ -268,7 +274,7 @@ def _details(end, items):
         list(pool.map(worker, [items[:36:2], items[1:36:2]]))
 
 
-def collect() -> list[dict]:
+def collect(previous=()) -> list[dict]:
     """Get recent A-share notices. A failed enrichment never discards the index."""
     start = time.monotonic()
     with requests.Session() as session:
@@ -278,7 +284,15 @@ def collect() -> list[dict]:
         if items:
             _industries(session, start + 65, items)
             if items[0]["source"] == "东方财富":
-                _details(start + 85, items)
+                # build.py keeps successful excerpts from the previous feed.
+                # Consider new notices first, then retry incomplete records.
+                old = {row["url"]: str(row.get("summary") or "").startswith("正文摘录")
+                       for row in previous if isinstance(row, dict)
+                       and row.get("kind") == "notice" and isinstance(row.get("url"), str)}
+                pending = [row for row in items if not old.get(row["url"])]
+                pending.sort(key=lambda row: row["url"] in old)
+                if pending:
+                    _details(start + 85, pending[:36])
         return items
 
 
