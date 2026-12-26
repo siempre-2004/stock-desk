@@ -7,7 +7,7 @@
   const links=[...document.querySelectorAll('.lessons a')];
   const lessons=[...document.querySelectorAll('.lesson')];
   function route(initial=false){
-    const active=links.find(a=>a.hash===location.hash)||links[0];
+    const active=links.find(a=>a.hash===location.hash.split("/")[0])||links[0];
     const current=active.hash.slice(1);
     links.forEach(a=>a===active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
     lessons.forEach(el=>{el.hidden=el.id!==current;});

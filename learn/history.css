@@ -1,0 +1,130 @@
+.lesson.single{display:block}
+.lessons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding-block:4px;margin-bottom:12px}
+.lessons a{text-align:center;padding:9px 3px;white-space:nowrap;line-height:1.55;border-radius:8px;font-size:15px}
+.hero.digest-hero{min-height:145px;margin:18px 0 10px;padding-block:26px}
+.digest-meta{margin-top:9px}
+#realLab{font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums;min-width:0}
+.hs-cases,.hs-grid,.hs-bar,.hs-stats{display:grid}
+.hs-cases{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#realLab button,.hs-time select{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:white;color:#36534a;font-size:14px;line-height:1.45}
+#realLab button:disabled{opacity:.42;cursor:default}
+#realLab button:hover:not(:disabled),#realLab button[aria-pressed=true]{border-color:#65a593;background:#eaf4ee;color:#165643}
+#realLab .hs-cases button{padding:14px 18px;text-align:left;border-radius:12px}
+.hs-cases button strong{font-size:17px;color:var(--ink)}
+.hs-cases button span{font-size:12px;margin-left:4px;color:#577066}
+.hs-cases button small{display:block;font-size:13px;margin-top:3px}
+#realLab .hs-cases button[aria-pressed=true]{border-color:#397e68;box-shadow:inset 0 0 0 .4px #397e68}
+.hs-bar{margin:14px 0 16px;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;gap:12px;isolation:isolate;scroll-margin-top:6px}
+.hs-bar:before{content:'';position:absolute;z-index:-1;top:50%;width:100%;height:1px;background:#d9e1d8}
+#realLab .hs-bar button{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;background:#f8f9f6;justify-self:center;padding:8px 16px;border-color:transparent;border-radius:20px}
+.hs-bar button b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dfebe3;color:#346956;font-size:13px}
+#realLab .hs-bar button[aria-pressed=true],#realLab button.hs-primary{background:var(--brand);color:white;border-color:var(--brand)}
+#realLab .hs-primary:hover:not(:disabled){background:#104f3f;color:white}
+.hs-bar button[aria-pressed=true] b{color:var(--brand);background:white}
+.hs-grid{grid-template-columns:minmax(0,1.8fr) minmax(342px,1fr);gap:16px;align-items:start}
+.hs-board,.hs-panel,.hs-sources{border:1px solid var(--line);border-radius:16px;background:white;padding:22px 24px;min-width:0}
+.hs-board{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.hs-cap{min-width:0}
+.hs-cap>div,.hs-time,.hs-price,.hs-controls,.hs-answers,.hs-refs,#hs-tabs,#hs-legend,.hs-progress{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hs-cap h2{font-size:21px;letter-spacing:0;line-height:1.3}
+#hs-code,.hs-historic{font-size:12px;color:#577267}
+.hs-historic{display:block;margin-top:3px}
+.hs-time{gap:4px}
+#realLab .hs-time button,.hs-time select{font-size:13px;padding:5px 8px;min-height:35px;font-weight:550;cursor:pointer}
+#realLab button#hs-later,#realLab button#hs-earlier{font:22px/1 Arial;width:33px;padding:3px}
+#realLab button#hs-reset{font-size:12px;border-color:transparent;color:var(--brand);margin-left:3px}
+.hs-board>div:not(.hs-time,.hs-cap){grid-column:1/-1}
+.hs-price{margin:1px 0 10px;gap:12px;line-height:1.3}
+.hs-price strong{font-family:Arial,sans-serif;font-size:29px;letter-spacing:-.7px}
+.hs-price b{font-size:17px}
+.hs-red{color:#bd3739}.hs-green{color:#117553}
+.hs-price span{font-size:13px;color:var(--muted);margin-left:auto}
+.hs-stats{grid-template-columns:repeat(5,1fr);gap:4px;padding:10px 14px;background:#f6f8f5;border-radius:10px}
+.hs-stats span{font-size:13px;color:#64776d}
+.hs-stats b{display:block;font-size:16px;line-height:1.4;color:#21392f}
+#hs-chart{min-width:0;cursor:crosshair;touch-action:pan-y}
+#hs-chart svg{width:100%;height:auto;display:block;stroke:none;fill:none;stroke-width:1;overflow:visible}
+#hs-chart text{font:11.5px Arial,"PingFang SC","Noto Sans CJK SC",sans-serif}
+#hs-tabs{gap:5px}
+#realLab #hs-tabs button{flex:1;padding:7px 3px;font-size:13px;font-weight:600}
+#hs-legend,.hs-caption,.hs-progress,.hs-panel .hs-tip{font-size:13px;color:#586e64}
+#hs-legend{gap:4px 14px;line-height:1.45}
+#hs-legend span{font-weight:600}
+.hs-ink0{color:#975501}.hs-ink1{color:#6545a4}.hs-ink2{color:#217196}
+.hs-caption{line-height:1.6;border-top:1px solid var(--line);padding-top:10px}
+.hs-progress{justify-content:space-between;font-weight:600;color:var(--brand)}
+.hs-progress span{font-weight:400;color:#5d7068}
+.hs-panel h3{margin:14px 0 8px;font-size:21px;line-height:1.48}
+.hs-panel h4{margin:20px 0 10px;font-size:16px}
+.hs-panel p,.hs-sources p{line-height:1.83;color:#3b5349;margin:10px 0}
+.hs-panel strong{color:var(--brand)}
+.hs-answers{display:grid;grid-template-columns:repeat(2,1fr)}
+#realLab .hs-answers button{font-size:14px;padding:9px 6px;min-height:42px}
+#realLab .hs-answers button:last-child:nth-child(odd){grid-column:1/-1}
+#realLab .hs-answers .attempt[aria-pressed=true]{color:#8b5210;background:#fff2de;border-color:#deb475}
+.hs-feedback{background:#edf5ef;border-radius:10px;padding:10px 13px}
+.hs-controls{justify-content:space-between;padding-top:16px;border-top:1px solid var(--line);margin-top:20px}
+#realLab .hs-controls button{padding:10px 14px;font-weight:600}
+.hs-jump,.hs-sources a,.hs-panel summary,.hs-sources summary{font-size:14px;color:var(--brand);font-weight:600;cursor:pointer}
+.hs-panel details{margin-top:18px}
+.hs-refs a,.hs-jump{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#afcbbf}
+.hs-results>div{display:grid;grid-template-columns:1fr 1.4fr 1fr;border-bottom:1px solid #e6ece8;padding:8px 0;font-size:14px}
+.hs-results>div :not(:first-child){text-align:right}
+.hs-results>div:first-child{color:#607469;font-size:13px}
+.hs-sources{margin-top:16px;padding:16px 21px;font-size:14px}
+.hs-refs{gap:6px 16px}
+@media(max-width:1110px){
+  .hs-board{display:block}.hs-cap,.hs-time{display:flex;justify-content:space-between;align-items:center}
+  .hs-time{justify-content:flex-start}.hs-board>div+div{margin-top:12px}
+  .hs-panel,.hs-board{padding:17px}
+  .hs-cases{gap:7px}#realLab .hs-cases button{padding:11px 12px}
+}
+@media(max-width:900px){
+  .hs-grid{grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:10px}
+  #realLab .hs-bar button{padding:6px 9px}
+  .hs-cap>div{gap:5px}.hs-cap h2{font-size:18px}
+  .hs-stats{padding:10px 7px}.hs-stats b{font-size:14px}
+  .hs-cases button small{font-size:12px}
+  #realLab .hs-cases button{padding:10px 8px}
+  .lessons a{font-size:14px}
+}
+@media(max-width:800px){
+  .lessons{grid-template-columns:repeat(4,1fr);gap:2px}
+  .hs-grid{display:block}.hs-panel{margin-top:10px}
+  .hs-cases{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hs-board{padding:15px}
+  #realLab .hs-bar button{font-size:13px;gap:5px}
+  .hs-bar{gap:2px}
+  .hero.digest-hero{min-height:116px;margin:12px 0 6px;padding-block:16px}
+  .hs-price strong{font-size:25px}
+}
+@media(max-width:555px){
+  .hero.digest-hero{min-height:103px}
+  .lessons a{font-size:13px;padding:8px 0}.lessons{margin-bottom:8px}
+  .hs-cases button strong{font-size:15px}
+  .hs-cases button span,.hs-cases button small{font-size:11px}
+  .hs-cases button small{margin-top:2px}
+  #realLab .hs-cases button{padding:8px 10px}
+  .hs-bar{margin:9px 0}
+  .hs-bar button b{display:none}
+  #realLab .hs-bar button{font-size:13px;padding:8px 3px;justify-self:stretch}
+  .hs-board,.hs-panel{padding:13px;border-radius:13px}
+  .hs-board>div+div{margin-top:9px}
+  .hs-price{gap:7px}.hs-price span{font-size:12px}.hs-price b{font-size:15px}
+  .hs-stats{padding:8px 5px;gap:2px}.hs-stats b{font-size:13px}.hs-stats span{font-size:11.5px}
+  #hs-legend,.hs-caption,.hs-progress{font-size:12px}#hs-legend{gap:4px 8px}
+  .hs-panel h3{font-size:19px;margin:11px 0 6px}
+  .hs-sources{padding:14px}
+}
+@media(max-width:385px){
+  .hs-historic{font-size:10px}
+  .hs-stats b{font-size:12px}.hs-stats{padding-inline:3px}
+  #realLab #hs-tabs button{font-size:12px}
+  #realLab .hs-time button,.hs-time select{font-size:12px;padding:4px 5px}
+  #realLab button#hs-reset{padding:4px 1px}
+  #realLab .hs-cases button{padding-inline:6px}
+  .hs-cases button small{font-size:10px}
+  .hs-price strong{font-size:21px}.hs-price span{font-size:11px}
+  #hs-code{font-size:11px}
+  #hs-chart text{font-size:10px}
+}

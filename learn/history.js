@@ -1,0 +1,219 @@
+(() => {
+  'use strict';
+  const root=document.querySelector('#realLab');
+  if(!root)return;
+  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+  const F=n=>n.toFixed(2),sign=n=>n>0?'+':'',pct=n=>sign(n)+F(n)+'%';
+  const modes=['candle','volume','levels','ma','review'];
+  const labels=['读 K 线','看量','找位置','学指标','复盘'];
+  const tools={ma:'均线',macd:'MACD',kdj:'KDJ',rsi:'RSI',boll:'布林线'};
+  const indicators={
+    ma:[['ma5','MA5'],['ma10','MA10'],['ma20','MA20']],
+    macd:[['dif','DIF'],['dea','DEA'],['hist','柱值']],
+    kdj:[['k','K'],['d','D'],['j','J']],
+    rsi:[['rsi','RSI 14']],
+    boll:[['upper','上轨'],['ma20','中轨'],['lower','下轨']]
+  };
+  const names=['看开盘与收盘','对照前 5 日均量','标出前 20 日高低点','学习技术指标','逐日揭晓'];
+  let samples,stock,step=0,mode='candle',start,origin,shown,series,geometry,note,answers=new Map(),forecast;
+  const lessonDay=()=>series[start];
+  function mount(){
+    root.innerHTML=`
+      <div class="hs-cases" role="group" aria-label="历史案例">${samples.map((s,i)=>`<button data-case="${i}"><strong>${s.name}</strong> <span>${s.symbol.slice(2)}</span><small>${caseNotes[s.symbol].skill} · ${s.anchor.replaceAll('-','.')}</small></button>`).join('')}</div>
+      <div class="hs-bar" role="group" aria-label="看线步骤">${labels.map((s,i)=>`<button data-stage="${i}" title="${names[i]}"><b>${i+1}</b>${s}</button>`).join('')}</div>
+      <div class="hs-grid">
+        <div class="hs-board">
+          <div class="hs-cap"><div><h2 id="hs-name"></h2><span id="hs-code"></span></div><span class="hs-historic">历史日线 · 不复权</span></div>
+          <div class="hs-time">
+            <button id="hs-earlier" aria-label="前一交易日">‹</button><select id="hs-days" aria-label="选择复盘起点"></select><button id="hs-later" aria-label="后一交易日">›</button>
+            <button id="hs-reset">回到案例日</button>
+          </div>
+          <div id="hs-values"></div>
+          <div id="hs-tabs" role="group" aria-label="在本段行情切换指标">${Object.entries(tools).map(([v,n])=>`<button data-indicator="${v}">${n}</button>`).join('')}</div>
+          <div id="hs-legend"></div>
+          <div id="hs-chart" tabindex="0" role="group" aria-label="日线图，按左右键切换复盘起点"></div>
+          <div class="hs-caption" id="hs-caption"></div>
+        </div>
+        <div class="hs-panel" id="hs-lesson"></div>
+      </div>
+      <details class="hs-sources">
+        <summary>查看数据来源、计算方法与局限</summary>
+        <div id="hs-source"></div>
+        <p>使用历史实际成交价，未复权。涨跌幅按相邻两个交易日收盘价计算，首日不计算。案例区间经过选择，不跨越会影响相邻涨跌幅的分红送转日。未模拟税费、资金流和具体买卖成交。非实时行情，样本无法证明方法有效。</p>
+        <p>图中均线和布林线包含当天收盘。布林线取 20 日总体标准差的两倍。前 5 日均量和前 20 日高低点均不包含当天。MACD 用首日收盘作指数均线初值，DEA 初值为 0，柱值为 DIF 与 DEA 差值的两倍。KDJ 从第 9 天开始，以 50 为 K、D 初值，两次平滑均给新值 1/3 权重。RSI 用最初 14 个涨跌幅度的简单平均初始化，再按 Wilder 方法平滑。各软件起算时间、复权和参数不同，数值可能有差异。</p>
+        <p>个股样本保留最初 20 天作为计算基础，从第 21 天起可选复盘日。窗口随屏幕宽度缩放，早期均线和指标仍使用画面左侧未显示的历史数据。每个交易日仅使用当时已发生的价格和成交量。</p>
+        <div class="hs-refs">
+          <a href="https://www.schwab.com/learn/story/use-support-and-resistance-to-read-stock-charts">支撑和压力 ↗</a>
+          <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd">MACD ↗</a>
+          <a href="https://qhweb.eastmoney.com/help/2272411.html">KDJ ↗</a>
+          <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/rsi">RSI ↗</a>
+          <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/bollinger-bands">布林线 ↗</a>
+        </div>
+      </details>`;
+    all('.hs-refs a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
+    root.addEventListener('click',event=>{
+      const b=event.target.closest('button');
+      if(!b||b.disabled)return;
+      const t=b.dataset;
+      if(t.case!=null){
+        const sym=samples[Number(t.case)].symbol.slice(2);
+        history.replaceState(null,'','#history/'+sym);
+        choose(sym);return;
+      }
+      if(t.stage!=null){go(+t.stage);return;}
+      if(t.indicator){go(3,t.indicator);return;}
+      if(t.answer!=null){answers.set(step,Number(t.answer));lesson();return;}
+      if(t.forecast!=null){forecast=Number(t.forecast);lesson();return;}
+      if(t.reveal!=null){
+        shown=Math.min(stock.rows.length-1,Number(t.reveal)===1?shown+1:start+5);
+        render();
+        focusChart();return;
+      }
+      if(t.forward!=null){go(step+1);focusChart();return;}
+      if(t.backward!=null){go(step-1);focusChart();return;}
+      if(t.restart!=null){setDay(start,true);focusChart();return;}
+      if(t.again!=null){shown=start;forecast=undefined;render();return;}
+      if(t.proceed!=null){all('[data-case]')[(samples.indexOf(stock)+1)%samples.length].click();root.scrollIntoView();return;}
+      if(b.id==='hs-reset')setDay(origin,true);
+      if(b.id==='hs-earlier')setDay(start-1);
+      if(b.id==='hs-later')setDay(start+1);
+    });
+    $('#hs-days').onchange=e=>setDay(Number(e.target.value));
+    const host=$('#hs-chart');
+    host.onclick=e=>{
+      if(!geometry||step===4)return;
+      const i=Math.floor((e.clientX-host.getBoundingClientRect().left-geometry.x0)/geometry.step);
+      if(i>=0&&i<geometry.n&&geometry.first+i>=20)setDay(geometry.first+i);
+    };
+    host.onkeydown=e=>{
+      if(step===4)return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();setDay(start+(e.key==='ArrowLeft'?-1:1));
+      }
+    };
+    if(window.ResizeObserver)new ResizeObserver(()=>{if(host.clientWidth&&series)paint();}).observe(host);
+    else window.addEventListener('resize',()=>{if(series)paint();});
+  }
+  function focusChart(){
+    if(root.querySelector('.hs-bar').getBoundingClientRect().top<0)root.querySelector('.hs-bar').scrollIntoView();
+  }
+  function choose(code){
+    stock=samples.find(s=>s.symbol.slice(2)===code)||samples[0];
+    note=caseNotes[stock.symbol];
+    origin=stock.rows.findIndex(v=>v[0]===stock.anchor);
+    const sym=stock.symbol,sourceUrl='https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+sym+',day,'+stock.rows[0][0]+','+stock.rows.at(-1)[0]+',300,';
+    all('[data-case]').forEach((el,i)=>el.setAttribute('aria-pressed',String(samples[i]===stock)));
+    $('#hs-name').textContent=stock.name;
+    $('#hs-code').textContent=sym.slice(2)+' · '+note.sector;
+    $('#hs-days').replaceChildren(...stock.rows.slice(20).map(([day],i)=>new Option(day,i+20)));
+    $('#hs-source').innerHTML=`<p>${stock.name} · ${stock.rows[0][0]} 至 ${stock.rows.at(-1)[0]}，共 ${stock.rows.length} 个交易日。以新浪财经日线的股数为准，按万股展示。腾讯逐日核对开、高、低、收和按单位换算后的成交量，按手记录时允许不足一手的取整差异。</p>
+      <div class="hs-refs"><a href="https://finance.sina.com.cn/realstock/company/${sym}/nc.shtml">新浪财经 · ${stock.name} ↗</a><a href="${sourceUrl}">腾讯 · 日线数据 ↗</a><a href="https://github.com/siempre-2004/stock-desk/blob/main/tools/verify_history.py">核对脚本 ↗</a><a href="./history.json">课程数据 ↗</a></div>`;
+    all('#hs-source a').forEach(e=>{e.target='_blank';e.rel='noopener noreferrer';});
+    setDay(origin,true);
+  }
+  function setDay(i,reset=false){
+    start=Math.max(20,Math.min(stock.rows.length-1,i));
+    shown=start;answers.clear();forecast=undefined;
+    if(reset){step=0;mode=modes[0];}
+    render();
+  }
+  function go(stage,which){
+    step=stage;
+    mode=which||modes[step];
+    shown=start;forecast=undefined;
+    render();
+  }
+  function paint(){
+    geometry=paintSession($('#hs-chart'),series,mode,start);
+  }
+  function render(){
+    series=stockLessonSeries(stock.rows.slice(0,shown+1));
+    const r=series.at(-1);
+    all('[data-stage]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===step)));
+    all('[data-indicator]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.indicator)));
+    $('#hs-tabs').hidden=step!==3;
+    $('#hs-earlier').disabled=start===20;
+    $('#hs-later').disabled=start===stock.rows.length-1;
+    $('#hs-days').value=start;
+    const cls=r.change>0?'hs-red':r.change<0?'hs-green':'';
+    $('#hs-values').innerHTML=`<div class="hs-price"><strong class="${cls}">${F(r.c)}</strong><b class="${cls}">${pct(r.change)}</b><span>${r.date} 收盘</span></div>
+      <div class="hs-stats">${[['开盘',r.o],['最高',r.h],['最低',r.l],['昨收',r.prev],['量 / 万股',r.v]].map(([k,v])=>`<span>${k}<b>${F(v)}</b></span>`).join('')}</div>`;
+    let legend={
+      candle:'实体看开收，影线看高低。红色为阳线，绿色为阴线。',
+      volume:'前 5 日均量 '+F(r.base)+' 万股　今天是均量的 '+F(r.v/r.base)+' 倍',
+      levels:'前 20 日　前高 '+F(r.top)+'　前低 '+F(r.bottom),
+      review:'复盘起点 '+lessonDay().date+'　已揭晓 '+(shown-start)+' 个交易日'
+    }[mode];
+    if(step===3)legend=indicators[mode].map(([key,title],i)=>`<span class="hs-ink${mode==='rsi'?1:i}">${title} ${F(r[key])}</span>`).join('');
+    $('#hs-legend').innerHTML=legend;
+    $('#hs-caption').textContent=step===4?'竖虚线标出起点。未揭晓的交易日不会参与绘图或指标计算。':'点选图中日期即可回到那天，也可以用日期框或左右键切换。前 20 天只用于计算。';
+    paint();lesson();
+  }
+  function lesson(){
+    const caseDay=start===origin;
+    const guide=$('#hs-lesson');
+    const page=`<div class="hs-progress">第 ${step+1} 步 / 5 <span>${caseDay?'案例日':'自由练习'} · ${lessonDay().date}</span></div>`;
+    if(step===4){guide.innerHTML=page+review(caseDay);return;}
+    const g=makeReading(step,mode,series,caseDay?note:null);
+    const q=g.quiz,a=answers.get(step);
+    const choices=q?`<h4>${q.ask}</h4>
+        <div class="hs-answers">${q.choices.map((choice,j)=>`<button data-answer="${j}" aria-pressed="${a===j}" class="${a===j?(j===q.correct?'pass':'attempt'):''}">${choice}</button>`).join('')}</div>
+        <div aria-live="polite">${a!=null?`<p class="hs-feedback">${a===q.correct?'对了。':'再核对一下。'}${q.reason}</p>`:''}</div>`:'';
+    const extra=`<p>${g.result}</p><p>${g.extra}</p>`;
+    const source=caseDay&&stock.symbol==='sz300750'&&step===0?'<a class="hs-jump" href="#fundamentals">对照宁德时代年报 →</a>':'';
+    const body=q&&a==null?`<details><summary>看计算提示</summary>${extra}</details>`:extra;
+    guide.innerHTML=page+`<h3>${g.title}</h3><p>${g.intro}</p>${source}${choices}${body}
+        ${step===3?'<p class="hs-tip">可以在图上方切换五种指标，日期保持不变。</p>':''}
+        <div class="hs-controls">${step?'<button data-backward>上一步</button>':'<a class="hs-jump" href="#chart">先学基础</a>'}
+          <button data-forward class="hs-primary">下一步 · ${labels[step+1]} →</button></div>`;
+  }
+  function review(caseDay){
+    const r=lessonDay(),future=series.slice(start+1),n=future.length;
+    const left=stock.rows.length-start-1;
+    const change=day=>100*(day.c/r.c-1);
+    let html=`<h3>把自己的判断和走势对照</h3><p>以 ${r.date} 收盘的 ${F(r.c)} 元为起点。先猜下一交易日的收盘价会怎样，再揭晓价格。这里检验的是判断依据。</p>`;
+    if(!left)return html+'<p>已到样本最后一天。请选择更早的日期，或切换股票案例。</p><button class="hs-primary" data-proceed>下一个案例 →</button>';
+    const positions=['低于起点','持平','高于起点','还无法判断'];
+    if(!n)html+=`<div class="hs-answers">${positions.map((t,i)=>`<button data-forecast="${i}" aria-pressed="${forecast===i}">${t}</button>`).join('')}</div>`;
+    else{
+      const answer=Math.sign(future[0].c-r.c)+1;
+      const result=forecast===undefined||forecast===3?'':forecast===answer?'和你的判断一致。':'和你的判断不同。';
+      html+=`<p class="hs-feedback">${forecast!==undefined?'你的选择是“'+positions[forecast]+'”。':''}下一交易日收盘${positions[answer]}。${result}</p>
+        <div class="hs-results"><div><span>交易日</span><span>收盘价 / 元</span><span>较起点</span></div>
+        ${future.map(d=>`<div><span>${d.date.slice(5)}</span><span>${F(d.c)}</span><b class="${d.c>r.c?'hs-red':d.c===r.c?'':'hs-green'}">${pct(change(d))}</b></div>`).join('')}</div>`;
+      if(caseDay)html+=`<p>${note.recap}</p>`;
+      if(n>=5){
+        const high=Math.max(...future.map(d=>d.h)),low=Math.min(...future.map(d=>d.l));
+        html+=`<p>随后 5 个交易日最高 ${F(high)} 元，最低 ${F(low)} 元。第 5 天收盘较起点 ${pct(change(future[4]))}。${caseDay?note.end:''}</p>`;
+      }
+    }
+    const count=Math.min(5,left);
+    html+=`<div class="hs-controls">${n<count?'<button class="hs-primary" data-reveal="1">揭晓下一天 →</button>':''}
+      ${n+1<count?`<button data-reveal="5">看到第 ${count} 天</button>`:''}
+      ${n===count?'<button data-proceed class="hs-primary">下一个案例 →</button>':''}
+      ${n?'<button data-again>重来</button>':'<button data-backward>上一步</button>'}</div>
+      <p class="hs-tip">这里只比较收盘价，不假设你能按这个价格成交。看过这段历史之后再选答案，不能用于测试预测能力。</p>`;
+    return html;
+  }
+  function sync(){
+    if(!samples||(!location.hash.startsWith('#history')&&location.hash))return;
+    choose(location.hash.split('/')[1]);
+  }
+  async function load(){
+    try{
+      const response=await fetch('./history.json');
+      if(!response.ok)throw Error('Missing history');
+      const data=await response.json();
+      if(data.length!==4||!data.every(s=>Object.hasOwn(caseNotes,s.symbol)&&/^(sh|sz)\d{6}$/.test(s.symbol)&&/^[\u3400-\u9fff]+$/.test(s.name)&&
+        s.rows.length>25&&s.rows.every(([dt,...vs])=>/^\d{4}-\d\d-\d\d$/.test(dt)&&vs.length===5&&vs.every(v=>Number.isSafeInteger(v)&&v>0))&&
+        s.rows.findIndex(r=>r[0]===s.anchor)>=20))throw Error('Invalid history');
+      samples=data;mount();choose(location.hash.split('/')[1]);
+      window.addEventListener('hashchange',sync);
+    }catch(error){
+      console.error(error);
+      root.innerHTML='<p>暂时无法读取历史数据。<button class="hs-primary">重新加载</button>　<a href="#chart">先学 K 线入门 →</a></p>';
+      $('button').onclick=()=>location.reload();
+    }
+  }
+  load();
+})();
