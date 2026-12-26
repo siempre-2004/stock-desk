@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="看海外消息与 A 股的联系，用公开日线对照历史事件，核对每次规则判断。">
+  <title>全球观察 · Stock Desk</title>
+  <script src="../appearance.js"></script>
+  <link rel="icon" href="../icon.svg?v=6" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=6">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../studio.css?v=2">
+  <link rel="stylesheet" href="./pulse.css?v=1">
+  <script defer src="./rules.js?v=1"></script>
+  <script defer src="./study.js?v=1"></script>
+  <script defer src="./pulse.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap rail">
+      <a class="brand" href="../" aria-label="返回每日速览"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../mark.svg?v=6" alt="" width="29" height="29"><span>Stock Desk</span></a>
+      <h1>全球观察</h1>
+      <button id="appearance" aria-label="切换深浅色"><svg viewBox="0 0 24 24"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    </div>
+    <nav class="wrap" aria-label="全球观察栏目">
+      <a href="#world">全球晨报</a>
+      <a href="#stock/601857">个股影响</a>
+      <a href="#test">事件回测</a>
+      <a href="#record">判断记录</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div id="alerts" role="status">正在读取资讯和日线…</div>
+    <div id="content"></div>
+    <noscript>请启用 JavaScript 查看互动地图与历史行情。</noscript>
+  </main>
+  <footer class="wrap"><p>依据公开资料与固定规则整理，未使用生成式 AI。历史表现不代表未来，内容仅供学习。</p><a href="https://github.com/siempre-2004/stock-desk#全球观察" target="_blank" rel="noopener noreferrer">方法与来源 ↗</a></footer>
+</body>
+</html>

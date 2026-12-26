@@ -13,12 +13,13 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../studio.css?v=2">
   <link rel="stylesheet" href="../saved.css">
-  <link rel="stylesheet" href="./stock.css">
+  <link rel="stylesheet" href="./stock.css?v=2">
   <script defer src="../learn/indicators.js"></script>
   <script defer src="../learn/sheets.js"></script>
   <script defer src="../library.js?v=3"></script>
   <script defer src="./chart.js"></script>
-  <script defer src="./main.js"></script>
+  <script defer src="../pulse/rules.js?v=1"></script>
+  <script defer src="./main.js?v=2"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true">
@@ -74,6 +75,26 @@
           </div>
           <div class="guidance"><span id="help">沿图拖动查价</span><span class="dot">新闻</span><span class="dot filing">公告</span></div>
           <button id="linkedTitle" hidden></button>
+          <details id="chase" hidden>
+            <summary>
+              <span class="scan-line">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>
+                <strong>追高提醒</strong><span id="riskState"></span><time id="riskDate"></time><svg aria-hidden="true" class="twist"><use href="#go"/></svg>
+              </span>
+              <span class="scan-values">
+                <span>5 日涨跌<b id="move5"></b></span>
+                <span>距 20 日高点<b id="fromPeak"></b></span>
+                <span>量 / 前 5 日均量<b id="times5"></b></span>
+              </span>
+            </summary>
+            <div class="scan-body">
+              <p id="riskHow"></p>
+              <p id="riskRead"></p>
+              <p class="fine">本站练习规则要求 5 日涨幅 ≥ 8%，且收盘价距近 20 日最高价不超过 3%。成交量达到前 5 日均量的 1.5 倍时另标放量。只看截至所选日期的未复权日线，除权除息可能影响结果。未计入估值，不作买卖依据。</p>
+              <button id="prevSignal" hidden></button>
+              <a id="reviewSignal" hidden>从这一天复盘，查看后续走势 →</a>
+            </div>
+          </details>
         </div>
         <div id="noChart" hidden>
           <h2>暂无站内日线</h2><p id="missing"></p><button id="remote">从腾讯行情读取日线</button>
@@ -89,10 +110,28 @@
       </section>
       <section id="events" aria-label="公司动态">
         <div id="eventKinds" class="selector" role="group" aria-label="动态类型">
-          <button data-kind="all">全部动态</button><button data-kind="news">新闻</button><button data-kind="notice">公告</button>
+          <button data-kind="all">全部</button><button data-kind="news">新闻</button><button data-kind="notice">公告</button><button data-kind="report">财报</button>
           <a id="official" target="_blank" rel="noopener noreferrer">巨潮资讯 <svg><use href="#leave"/></svg></a>
         </div>
         <div id="linked" hidden></div>
+        <div id="worldLine">
+          <details id="outlook" hidden>
+            <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><strong id="worldTopic"></strong><svg aria-hidden="true" class="twist"><use href="#go"/></svg></summary>
+            <div class="scan-body">
+              <p class="fine">按近期资讯匹配，不随 K 线日期变化。</p>
+              <a id="worldSource" target="_blank" rel="noopener noreferrer"></a>
+              <p><b>可能影响</b><span id="worldEffect"></span></p>
+              <p><b>再核对</b><span id="worldCheck"></span></p>
+              <div id="worldRefs"></div>
+            </div>
+          </details>
+          <span id="noMatch">暂无匹配的海外动态</span>
+          <a id="toPulse">全球事件与回测 <svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <div id="reportGuide" hidden>
+          <p>先对照去年同期的营业收入、归母净利润和经营活动现金流。本站按公告标题筛选定期报告，可能有遗漏。</p>
+          <a id="periodic" target="_blank" rel="noopener noreferrer">查巨潮定期报告 <svg aria-hidden="true"><use href="#leave"/></svg></a>
+        </div>
         <div id="timeline"></div>
         <p id="coverage"></p>
         <a id="allNews">在每日速览中搜索 <svg><use href="#go"/></svg></a>

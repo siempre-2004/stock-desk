@@ -366,3 +366,11 @@ header:before,.channel-head,#readerSheet{
 @media(prefers-reduced-transparency:reduce){
  :root,:root[data-theme=dark]{--frost:var(--surface);--reader-panel:var(--card)}
 }
+#openPulse,.pulse-jump{display:flex;align-items:center;gap:8px;color:var(--cool,var(--brand));font-size:14px;font-weight:540;min-height:47px;border-bottom:1px solid var(--rule)}
+#openPulse b{font-size:15px;font-weight:610;white-space:nowrap;color:var(--ink)}
+#openPulse span{color:var(--muted);margin-left:auto;font-size:12px;font-weight:440;text-align:right}
+#openPulse svg:first-child{width:19px;height:19px;stroke-width:1.6}
+#openPulse svg:last-child,.pulse-jump svg{width:14px;height:14px}
+.pulse-jump{border-block:1px solid var(--rule);justify-content:space-between;margin:12px 0 18px}
+#openPulse:hover b{color:var(--brand)}
+@media(max-width:365px){#openPulse{gap:5px}#openPulse span{font-size:11px}#openPulse b{font-size:14px}}

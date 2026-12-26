@@ -185,6 +185,11 @@
     };
     links.append(copy);
     section.append(links);
+    if(r.kind==='world'){
+      const pulse=el('a','pulse-jump','在全球观察里读这条消息');
+      pulse.href='./pulse/#world/'+encodeURIComponent(r.url);
+      pulse.insertAdjacentHTML('beforeend',icon('next'));section.append(pulse);
+    }
     if(hasCode(r))section.append(companyLine(r));
     const line2=el('div','reading-follow');
     line2.append(el('h4','','相关主题'));
@@ -485,6 +490,8 @@
     $('digestBody').hidden=false;
     $('showStatus').disabled=$('filterNews').disabled=false;
     window.drawMarket(snapshot.indices,snapshot.updated);
+    const world=snapshot.status.world;
+    $('pulseNote').textContent=(snapshot.morning?'晨报 · ':'')+world.count+' 条海外消息 · 事件回测';
     window.updateHeat({items:snapshot.items,updated:snapshot.updated,
       onSector:(name,days,type)=>{
         setSearch(false);sector=name;kind=type;period=days;layout='date';onlyExcerpts=false;

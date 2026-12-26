@@ -36,10 +36,67 @@
   window.addEventListener('pageshow',updateFollow);
 
   function selection(attr,selected){
-    for(const b of document.querySelectorAll('[data-'+attr+']'))b.setAttribute('aria-pressed',String(b.dataset[attr]===selected));
+    for(const b of $('terminal').querySelectorAll('[data-'+attr+']'))b.setAttribute('aria-pressed',String(b.dataset[attr]===selected));
   }
   function showNumber(id,n,prev){
     $(id).textContent=price(n);$(id).className=currency(n,prev);
+  }
+  // Each snapshot uses only the daily bars through its own date, even in weekly
+  // and monthly views. Compare integer fen to keep the thresholds inclusive.
+  let scans=new Map();
+  function prepareScans(){
+    scans=new Map();
+    $('chase').open=false;
+    $('chase').hidden=true;
+    let previous=null;
+    rows.forEach(([day,,,,close,volume],i)=>{
+      const start=i>=5?rows[i-5]:null;
+      const peak=i>=19?rows.slice(i-19,i+1).reduce((a,b)=>a[2]>b[2]?a:b):null;
+      const sum=start&&basis!=='online'?rows.slice(i-5,i).reduce((s,r)=>s+r[5],0):0;
+      const fast=!!start&&close*100>=start[4]*108;
+      const near=!!peak&&close*100>=peak[2]*97;
+      const loud=sum>0&&volume*10>=sum*3;
+      scans.set(day,{start,peak,close,volume,sum,fast,near,loud,previous});
+      if(fast&&near)previous=day;
+    });
+  }
+  function showScan(day){
+    const scan=scans.get(day);
+    $('chase').hidden=!scan;
+    if(!scan)return;
+    const {start,peak,close,volume,sum,fast,near,loud,previous}=scan;
+    const fit=fast&&near;
+    const state=!peak?'不足 20 日':fit?'已触发':'未触发';
+    $('chase').classList.toggle('alert',fit);
+    $('riskState').textContent=state+(loud?' · 放量':'');
+    $('riskDate').textContent=day;
+    $('riskDate').dateTime=day;
+    $('move5').textContent=start?signed((close/start[4]-1)*100)+'%':'—';
+    $('move5').className=currency(close,start?.[4]);
+    $('fromPeak').textContent=peak?signed((close/peak[2]-1)*100)+'%':'—';
+    $('times5').textContent=sum?price(volume*5/sum)+'×':'—';
+    const how=[];
+    if(view.period==='week'||view.period==='month')how.push('以这根 K 线最后一个已载入的交易日为准。');
+    if(basis==='course')how.push('当前使用学堂历史样本。');
+    if(start)how.push(start[0]+' 收盘 '+price(start[4]/100)+' 元，5 个交易日后收盘 '+price(close/100)+' 元。');
+    if(peak)how.push('含当日在内的 20 个交易日，最高价是 '+peak[0]+' 的 '+price(peak[2]/100)+' 元。');
+    if(!peak)how.push('截至这一天，载入的日线不足 20 根，暂不判断是否追高。');
+    if(sum)how.push('当日成交 '+price(volume/10000)+' 万股，此前 5 日平均 '+price(sum/50000)+' 万股。');
+    else if(basis==='online')how.push('单一来源暂不比较成交量。');
+    $('riskHow').textContent=how.join('');
+    $('riskRead').textContent=fit?'这 5 天涨得快，收盘又接近高点。假如跌回 5 个交易日前的收盘价，跌幅会是 '+price(100*(1-start[4]/close))+'%。价格也可能继续走高，可以查查同期的业绩和公告。':
+      !peak?'切到较晚的交易日，看看对比窗口何时完整。':
+      fast?'虽然涨得快，离区间高点还有一段距离。先看涨幅是否来自大跌后的反弹。':
+      near?'接近高点，但近 5 日涨幅未达到门槛。横盘时也可能靠近区间上沿。':
+      '没触发提醒也可能继续下跌。先对照公司的经营情况，别把价格回落当成估值便宜。';
+    if(loud)$('riskRead').textContent+=' 放量只说明成交活跃，买卖双方都参与了交易。';
+    $('reviewSignal').hidden=basis==='online'||day===rows.at(-1)[0];
+    $('reviewSignal').href='../pulse/#test/day/'+code+'/'+day;
+    $('prevSignal').hidden=!previous;
+    if(previous){
+      $('prevSignal').textContent='回看上次触发 · '+previous+' →';
+      $('prevSignal').onclick=()=>jumpTo(previous);
+    }
   }
   function inspect(b,meta){
     stamp=b;view=meta;
@@ -66,7 +123,12 @@
     else if(study==='macd')$('indicatorText').textContent='DIF '+price(b.dif)+'  DEA '+price(b.dea)+'  柱 '+price(b.hist);
     else $('indicatorText').textContent='RSI 14   '+price(b.rsi);
     $('help').textContent=aggregate?'按已载入交易日汇总':'沿图拖动查价';
+    showScan(b.date);
     markEvents();
+  }
+  function matchesKind(r,k=kind){
+    if(k==='report')return r.kind==='notice'&&/(?:年度|半年度|中期|第?[一二三四1234]季度)报告(?:摘要)?(?:[（(][^()（）]*[）)])?$/.test(r.title.trim());
+    return k==='all'||r.kind===k;
   }
   function markEvents(){
     $('linkedTitle').hidden=true;
@@ -78,7 +140,7 @@
       story.classList.toggle('marked',on);
     }
     const selected=view.index!==view.total-1;
-    const related=stamp.events.filter(r=>kind==='all'||r.kind===kind);
+    const related=stamp.events.filter(r=>matchesKind(r));
     if(selected&&related.length){
       const notice=related[0].kind==='notice',preview=$('linkedTitle');
       preview.hidden=false;
@@ -98,6 +160,11 @@
     $('linked').append(b);
   }
   const chart=equityChart($('plot'),inspect);
+  function jumpTo(day){
+    chart.period('day');chart.seek(day);
+    window.scrollTo(0,0);
+    $('plot').focus({preventScroll:true});
+  }
   for(const b of document.querySelectorAll('[data-period]'))b.onclick=()=>chart.period(b.dataset.period);
   for(const b of document.querySelectorAll('[data-study]'))b.onclick=()=>chart.study(b.dataset.study);
   $('earlier').onclick=()=>chart.step(-1);$('later').onclick=()=>chart.step(1);$('reset').onclick=()=>chart.latest();
@@ -117,6 +184,35 @@
   attachSheet($('source'),$('provenance'));
 
   function validLink(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
+  function outlook(){
+    $('toPulse').href='../pulse/#stock/'+code;
+    $('outlook').open=false;
+    $('outlook').hidden=true;
+    $('noMatch').hidden=false;
+    const event=Array.isArray(feed?.items)&&window.PulseRules?.forStock?.(feed,code)?.find(r=>validLink(r.url)&&r.title&&r.theme&&r.effect&&r.check);
+    if(!event)return;
+    $('noMatch').hidden=true;
+    $('outlook').hidden=false;
+    $('worldTopic').textContent='推演 · '+event.theme;
+    $('worldSource').href=event.url;
+    $('worldSource').textContent=event.date+' · '+event.source+'　'+event.title+' ↗';
+    $('worldEffect').textContent=event.effect;
+    $('worldCheck').textContent=event.check;
+    $('worldRefs').replaceChildren();
+    for(const [label,url] of event.refs||[]){
+      if(!validLink(url))continue;
+      const a=el('a','',label+' ↗');
+      a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+      $('worldRefs').append(a);
+    }
+  }
+  function filingLink(){
+    const org=catalog[code]?.[0];
+    const url=org?'https://www.cninfo.com.cn/new/disclosure/stock?stockCode='+code+'&orgId='+encodeURIComponent(org)+'#':
+      'https://www.cninfo.com.cn/new/fulltextSearch?notautosubmit=&keyWord='+code;
+    $('official').href=org?url+'latestAnnouncement':url;
+    $('periodic').href=org?url+'periodicReports':url;
+  }
   function stories(){
     const seen=new Set(),titles=new Set();
     return [...(feed.companyItems||[]),...(feed.items||[])].filter(r=>{
@@ -136,7 +232,9 @@
   function paintStories(){
     const host=$('timeline');host.replaceChildren();
     selection('kind',kind);
-    const pool=items.filter(r=>kind==='all'||r.kind===kind);
+    const pool=items.filter(r=>matchesKind(r));
+    $('worldLine').hidden=kind!=='all';
+    $('reportGuide').hidden=kind!=='report';
     const dates=new Set(rows.map(r=>r[0]));
     for(const r of pool){
       const notice=r.kind==='notice',a=el('article');
@@ -146,11 +244,7 @@
       if(when.tagName==='BUTTON'){
         when.title='在日 K 上查看 '+r.date;when.setAttribute('aria-label',when.title);
         when.innerHTML+='<svg viewBox="0 0 24 24"><path d="M6 4v16m6-18v19m6-15v11M4 10h4v6H4zM10 6h4v8h-4zM16 9h4v6h-4z"/></svg>';
-        when.onclick=()=>{
-          chart.period('day');chart.seek(r.date);
-          window.scrollTo(0,0);
-          $('plot').focus({preventScroll:true});
-        };
+        when.onclick=()=>jumpTo(r.date);
       }
       const source=el('a','source',r.source);source.href=r.url;source.target='_blank';source.rel='noopener noreferrer';
       source.insertAdjacentHTML('beforeend',svg('leave'));
@@ -170,12 +264,13 @@
         el('p','',!feed.items?'请检查网络后重新加载。':'可在巨潮资讯核对公告，或到工具区查找其他来源。'));
       host.append(empty);
     }
-    const count=k=>items.filter(r=>r.kind===k).length;
-    for(const n of ['news','notice'])document.querySelector('[data-kind="'+n+'"]').textContent=(n==='news'?'新闻 ':'公告 ')+count(n);
+    for(const [k,label] of Object.entries({news:'新闻',notice:'公告',report:'财报'})){
+      $('eventKinds').querySelector('[data-kind="'+k+'"]').textContent=label+' '+items.filter(r=>matchesKind(r,k)).length;
+    }
     $('coverage').textContent=(feed.updated?'更新于 '+feed.updated.slice(0,16).replace('T',' ')+' · ':'')+'本站仅收录部分资料。公告按披露日期排列，点带图标的日期对照日 K。标题及摘录以来源原文为准。';
     syncSaved();markEvents();
   }
-  for(const b of document.querySelectorAll('[data-kind]'))b.onclick=()=>{kind=b.dataset.kind;paintStories();if(innerWidth<861&&$('eventKinds').getBoundingClientRect().top<=61)$('events').scrollIntoView({block:'start'});};
+  for(const b of $('eventKinds').querySelectorAll('[data-kind]'))b.onclick=()=>{kind=b.dataset.kind;paintStories();if(innerWidth<861&&$('eventKinds').getBoundingClientRect().top<=61)$('events').scrollIntoView({block:'start'});};
 
   function valid(data){
     return Array.isArray(data)&&data.length>=2&&data.every((r,i)=>Array.isArray(r)&&r.length===6&&
@@ -184,6 +279,7 @@
   }
   function useData(data,src){
     rows=data;basis=src;stamp=null;
+    prepareScans();
     $('pricing').hidden=!rows.length;$('noChart').hidden=!!rows.length;
     $('terminal').hidden=false;$('waiting').hidden=true;
     paintStories();
@@ -205,7 +301,8 @@
     const sample=cases.find(v=>v.symbol.slice(2)===c);
     $('learn').href=sample?'../learn/#history/'+c:'../learn/#history';
     $('allNews').href='../?q='+code+'#homePage';
-    $('official').href=catalog[c]?.[0]?'https://www.cninfo.com.cn/new/disclosure/stock?stockCode='+c+'&orgId='+encodeURIComponent(catalog[c][0])+'#latestAnnouncement':'https://www.cninfo.com.cn/new/fulltextSearch?notautosubmit=&keyWord='+c;
+    filingLink();
+    outlook();
     $('openQuote').href='https://quote.eastmoney.com/unify/r/'+(c.startsWith('6')?'1':'0')+'.'+c;
     $('sourceLink').href='https://finance.sina.com.cn/realstock/company/'+symbol()+'/nc.shtml';
     items=stories();
@@ -288,6 +385,6 @@
     window.addEventListener('hashchange',route);route();
     if($('finder').open)resultList();
     await issuers;
-    if(code&&catalog[code]?.[0])$('official').href='https://www.cninfo.com.cn/new/disclosure/stock?stockCode='+code+'&orgId='+encodeURIComponent(catalog[code][0])+'#latestAnnouncement';
+    if(code)filingLink();
   })();
 })();

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=6">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./studio.css?v=2">
-  <link rel="stylesheet" href="./brief.css?v=4">
+  <link rel="stylesheet" href="./brief.css?v=5">
   <link rel="stylesheet" href="./heat.css">
   <link rel="stylesheet" href="./saved.css">
   <script defer src="./learn/sheets.js"></script>
@@ -20,7 +20,7 @@
   <script defer src="./desk.js?v=3"></script>
   <script defer src="./market.js"></script>
   <script defer src="./heat.js"></script>
-  <script defer src="./feed.js?v=5"></script>
+  <script defer src="./feed.js?v=6"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -71,6 +71,10 @@
           <button id="showStatus" aria-haspopup="dialog" aria-controls="statusBox" title="更新详情"><span id="asof">加载中…</span><svg aria-hidden="true"><use href="#next"/></svg></button>
         </div>
         <div id="quotes" hidden></div>
+        <a id="openPulse" href="./pulse/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19M5 6q7 4 14 0M5 18q7-4 14 0"/></svg>
+          <b>全球观察</b><span id="pulseNote">海外动态与事件回测</span><svg aria-hidden="true"><use href="#next"/></svg>
+        </a>
       </div>
       <div id="stream">
         <div class="desktop-head"><h2>每日速览</h2><time id="today" title="北京时间"></time></div>
