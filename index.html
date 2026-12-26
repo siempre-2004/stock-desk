@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f6">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="一个简洁的 A 股信息导航页。按股票代码查公告、资料和研报，浏览沪深京交易所、政策与财经信息源。">
+  <title>Stock Desk · A 股信息台</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preload" as="image" href="./landscape.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./library.js"></script>
+  <script defer src="./desk.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M3 10h18m-13 4h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3"/></symbol>
+    <symbol id="folderIcon" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h5l2.5 2.7h7.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#homePage"><img src="icon.svg" width="35" height="35" alt="">Stock Desk</a>
+      <nav aria-label="页面导航">
+        <a href="#homePage" id="toDesk" aria-current="page"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
+        <a href="#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
+      </nav>
+      <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="desk" aria-label="A 股信息导航">
+      <div class="hero">
+        <div class="search-panel">
+          <h1>A 股信息台</h1>
+          <div class="modes" role="group" aria-label="选择查询内容">
+            <button type="button" data-mode="notice" aria-pressed="true">公司公告</button>
+            <button type="button" data-mode="data" aria-pressed="false">个股资料</button>
+            <button type="button" data-mode="report" aria-pressed="false">研究报告</button>
+          </div>
+          <form id="lookup" class="lookup" role="search" action="https://www.cninfo.com.cn/new/fulltextSearch" method="get" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input id="query" type="search" name="keyWord" required maxlength="80" autocomplete="off" placeholder="输入公司简称、代码或公告关键词" aria-label="检索公司公告" aria-describedby="hint">
+            <button class="go" type="submit">查询<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </form>
+          <p id="hint" aria-live="polite">在巨潮资讯网打开检索结果</p>
+        </div>
+      </div>
+      <div class="section-title">
+        <h2>信息源</h2>
+        <div id="filters" role="group" aria-label="按信息源类型筛选"></div>
+      </div>
+      <div id="sources"></div>
+      <noscript>启用 JavaScript 后可切换信息源和使用资料夹。也可以直接打开 <a href="https://www.cninfo.com.cn/new/index">巨潮资讯网</a>。</noscript>
+    </section>
+    <section id="folder" hidden aria-label="资料夹"></section>
+  </main>
+  <footer class="wrap"><span>Stock Desk</span><p>查询将在新页面打开，信息以原始发布机构为准。</p></footer>
+</body>
+</html>
