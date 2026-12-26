@@ -11,15 +11,17 @@
   <link rel="icon" type="image/svg+xml" href="../mark.svg">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../feed.css">
-  <link rel="stylesheet" href="./kit.css">
+  <link rel="stylesheet" href="./kit.css?v=3">
   <link rel="stylesheet" href="../studio.css?v=2">
-  <link rel="stylesheet" href="./studio.css?v=2">
+  <link rel="stylesheet" href="./studio.css?v=3">
   <link rel="stylesheet" href="../scrub.css">
   <script defer src="../learn/indicators.js"></script>
   <script defer src="../learn/plot.js?v=6"></script>
   <script defer src="./csv.js"></script>
-  <script defer src="./lab.js"></script>
-  <script defer src="./kit.js?v=2"></script>
+  <script defer src="../learn/reader.js"></script>
+  <script defer src="../learn/sheets.js"></script>
+  <script defer src="./lab.js?v=3"></script>
+  <script defer src="./kit.js?v=3"></script>
   <script defer src="../scrub.js"></script>
 </head>
 <body>
@@ -34,7 +36,8 @@
   </svg>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../#homePage"><img src="../mark.svg" width="35" height="35" alt="">Stock Desk</a>
+      <a class="brand" href="../#homePage" aria-label="Stock Desk 首页"><img src="../mark.svg" width="35" height="35" alt=""><span>Stock Desk</span></a>
+      <h1>工具区</h1>
       <nav aria-label="页面导航">
         <a href="../#homePage" id="toFeed"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
         <a href="../#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
@@ -42,14 +45,15 @@
         <a href="./" id="toKit" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18m-11-1v3h4v-3"/></svg>工具区</a>
         <a href="../#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
       </nav>
-      <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+      <button id="historyOpen" aria-haspopup="dialog" aria-controls="stockHistory">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.8 9M12 7v5l3 2"/></svg>最近查看
+      </button>
       <button id="appearance" type="button" aria-label="切换深浅色">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>
       </button>
     </div>
   </header>
   <main class="wrap">
-    <div class="hero digest-hero"><div><h1>工具区</h1><p>查行情、读公告、画日线。</p></div><img class="object" src="../optics/kit.webp" width="620" height="459" alt="" decoding="async"></div>
     <div class="views" role="navigation" aria-label="工具分类">
       <a href="#stock" aria-current="page">查股票</a>
       <a href="#guide">接入教程</a>
@@ -60,19 +64,20 @@
       <div class="stock-bar">
         <form id="lookupStock" role="search">
           <div class="finder"><svg aria-hidden="true"><use href="#search"/></svg>
-            <input id="ticker" type="search" aria-label="输入股票名、拼音首字母或代码" placeholder="名称、拼音首字母或代码" autocomplete="off" maxlength="24" spellcheck="false">
-            <button class="primary" type="submit" aria-label="查询"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <input id="ticker" type="search" enterkeyhint="search" role="combobox" aria-controls="matches" aria-expanded="false" aria-autocomplete="list" aria-label="输入股票名、拼音首字母或代码" placeholder="名称、拼音首字母或代码" autocomplete="off" maxlength="24" spellcheck="false">
+            <button class="primary" type="submit" aria-label="查询">查询</button>
           </div>
-          <div id="matches" hidden aria-label="匹配股票"></div>
+          <div id="matches" role="listbox" hidden aria-label="匹配股票"></div>
         </form>
         <div class="quick"><button data-code="000665">湖北广电</button><button data-code="601857">中国石油</button><button data-code="601111">中国国航</button></div>
       </div>
       <p class="status" id="searchStatus" role="status">正在加载证券简称…</p>
       <div class="layout" id="workbench" hidden>
         <div class="paper">
-          <div class="title"><h2 id="company"></h2><span id="symbol"></span><button id="copyTicker" class="inline" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2H5.8a2 2 0 0 0-2 2V13a2 2 0 0 0 2 2"/></svg></button><div id="trend" hidden></div></div>
+          <div class="title"><h2 id="company"></h2><span id="symbol"></span><button id="copyTicker" class="inline" title="复制代码" aria-label="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2H5.8a2 2 0 0 0-2 2V13a2 2 0 0 0 2 2"/></svg></button><a id="trend" href="#practice" hidden></a></div>
           <div id="sourcesForStock"></div>
-          <p class="note">点 ⓘ 查看用法。外站会收到股票代码或机构编号，请核对简称与市场。</p>
+          <a id="companyFeed" class="feed-link" href="../#homePage"><svg aria-hidden="true"><use href="#press"/></svg><span>查看相关资讯</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p class="note">点 ⓘ 查看用法。打开外站会发送股票代码或机构编号，请核对简称与市场。</p>
         </div>
         <div class="paper" id="practice"></div>
       </div>
@@ -82,8 +87,7 @@
     <section id="guide" hidden aria-label="接入工具教程">
       <div class="layout guide">
         <div class="paper">
-          <h2>先选你想做的事</h2>
-          <p class="sub">手机上可以先学前两项。想研究更多股票，再用电脑把日线导进来。</p>
+          <div class="title"><h2>选择教程</h2><a class="guide-stock" href="#stock"><span class="picked"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a></div>
           <div id="lessons">
             <a href="#guide/phone"><b>01</b><span>手机查行情与公告<small>同花顺 · 东方财富 · 巨潮资讯</small></span></a>
             <a href="#guide/read"><b>02</b><span>用 AI 帮忙读公告<small>复制提问模板，核对原文</small></span></a>
@@ -94,6 +98,7 @@
           </div>
         </div>
         <div class="paper how" id="how">
+          <button id="backLessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>全部教程</button>
           <article id="phone">
             <h2>同一只股票，怎么交叉核对？</h2>
             <p>先在「查股票」选好公司。下面用 <strong class="picked"></strong> 练习，不需要把同花顺账号绑定到这里。</p>
@@ -190,8 +195,8 @@ df.to_csv("daily_pro.csv", index=False, encoding="utf-8-sig", mode="x")</pre>
     <section id="import" hidden aria-label="本地日线练习">
       <div class="layout import">
         <div class="paper entry">
-          <h2>把行情带进来</h2>
-          <p>首次使用可先试湖北广电的 78 根真实日线。选择其他文件会替换当前练习。</p>
+          <h2>导入历史行情</h2>
+          <p class="sub">先用湖北广电的 78 个交易日练习，或导入自己的日线表。重新导入会替换当前练习。</p>
           <div class="actions">
             <button class="primary" id="sample" disabled>载入示例</button>
             <button class="inline" data-download disabled>下载示例 CSV ↓</button>
@@ -214,7 +219,7 @@ df.to_csv("daily_pro.csv", index=False, encoding="utf-8-sig", mode="x")</pre>
           <p class="note">只选公开日线行情，价格用元、不复权。请勿导入交割单或账号。文件在当前页面处理，不上传、不保存。</p>
           <div class="actions"><a href="#guide/table">看表格格式 →</a><a href="#guide/python">用 Python 取数 →</a></div>
         </div>
-        <div class="paper viewer">
+        <div class="paper viewer" id="viewer">
           <div class="title"><h2 id="chartName">日线练习</h2><button class="inline" id="forget" hidden>清除数据</button></div>
           <div id="empty">
             <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 140 70"><path d="M5 22h130M5 50h130" stroke="var(--line)" stroke-dasharray="3,4"/><g stroke="var(--rise)" fill="var(--rise)"><path d="M20 33v30m40-46v34m40-45v36"/><rect x="15" y="39" width="10" height="14"/><rect x="55" y="25" width="10" height="18"/><rect x="95" y="14" width="10" height="19"/></g><g stroke="var(--fall)" fill="var(--fall)"><path d="M40 35v30m40-32v22m40-42v38"/><rect x="35" y="43" width="10" height="15"/><rect x="75" y="36" width="10" height="13"/><rect x="115" y="19" width="10" height="22"/></g></svg></div>
@@ -222,26 +227,35 @@ df.to_csv("daily_pro.csv", index=False, encoding="utf-8-sig", mode="x")</pre>
           </div>
           <div id="loaded" hidden>
             <p id="span" class="note"></p>
-            <div class="stepper">
-              <button class="outline" id="prev" aria-label="前一交易日">‹</button>
-              <select id="days" aria-label="当前交易日"></select>
-              <button class="outline" id="next">下一天 →</button><button class="inline" id="last">最后一天</button>
-            </div>
-            <input id="scrub" aria-label="按交易日回放" type="range" min="20" step="1">
             <div class="figures" id="figures"></div>
             <div id="modes" class="actions">
               <button data-mode="ma">均线</button><button data-mode="volume">成交量</button>
               <button data-mode="levels">前高前低</button><button data-mode="macd">MACD</button><button data-mode="rsi">RSI</button>
             </div>
             <div id="chartKey" class="chart-key"></div>
-            <div id="chart" class="plot"></div>
+            <div id="chart" class="plot" tabindex="0" role="group" aria-label="日线图，按住横移查看行情，按左右键切换交易日"></div>
+            <div class="stepper">
+              <button class="outline" id="prev" aria-label="前一交易日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <select id="days" aria-label="当前交易日"></select>
+              <button class="outline" id="next" aria-label="后一交易日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+              <button class="inline" id="last">最后一天</button>
+            </div>
+            <input id="scrub" aria-label="按交易日回放" type="range" min="20" step="1">
             <div class="hint" id="comment" aria-live="polite"></div>
-            <p class="note">前 20 行用于计算。图上只画到所选日，红色表示收高于开盘，绿色表示收低于开盘。相邻收盘价比较未处理分红送转，数据缺失、复权或起算日差异都会影响结果。</p>
+            <p class="note">长按图表横移查价，轻点切换交易日。前 20 行仅用于计算，图上只画到所选日，红色表示收高于开盘，绿色表示收低于开盘。相邻收盘价比较未处理分红送转，数据缺失、复权或起算日差异都会影响结果。</p>
           </div>
         </div>
       </div>
     </section>
   </main>
+  <dialog id="stockHistory" aria-labelledby="historyTitle">
+    <div class="sheet-head"><h2 id="historyTitle">最近查看</h2><button class="sheet-close" aria-label="关闭最近查看" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
+    <div class="sheet-body">
+      <div id="historyList"></div>
+      <div class="history-note"><p id="historyNote">只在当前标签页保留最近选过的 8 个股票代码，不记录搜索词或导入文件。</p><button id="historyClear" hidden>清空记录</button></div>
+      <a href="../learn/#history/lookup">批量查旧股票 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
   <footer class="wrap"><span>Stock Desk</span><p>仅供学习与资料核对。历史案例不代表未来收益。</p></footer>
 </body>

@@ -10,12 +10,14 @@
   <script src="./appearance.js"></script>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./feed.css">
   <link rel="stylesheet" href="./studio.css?v=2">
-  <link rel="stylesheet" href="./brief.css?v=2">
-  <script defer src="./library.js"></script>
-  <script defer src="./desk.js?v=2"></script>
-  <script defer src="./feed.js"></script>
+  <link rel="stylesheet" href="./brief.css?v=3">
+  <link rel="stylesheet" href="./saved.css">
+  <script defer src="./learn/sheets.js"></script>
+  <script defer src="./library.js?v=3"></script>
+  <script defer src="./desk.js?v=3"></script>
+  <script defer src="./market.js"></script>
+  <script defer src="./feed.js?v=3"></script>
 </head>
 <body>
   <svg width="0" height="0" class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -28,10 +30,17 @@
     <symbol id="cycle" viewBox="0 0 24 24"><path d="M21 5v6h-6m-12 8v-6h6m11.5-2a8.6 8.6 0 0 0-15-4.5M3.5 13a8.6 8.6 0 0 0 15 4.5"/></symbol>
     <symbol id="home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9m-1-8H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></symbol>
   </svg>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#homePage"><img src="mark.svg" width="35" height="35" alt="">Stock Desk</a>
+      <a class="brand" href="#homePage" aria-label="Stock Desk 每日速览"><img src="mark.svg" width="35" height="35" alt=""><span>Stock Desk</span></a>
+      <h1 id="page-title">每日速览</h1>
       <nav aria-label="页面导航">
         <a href="#homePage" id="toFeed" aria-current="page"><svg aria-hidden="true"><use href="#press"/></svg>每日速览</a>
         <a href="#directory" id="toDesk"><svg aria-hidden="true"><use href="#home"/></svg>信息导航</a>
@@ -39,7 +48,11 @@
         <a href="./kit/" id="toKit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18m-11-1v3h4v-3"/></svg>工具区</a>
         <a href="#myFolder" id="toFolder"><svg aria-hidden="true"><use href="#folderIcon"/></svg>资料夹</a>
       </nav>
-      <div class="stamp"><svg aria-hidden="true"><use href="#calendar"/></svg><time id="today" title="北京时间"></time></div>
+      <div id="feed-actions">
+        <button id="searchNews" aria-controls="searchline" aria-expanded="false" aria-label="搜索资讯" title="搜索资讯"><svg aria-hidden="true"><use href="#search"/></svg></button>
+        <button id="filterNews" aria-controls="filterSheet" aria-haspopup="dialog" aria-label="筛选及排列" title="筛选及排列"><svg aria-hidden="true"><use href="#sliders"/></svg></button>
+      </div>
+      <div id="folder-actions" hidden></div>
       <button id="appearance" type="button" aria-label="切换深浅色">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/><g class="sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>
       </button>
@@ -47,76 +60,54 @@
   </header>
   <main class="wrap">
     <section id="briefing" aria-label="A 股每日速览">
-      <div class="hero digest-hero">
-        <div>
-          <h1>A 股每日速览</h1>
-          <div class="digest-meta"><span id="asof">正在读取最新一期…</span>
-            <button id="showStatus" aria-haspopup="dialog" hidden>采集详情</button>
-          </div>
-        </div><img class="object" src="./optics/feed.webp" width="620" height="459" alt="" decoding="async">
-      </div>
-      <p class="feed-warning" id="feedWarn" hidden role="status"></p>
-      <div id="digestBody" hidden>
-        <div class="feed-tools">
-          <div class="kinds" id="kinds" role="group" aria-label="筛选资讯类型"></div>
-          <div class="feed-filter"><label class="feed-search"><svg aria-hidden="true"><use href="#search"/></svg><input id="findNews" type="search" autocomplete="off" placeholder="搜公司、代码、关键词" aria-label="筛选资讯"></label>
-            <label class="body-filter"><input id="hasExcerpt" type="checkbox">只看有摘要</label>
-          </div>
+      <div id="market-area">
+        <div class="market-head">
+          <h2 id="marketStamp">指数收盘</h2>
+          <button id="showStatus" aria-haspopup="dialog" aria-controls="statusBox" title="更新详情"><span id="asof">加载中…</span><svg aria-hidden="true"><use href="#next"/></svg></button>
         </div>
-        <div class="digest-layout">
-          <aside class="topics"><h2>行业分类</h2><div id="sectors" role="group" aria-label="行业分类"></div></aside>
-          <div class="stories">
-            <div class="feed-controls">
-              <select id="mobileIndustry" aria-label="按行业筛选"></select>
-              <h2 id="scope" aria-live="polite"></h2>
-              <div class="choices">
-                <select id="period" aria-label="按发布时间筛选">
-                  <option value="14">近 14 天</option><option value="7">近 7 天</option><option value="3">近 3 天</option><option value="1">今天</option>
-                </select>
-                <select id="layout" aria-label="排列方式">
-                  <option value="brief">综合速览</option><option value="grouped">按行业</option><option value="date">按日期</option>
-                </select>
-              </div>
-            </div>
-            <div id="stories"></div>
-            <button id="more" class="more" hidden>查看更多</button>
-          </div>
-        </div>
+        <div id="quotes" hidden></div>
       </div>
-      <button id="retry" hidden>重新加载</button>
-      <dialog id="statusBox" aria-labelledby="boxTitle">
-        <div><h2 id="boxTitle">采集详情</h2><button id="dismiss" aria-label="关闭">×</button></div>
-        <p>计划于每天北京时间 08:17、12:17、16:17、22:17 更新，实际完成时间可能稍晚。</p>
-        <div id="sourceStatus"></div>
-        <p>这里展示近 14 天内收录的部分资料，新闻和政策按发布日期展示，公告按披露日期展示。抓取失败时会保留有效期内的旧条目。</p>
-        <p>公告优先参考公司所属行业，其他内容按主题归类。自动摘选可能遗漏上下文，英文资料有时仅提供中文主题和原题。请以原文为准。</p>
-        <a href="https://github.com/siempre-2004/stock-desk/actions/workflows/briefing.yml" target="_blank" rel="noopener noreferrer">查看运行记录 ↗</a>
-      </dialog>
-      <noscript>请启用 JavaScript 读取每日速览。</noscript>
+      <div id="stream">
+        <div class="desktop-head"><h2>每日速览</h2><time id="today" title="北京时间"></time></div>
+        <div id="searchline" hidden>
+          <label><svg aria-hidden="true"><use href="#search"/></svg><input id="findNews" type="search" enterkeyhint="search" maxlength="80" autocomplete="off" placeholder="搜索公司、代码、关键词" aria-label="搜索速览"></label>
+          <button id="cancelNews">取消</button>
+        </div>
+        <p class="feed-warning" id="feedWarn" hidden role="status"></p>
+        <button id="retry" hidden>重新加载</button>
+        <div id="digestBody" hidden>
+          <div class="channel-head">
+            <div class="channels" id="kinds" role="group" aria-label="资讯频道"></div>
+            <div id="context" hidden></div>
+          </div>
+          <button id="newIssue" hidden>有新一期资讯，点击更新 ↑</button>
+          <div id="stories"></div>
+          <button id="more" hidden>查看更多</button>
+        </div>
+        <noscript>请启用 JavaScript 读取每日速览。</noscript>
+      </div>
+      <aside class="topics"><div><h2>行业速查</h2><button id="manageAside">管理关注</button></div><div id="sectors" role="group" aria-label="按行业阅读"></div></aside>
     </section>
     <section id="desk" aria-label="A 股信息导航" hidden>
-      <div class="hero">
-        <div class="search-panel">
-          <div class="dir-title"><h1>信息导航</h1><img class="object" src="./optics/directory.webp" width="620" height="459" alt="" decoding="async"></div>
-          <div class="modes" role="group" aria-label="选择查询内容">
-            <button type="button" data-mode="notice" aria-pressed="true">公司公告</button>
-            <button type="button" data-mode="data" aria-pressed="false">个股资料</button>
-            <button type="button" data-mode="report" aria-pressed="false">研究报告</button>
-          </div>
-          <form id="lookup" class="lookup" role="search" action="https://www.cninfo.com.cn/new/fulltextSearch" method="get" target="_blank" rel="noopener noreferrer">
-            <svg aria-hidden="true"><use href="#search"/></svg>
-            <input id="query" type="search" name="keyWord" required maxlength="80" autocomplete="off" placeholder="公司、代码或公告关键词" aria-label="检索公司公告" aria-describedby="hint">
-            <button class="go" type="submit" aria-label="查询"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-          </form>
-          <p id="hint" aria-live="polite">在巨潮资讯网打开检索结果</p>
-        </div>
+      <div class="desktop-head"><h2>信息导航</h2></div>
+      <div class="modes channels" role="group" aria-label="选择查询内容">
+        <button type="button" data-mode="sites" aria-pressed="true">找网站</button>
+        <button type="button" data-mode="notice" aria-pressed="false">公司公告</button>
+        <button type="button" data-mode="data" aria-pressed="false">个股资料</button>
+        <button type="button" data-mode="report" aria-pressed="false">研究报告</button>
       </div>
-      <div class="section-title">
-        <h2>信息源</h2>
-        <div id="filters" role="group" aria-label="按信息源类型筛选"></div>
+      <form id="lookup" class="lookup" role="search" action="https://www.cninfo.com.cn/new/fulltextSearch" method="get" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <input id="query" type="search" required maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="搜索网站或用途，如年报" aria-label="搜索网站" aria-describedby="hint">
+        <button class="go" type="submit" aria-label="查询" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <div class="catalog-header">
+        <p id="hint" aria-live="polite"></p>
+        <label id="source-picker"><span>全部分类</span><svg aria-hidden="true"><use href="#down"/></svg><select id="sourceType" aria-label="筛选信息源"></select></label>
       </div>
       <div id="sources"></div>
-      <noscript>启用 JavaScript 后可切换信息源和使用资料夹。也可以直接打开 <a href="https://www.cninfo.com.cn/new/index">巨潮资讯网</a>。</noscript>
+      <div class="noNews" id="noSources" hidden>没有匹配的信息源。<button>清除筛选</button></div>
+      <noscript>启用 JavaScript 后可切换信息源。也可以直接打开 <a href="https://www.cninfo.com.cn/new/index">巨潮资讯网</a>。</noscript>
     </section>
     <section id="folder" hidden aria-label="资料夹"></section>
   </main>

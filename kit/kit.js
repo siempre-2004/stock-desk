@@ -2,9 +2,6 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const all=q=>[...document.querySelectorAll(q)];
-  const day=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  const today=()=>$('today').textContent=day.format(new Date()).replace('日','日  ');
-  today();setInterval(today,60000);
   const lab=dailyLab();
   let selected='000665',catalog={},names={},series=[],feed,timeout;
   const demo={
@@ -56,7 +53,7 @@
     if(location.hash!=='#import')location.hash='import';
     requestAnimationFrame(()=>{
       lab.paint();
-      if(innerWidth<801)document.querySelector('.viewer').scrollIntoView({block:'start'});
+      if(innerWidth<=860)window.scrollTo(0,0);
     });
   }
   function urls(code){
@@ -74,13 +71,20 @@
       finance:'https://emweb.eastmoney.com/PC_HSF10/FinanceAnalysis/Index?type=web&code='+market+code
     };
   }
+  let preview,previewBars,geometry;
+  const amount=n=>Number.isFinite(n)?n.toFixed(2):'—';
+  function previewQuote(r,reading=false){
+    $('quoteDate').textContent=r.date+' · '+(reading?'查阅中':'历史样本');
+    $('quoteClose').textContent=amount(r.c);
+    $('quoteDiff').textContent=r.change==null?'—':(r.change>0?'+':'')+amount(r.change)+'%';
+    $('samplePrice').className=r.change>0?'up':r.change<0?'down':'';
+    $('smallKey').innerHTML=[5,10,20].map(period=>`<span>MA${period} ${amount(r['ma'+period])}</span>`).join('');
+  }
   function paintPreview(){
     const host=$('smallChart');
-    if(!host?.clientWidth)return;
-    const item=findCourse();
-    if(!item)return;
-    const bars=stockLessonSeries(item.rows.slice(0,item.rows.findIndex(r=>r[0]===item.anchor)+1));
-    paintSession(host,bars,'ma',bars.length-1);
+    if(!host?.clientWidth||!previewBars?.length)return;
+    preview?.reset();
+    geometry=paintSession(host,previewBars,'ma',previewBars.length-1);
   }
   const findCourse=()=>series.find(s=>s.symbol.slice(2)===selected);
   const observer=window.ResizeObserver?new ResizeObserver(paintPreview):null;
@@ -105,6 +109,8 @@
   function paintCourse(){
     const stock=findCourse(),box=$('practice');
     observer?.disconnect();
+    preview?.reset();
+    preview=previewBars=geometry=null;
     showTrend(stock);
     if(!stock){
       box.innerHTML=`<h2>用这只股票练看线</h2><p class="sub">这只股票暂时没有站内分步课。如果已有日线表格，可以直接在浏览器里画图。</p>
@@ -114,11 +120,14 @@
       return;
     }
     const r=stock.rows.find(row=>row[0]===stock.anchor);
-    box.innerHTML=`<div class="title"><h2>日线练习</h2><span class="tag">历史样本</span></div>
-      <p class="sub">${stock.name} · ${r[0]} · 收盘 ${(r[4]/100).toFixed(2)} 元</p>
-      <div class="chart-key"><span>MA5</span><span>MA10</span><span>MA20</span></div><div id="smallChart" class="plot"></div>
-      <div class="actions"><a class="primary" href="../learn/#history/${selected}/candle/${stock.anchor}">分步看线 →</a><button class="inline" id="useChart">导入这段行情</button><button class="inline" id="exportChart">导出 CSV ↓</button></div>
-      <p class="note">未复权，非实时。图中只画到案例日，完整文件含后续交易日。</p>`;
+    box.innerHTML=`<div class="title"><h2>历史日线</h2><a class="step-link" href="../learn/#history/${selected}/candle/${stock.anchor}">分步看线 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      <div class="quote-row"><div id="samplePrice"><strong id="quoteClose"></strong><b id="quoteDiff"></b></div><span id="quoteDate"></span></div>
+      <div class="chart-key" id="smallKey"></div><div id="smallChart" class="plot"></div>
+      <div class="actions"><button class="inline" id="useChart">导入这段行情</button><button class="inline" id="exportChart">导出 CSV ↓</button></div>
+      <p class="note">长按横移查价。未复权，非实时。图中只画到案例日，完整文件含后续交易日。</p>`;
+    previewBars=stockLessonSeries(stock.rows.slice(0,stock.rows.indexOf(r)+1));
+    preview=chartReader($('smallChart'),()=>({series:previewBars,geometry,step:4}),previewQuote);
+    previewQuote(previewBars.at(-1));
     $('useChart').onclick=()=>practice(stock);
     $('exportChart').onclick=()=>save(selected+'-'+r[0]+'.csv',exportRows(stock.rows),'text/csv;charset=utf-8');
     observer?.observe($('smallChart'));paintPreview();
@@ -134,16 +143,29 @@
     const heading=document.createElement('h2');heading.textContent='近期收录 · '+name;el.append(heading);
     for(const row of found){
       const a=document.createElement('a');external(a,row.url);
-      a.textContent=row.date+'　'+row.title+' ↗';el.append(a);
+      const title=document.createElement('h3'),source=document.createElement('small');
+      title.textContent=row.title+' ↗';
+      source.textContent=[row.source,row.date].filter(Boolean).join(' · ');
+      a.append(title);
+      if(row.summary&&(row.kind!=='notice'||row.summary.startsWith('正文摘录'))){
+        const body=document.createElement('p');
+        body.textContent=row.summary.replace(/^正文摘录\s*·\s*/,'');
+        a.append(body);
+      }
+      a.append(source);el.append(a);
     }
   }
   function pick(code){
     if(!/^\d{6}$/.test(code)||!Object.hasOwn(names,code))return;
     selected=code;
-    $('ticker').value='';$('matches').hidden=true;
+    $('ticker').value='';hideResults();
     $('searchStatus').textContent='';
     $('workbench').hidden=false;
     const name=names[code],links=urls(code);
+    $('companyFeed').href='../?q='+code+'#homePage';
+    $('companyFeed').querySelector('span').textContent='查看'+name+'相关资讯';
+    $('toLearn').href=findCourse()?'../learn/#history/'+code:'../learn/';
+    $('trend').href='../learn/#history/'+code;
     $('pickedScript').disabled=links.market==='BJ';
     $('pickedScript').textContent=links.market==='BJ'?'北交所请用表格导入':'用所选股票 · '+name;
     $('company').textContent=name;$('symbol').textContent=links.market+' '+code;
@@ -168,31 +190,119 @@
     }
     paintCourse();paintNews();
   }
-  function search(){
-    const key=$('ticker').value.normalize('NFKC').toLowerCase().replace(/\s/g,'');
-    const list=$('matches');list.replaceChildren();list.hidden=true;
-    $('searchStatus').textContent='';
-    if(!key)return [];
-    const items=Object.keys(names).filter(k=>k.startsWith(key)||names[k].toLowerCase().includes(key)||catalog[k]?.[1]?.startsWith(key));
-    const rank=k=>k===key||names[k].toLowerCase()===key?0:catalog[k]?.[1]===key?1:2;
-    items.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
-    if(!items.length){$('searchStatus').textContent='索引未匹配，试试简称、完整代码或拼音首字母。下方仍是之前选择的股票。';return [];}
-    for(const code of items.slice(0,8)){
-      const b=document.createElement('button');b.type='button';
-      b.textContent=code+'　'+names[code];b.onclick=()=>pick(code);list.append(b);
-    }
-    list.hidden=false;return items;
+  // Persist only deliberately chosen identifiers for this tab, never typed queries or files.
+  const keyName='stockdesk:kit:recent';
+  let recent=[];
+  try{
+    const records=JSON.parse(sessionStorage.getItem(keyName));
+    if(Array.isArray(records))recent=[...new Set(records.filter(k=>typeof k==='string'&&/^\d{6}$/.test(k)))].slice(0,8);
+  }catch{}
+  function remember(code){
+    recent=code?[code,...recent.filter(k=>k!==code)].slice(0,8):[];
+    try{
+      if(code)sessionStorage.setItem(keyName,JSON.stringify(recent));
+      else sessionStorage.removeItem(keyName);
+    }catch{}
   }
-  $('ticker').oninput=search;
+  function selectStock(code){
+    if(!Object.hasOwn(names,code))return;
+    historySheet.close();
+    pick(code);
+    remember(code);
+    $('ticker').blur();
+    if(!$('stock').hidden){
+      if(location.hash.startsWith('#stock/'))history.replaceState(null,'','#stock');
+      window.scrollTo(0,0);
+    }else location.hash='stock';
+  }
+  function stockRow(code){
+    const row=document.createElement('button'),name=document.createElement('strong'),symbol=document.createElement('span');
+    row.type='button';
+    name.textContent=names[code];
+    symbol.textContent=urls(code).market+' '+code;
+    row.append(name,symbol);
+    row.onclick=()=>selectStock(code);
+    return row;
+  }
+  const historySheet=$('stockHistory');
+  function showHistory(){
+    const list=$('historyList');
+    list.replaceChildren();
+    const available=recent.filter(k=>Object.hasOwn(names,k));
+    for(const code of available){
+      const row=stockRow(code);
+      if(code===selected)row.setAttribute('aria-current','true');
+      list.append(row);
+    }
+    $('historyClear').hidden=!recent.length;
+    if(!available.length){
+      const p=document.createElement('p');
+      p.textContent=recent.length?'暂时无法读取股票简称，请稍后再试。':'还没有记录。选过的股票会出现在这里。';
+      list.append(p);
+    }
+  }
+  attachSheet(historySheet,$('historyOpen'),showHistory);
+  $('historyClear').onclick=()=>{remember();showHistory();historySheet.querySelector('.sheet-close').focus();};
+  let active=0,results=[];
+  const input=$('ticker'),list=$('matches');
+  function hideResults(){
+    active=0;
+    results=[];
+    list.hidden=true;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function highlight(index){
+    active=index;
+    [...list.children].forEach((row,i)=>row.setAttribute('aria-selected',String(index===i)));
+    const current=list.children[active];
+    input.setAttribute('aria-activedescendant',current.id);
+    if(current.offsetTop<list.scrollTop)list.scrollTop=current.offsetTop;
+    if(current.offsetTop+current.offsetHeight>list.scrollTop+list.clientHeight){
+      list.scrollTop=current.offsetTop+current.offsetHeight-list.clientHeight;
+    }
+  }
+  function search(){
+    const key=input.value.normalize('NFKC').toLowerCase().replace(/\s/g,'').replace(/^(?:sh|sz|bj)\.?(\d{6})$/,'$1');
+    hideResults();list.replaceChildren();
+    $('searchStatus').textContent='';
+    if(!key)return;
+    results=Object.keys(names).filter(k=>k.startsWith(key)||names[k].toLowerCase().includes(key)||catalog[k]?.[1]?.startsWith(key));
+    const rank=k=>k===key||names[k].toLowerCase()===key?0:catalog[k]?.[1]===key?1:2;
+    results.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
+    results=results.slice(0,10);
+    if(!results.length){$('searchStatus').textContent='索引未匹配，试试简称、六位代码或拼音首字母。下方仍是之前选择的股票。';return;}
+    results.forEach((code,i)=>{
+      const row=stockRow(code);
+      row.id='result-'+i;
+      row.setAttribute('role','option');row.tabIndex=-1;
+      list.append(row);
+    });
+    list.hidden=false;
+    input.setAttribute('aria-expanded','true');
+    highlight(0);
+  }
+  input.oninput=search;
+  input.onfocus=()=>{if(input.value)search();};
   $('lookupStock').onsubmit=e=>{
-    e.preventDefault();const hits=search();
-    if(hits.length)pick(hits[0]);
-    else if(!$('ticker').value.trim())$('ticker').focus();
+    e.preventDefault();
+    if(!results.length)search();
+    if(results.length)selectStock(results[active]);
+    else if(!input.value.trim())input.focus();
   };
-  $('lookupStock').onkeydown=e=>{if(e.key==='Escape')$('matches').hidden=true;};
-  document.addEventListener('click',e=>{if(!$('lookupStock').contains(e.target))$('matches').hidden=true;});
-  document.addEventListener('focusin',e=>{if(!$('lookupStock').contains(e.target))$('matches').hidden=true;});
-  all('.quick button').forEach(b=>b.onclick=()=>pick(b.dataset.code));
+  $('lookupStock').onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){hideResults();return;}
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    if(!results.length){search();return;}
+    highlight((active+(e.key==='ArrowDown'?1:-1)+results.length)%results.length);
+  };
+  const dismissResults=e=>{if(!$('lookupStock').contains(e.target))hideResults();};
+  document.addEventListener('click',dismissResults);
+  document.addEventListener('focusin',dismissResults);
+  all('.quick button').forEach(b=>b.onclick=()=>selectStock(b.dataset.code));
+  $('backLessons').onclick=()=>{$('lessons').scrollIntoView({block:'start'});};
   $('copyTicker').onclick=()=>copy(selected);
   $('copyPrompt').onclick=()=>copy($('prompt').value);
   all('[data-copy]').forEach(b=>b.onclick=()=>copy($(b.dataset.copy).textContent));
@@ -235,12 +345,18 @@
     const chapter=all('#how article').find(a=>a.id===topic)?.id||'phone';
     all('#how article').forEach(a=>a.hidden=a.id!==chapter);
     all('#lessons a').forEach(a=>a.hash==='#guide/'+chapter?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'));
-    $('matches').hidden=true;
-    if(key==='stock')paintPreview();
+    hideResults();
+    historySheet.close();
+    if(key==='stock'){
+      if(topic&&topic!==selected&&Object.hasOwn(names,topic))pick(topic);
+      paintPreview();
+    }
     if(key==='import')lab.paint();
     if(!initial||topic){
-      const target=key==='guide'&&topic&&innerWidth<=800?$('how'):document.querySelector('.views');
-      requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+      requestAnimationFrame(()=>{
+        if(key==='guide'&&topic&&innerWidth<=860)$('how').scrollIntoView({block:'start'});
+        else window.scrollTo(0,0);
+      });
     }
   }
   all('a[href^="https://"]').forEach(a=>external(a,a.href));
@@ -255,6 +371,7 @@
     const input=$('ticker').value;
     pick(wanted&&Object.hasOwn(names,wanted)?wanted:selected);
     if(input){$('ticker').value=input;search();}
+    if(historySheet.open)showHistory();
     if(!n.value||!ids.value||!series.length)$('searchStatus').textContent='部分索引或示例未载入，显示可用工具。请刷新重试。';
     all('#sample,[data-download]').forEach(b=>b.disabled=!series.length);
   });

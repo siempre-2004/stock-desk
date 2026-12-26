@@ -39,36 +39,111 @@
     book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
     globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z'
   };
-  function route(prefill){
-    const folder=location.hash==='#myFolder', directory=location.hash==='#directory';
-    const current=folder?'toFolder':directory?'toDesk':'toFeed';
-    $('folder').querySelector('dialog[open]')?.close();
-    $('statusBox').close();
-    $('folder').hidden=!folder;
-    $('desk').hidden=!directory;
-    $('briefing').hidden=directory||folder;
-    for(const id of ['toDesk','toFeed','toFolder']) $(id).removeAttribute('aria-current');
-    $(current).setAttribute('aria-current','page');
-    document.title = 'Stock Desk · '+(folder?'资料夹':directory?'信息导航':'A 股每日速览');
-    if(folder) window.openFolder(prefill);
-    window.scrollTo(0,0);
+  const icon=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+  function node(tag,cls,value) {
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(value!=null)n.textContent=value;
+    return n;
   }
-  window.saveToFolder = record => {
-    history.pushState(null,'','#myFolder');
-    route(record);
-  };
-  window.addEventListener('hashchange',()=>route());
-  const date = new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  function sheet(id,title,trigger) {
+    const dialog=node('dialog','desk-sheet');
+    dialog.id=id;
+    dialog.setAttribute('aria-labelledby',id+'-title');
+    dialog.innerHTML=`<div class="sheet-head"><h2 id="${id}-title"></h2>
+      <button class="sheet-close" aria-label="关闭" autofocus>${icon('close')}</button></div><div class="sheet-body"></div>`;
+    const label=dialog.querySelector('h2'),body=dialog.querySelector('.sheet-body');
+    label.textContent=title;
+    document.body.append(dialog);
+    const open=attachSheet(dialog,trigger||node('button'));
+    return {dialog,body,label,open,close:()=>dialog.close()};
+  }
+  function paintMarks(){
+    document.querySelectorAll('button[data-bookmark]').forEach(b=>b.refresh?.());
+  }
+  window.addEventListener('savedchange',paintMarks);
+  function bookmark(record,cls='keep'){
+    const b=node('button',cls);
+    b.type='button';
+    b.dataset.bookmark='';
+    b.innerHTML=icon('bookmark');
+    b.refresh=()=>{
+      const saved=window.isSaved(record.url);
+      b.setAttribute('aria-pressed',String(saved));
+      b.title=saved?'已收藏，点按编辑':'存入资料夹';
+      b.setAttribute('aria-label',(saved?'编辑收藏 ':'收藏 ')+record.title);
+    };
+    b.refresh();
+    b.onclick=()=>window.saveToFolder(record);
+    return b;
+  }
+  window.Desk={node,icon,sheet,bookmark};
+  const pageTitles={toFeed:'每日速览',toDesk:'信息导航',toFolder:'资料夹'};
+  let last,offsets={};
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  function route(){
+    const folder=location.hash==='#myFolder',directory=location.hash==='#directory';
+    const current=folder?'toFolder':directory?'toDesk':'toFeed';
+    if(last)offsets[last]=scrollY;
+    window.closeFolderDialog?.();
+    document.querySelectorAll('dialog.desk-sheet[open]').forEach(d=>d.close());
+    $('folder').hidden=!folder;
+    $('folder-actions').hidden=!folder;
+    $('desk').hidden=!directory;
+    $('briefing').hidden=$('feed-actions').hidden=directory||folder;
+    for(const id of Object.keys(pageTitles)) $(id).removeAttribute('aria-current');
+    $(current).setAttribute('aria-current','page');
+    $('page-title').textContent=pageTitles[current];
+    document.title=pageTitles[current]+' · Stock Desk';
+    document.body.dataset.place=current;
+    if(folder)window.openFolder();
+    paintMarks();
+    window.scrollTo(0,folder?0:offsets[current]||0);
+    last=current;
+  }
+  window.addEventListener('hashchange',route);
+  window.addEventListener('pageshow',paintMarks);
+  for(const id of Object.keys(pageTitles)) $(id).addEventListener('click',e=>{
+    if(id===last&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();window.scrollTo(0,0);}
+  });
+  const date=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'long',day:'numeric',weekday:'long'});
   const renderDate=()=>{$('today').textContent=date.format(new Date()).replace('日','日  ')};
-  renderDate();
-  setInterval(renderDate,30000);
+  renderDate();setInterval(renderDate,60000);
 
-  const search=$('query');
-  let mode='notice';
-  function hint(){
-    const exact=/^[0-9]{6}$/.test(search.value.normalize('NFKC').trim());
-    $('hint').textContent=mode==='notice' ? (exact?'在东方财富打开该代码的公告列表':'在巨潮资讯网打开检索结果') :
-      (mode==='data'?'在东方财富打开个股数据页':'在东方财富打开个股研报列表');
+  const search=$('query'),filter=$('sourceType');
+  let mode='sites';
+  const sections=groups.slice(1).map((name,i)=>{
+    const part=node('section','catalog-section');
+    part.append(node('h2','',name));
+    $('sources').append(part);
+    return part;
+  });
+  const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
+  const sources=entries.map(([group,title,desc,url,glyph])=>{
+    const row=node('article','source group-'+group),link=node('a');
+    link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    link.innerHTML=`<span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[glyph]}"/></svg></span>
+      <div><h3>${title} ${icon('link')}</h3><p>${desc}</p></div>`;
+    row.append(link,bookmark({title,url},'save'));
+    sections[group-1].append(row);
+    return {group,row,terms:normalize([title,desc,url,groups[group]].join(' '))};
+  });
+  filter.replaceChildren(...groups.map((label,i)=>new Option(i?label:'全部分类',i)));
+  function filterSources(){
+    const list=mode==='sites',q=normalize(search.value),group=Number(filter.value);
+    const words=list?q.split(/\s+/):[];
+    let n=0;
+    for(const item of sources){
+      const on=(!group||item.group===group)&&words.every(k=>item.terms.includes(k));
+      item.row.hidden=!on;
+      if(on)n++;
+    }
+    sections.forEach(section=>{section.hidden=!section.querySelector('article:not([hidden])');});
+    $('noSources').hidden=!!n;
+    $('source-picker').querySelector('span').textContent=filter.selectedOptions[0].textContent;
+    const exact=/^\d{6}$/.test(q);
+    $('hint').textContent=list?n+' 个来源 · 在外站打开':mode==='notice'?
+      (exact?'在东方财富查该股公告':'在巨潮资讯查公告'):mode==='data'?'在东方财富查个股资料':'在东方财富查个股研报';
     search.setCustomValidity('');
   }
   document.querySelectorAll('[data-mode]').forEach(button=>{
@@ -76,55 +151,30 @@
       mode=button.dataset.mode;
       document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       search.setAttribute('aria-label','检索'+button.textContent);
-      search.placeholder=mode==='notice'?'公司、代码或公告关键词':'输入 6 位 A 股代码';
-      search.inputMode=mode==='notice'?'search':'numeric';
-      hint();
+      search.placeholder=mode==='sites'?'搜索网站或用途，如年报':mode==='notice'?'公司、代码或公告关键词':'输入 6 位 A 股代码';
+      search.inputMode=['sites','notice'].includes(mode)?'search':'numeric';
+      $('lookup').querySelector('button').hidden=mode==='sites';
+      if(!/^\d{6}$/.test(normalize(search.value)))search.value='';
+      filterSources();
       search.focus();
     });
   });
-  search.addEventListener('input',hint);
+  search.addEventListener('input',filterSources);
+  filter.onchange=filterSources;
+  $('noSources').querySelector('button').onclick=()=>{filter.value='0';search.value='';filterSources();};
   $('lookup').addEventListener('submit',e=>{
     e.preventDefault();
-    const q=search.value.normalize('NFKC').trim();
-    const exact=/^\d{6}$/.test(q);
-    if (!q || (mode!=='notice'&&!exact) || (/^\d+$/.test(q)&&q.length>6)){
+    if(mode==='sites'){filterSources();search.blur();return;}
+    const q=search.value.normalize('NFKC').trim(),exact=/^\d{6}$/.test(q);
+    if(!q||(mode!=='notice'&&!exact)||(/^\d+$/.test(q)&&q.length>6)){
       search.setCustomValidity(mode==='notice'?'请输入公司简称、公告关键词或 6 位股票代码':'请输入 6 位股票代码');
-      search.reportValidity();
-      return;
+      search.reportValidity();return;
     }
     const path={notice:'notices/stock',data:'stockdata',report:'report'}[mode];
-    const url=exact ? 'https://data.eastmoney.com/'+path+'/'+q+'.html' :
+    const url=exact?'https://data.eastmoney.com/'+path+'/'+q+'.html':
       'https://www.cninfo.com.cn/new/fulltextSearch?keyWord='+encodeURIComponent(q);
     window.open(url,'_blank','noopener,noreferrer');
   });
-
-  entries.forEach(([group,title,desc,url,icon])=>{
-    const card=document.createElement('article');
-    card.className='source group-'+group;
-    card.dataset.group=group;
-    // All values below come from the static directory, never from user input.
-    card.innerHTML='<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+
-      '<span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[icon]+'"/></svg></span>'+
-      '<h3>'+title+'</h3><svg class="external" aria-hidden="true"><use href="#link"/></svg><p>'+desc+'</p></a>'+
-      '<button class="save" aria-label="将'+title+'存入资料夹" title="存入资料夹"><svg aria-hidden="true"><use href="#bookmark"/></svg></button>';
-    card.querySelector('.save').addEventListener('click',()=>{
-      if(location.hash!=='#myFolder'){
-        history.pushState(null,'','#myFolder');
-      }
-      route({title,url});
-    });
-    $('sources').append(card);
-  });
-  groups.forEach((name,index)=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.textContent=name;
-    button.setAttribute('aria-pressed',String(index===0));
-    button.onclick=()=>{
-      for (const b of $('filters').children) b.setAttribute('aria-pressed',String(b===button));
-      for (const c of $('sources').children) c.hidden=index!==0 && Number(c.dataset.group)!==index;
-    };
-    $('filters').append(button);
-  });
+  filterSources();
   route();
 })();

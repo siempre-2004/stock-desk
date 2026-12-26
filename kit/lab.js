@@ -1,13 +1,16 @@
 'use strict';
 function dailyLab(){
   const $=id=>document.getElementById(id);
-  const F=n=>n.toFixed(2);
+  const F=n=>Number.isFinite(n)?n.toFixed(2):'—';
+  let geometry,series;
+  const reader=chartReader($('chart'),()=>({geometry,series,step:0}),figures,i=>{pos=i;paint();});
   let rows=[],pos=20,mode='ma',epoch=0,raw='',sample=false;
   const message=(value,error=false)=>{
     $('importMsg').classList.toggle('error',error);
     $('importMsg').textContent=value;
   };
   function reset(){
+    reader.reset();geometry=series=null;
     epoch++;
     rows=[];raw='';sample=false;
     $('fileInput').value='';$('paste').value='';
@@ -19,20 +22,32 @@ function dailyLab(){
     $('pasteBox').open=false;
     message('');
   }
+  function figures(r,reading=false){
+    const labels={
+      ma:[['MA5',r.ma5],['MA10',r.ma10],['MA20',r.ma20]],
+      macd:[['DIF',r.dif],['DEA',r.dea]],
+      levels:[['前高',r.top],['前低',r.bottom]],
+      volume:[['前 5 日均量',r.base]],
+      rsi:[['RSI 14',r.rsi]]
+    };
+    $('chartKey').innerHTML=labels[mode].map(([label,n])=>`<span>${label} ${F(n)}</span>`).join('');
+    const diff=r.change,sign=diff>0?'+':'';
+    $('figures').innerHTML=`<div>收盘<b>${F(r.c)}</b></div><div>较昨收<b class="${diff>0?'up':diff<0?'down':''}">${diff==null?'—':sign+F(diff)+'%'}</b></div>
+      <div>开盘<b>${F(r.o)}</b></div><div>最高<b>${F(r.h)}</b></div><div>最低<b>${F(r.l)}</b></div>`;
+    $('span').textContent=reading?`${r.date} · 查阅中 · 成交量 ${F(r.v)} 万股`:
+      `${rows[0][0]} 至 ${rows.at(-1)[0]} · ${rows.length} 个交易日 · 元/股`;
+  }
   function paint(){
     if(!rows.length||!$('chart').clientWidth)return;
-    const series=stockLessonSeries(rows.slice(0,pos+1));
+    reader.reset();
+    series=stockLessonSeries(rows.slice(0,pos+1));
     const r=series.at(-1),v=F(r.v/r.base);
-    paintSession($('chart'),series,mode,pos);
-    const labels={ma:['MA5','MA10','MA20'],macd:['DIF','DEA'],levels:['前高','前低'],volume:['前 5 日均量'],rsi:['RSI 14']};
-    $('chartKey').innerHTML=labels[mode].map(v=>'<span>'+v+'</span>').join('');
+    geometry=paintSession($('chart'),series,mode,pos);
+    figures(r);
     $('prev').disabled=pos<=20;
     $('last').disabled=$('next').disabled=pos>=rows.length-1;
     $('days').value=$('scrub').value=String(pos);
     $('scrub').setAttribute('aria-valuetext',r.date);
-    const diff=r.change,sign=diff>0?'+':'';
-    $('figures').innerHTML=`<div>收盘<b>${F(r.c)}</b></div><div>较昨收<b class="${diff>0?'up':diff<0?'down':''}">${sign}${F(diff)}%</b></div>
-      <div>开盘<b>${F(r.o)}</b></div><div>最高<b>${F(r.h)}</b></div><div>最低<b>${F(r.l)}</b></div>`;
     const cross=r.c>r.top?'收盘已越过前高':r.c<r.bottom?'收盘已低于前低':r.h>r.top?'盘中越过前高，收盘未站上':'收盘仍在此前区间内或边界上';
     const note={
       ma:`5 日均价 ${F(r.ma5)} 元，10 日 ${F(r.ma10)} 元，20 日 ${F(r.ma20)} 元。收盘价${r.c>r.ma5?'高于':r.c<r.ma5?'低于':'等于'} 5 日均价。均线包含当天收盘价。`,
@@ -49,11 +64,12 @@ function dailyLab(){
     if(pos<20)pos=rows.length-1;
     mode='ma';
     $('chartName').textContent=label;
-    $('span').textContent=`${rows[0][0]} 至 ${rows.at(-1)[0]} · ${rows.length} 个交易日 · 价格单位为元`;
+
     $('scrub').max=String(rows.length-1);
     $('days').replaceChildren(...rows.slice(20).map((r,i)=>new Option(r[0],String(i+20))));
     $('empty').hidden=true;$('loaded').hidden=$('forget').hidden=false;
     paint();
+    if(innerWidth<=860)window.scrollTo(0,0);
   }
   function fail(err){
     message(err.message+(rows.length?' 当前仍显示上一次成功载入的数据。':''),true);
@@ -112,6 +128,13 @@ function dailyLab(){
   $('prev').onclick=()=>{pos=Math.max(20,pos-1);paint();};
   $('next').onclick=()=>{pos=Math.min(rows.length-1,pos+1);paint();};
   $('last').onclick=()=>{pos=rows.length-1;paint();};
+  $('chart').onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      pos=Math.min(rows.length-1,Math.max(20,pos+(e.key==='ArrowLeft'?-1:1)));
+      paint();
+    }
+  };
   $('days').onchange=$('scrub').oninput=e=>{pos=Number(e.target.value);paint();};
   $('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;paint();}};
   if(window.ResizeObserver)new ResizeObserver(paint).observe($('chart'));
